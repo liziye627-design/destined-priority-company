@@ -1,0 +1,22 @@
+{
+  "name": "destiny-at-the-river",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --serve",
+    "test": "node --test test/*.test.mjs",
+    "playtest": "node tools/playtest.mjs && node tools/town-test.mjs",
+    "cast": "node tools/export-cast.mjs",
+    "playtest:local": "TOWN_URL=http://127.0.0.1:4176/ node tools/town-test.mjs",
+    "demo": "npm run build && node tools/pack-demo.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.62.1"
+  }
+}
