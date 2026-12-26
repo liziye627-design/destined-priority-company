@@ -405,6 +405,7 @@ export function picture(
     negativeAligned = false,
     sealed = false,
     sharedUmbrella = false,
+    umbrellaBlownAt = -10,
     rainHolder = null,
   } = {},
 ) {
@@ -480,59 +481,76 @@ export function picture(
     }
     if (duoAssist) paperTag(c, 560, 82, '✦ 双人合推影子 · 稳!', '#c4553d')
   } else if (!playing && activeWork?.key === 'rain') {
-    // Live Two-Umbrellas -> Shared-Umbrella story transition right on the shadow screen!
+    // Live Rain preview: rain begins and BOTH open TWO separate umbrellas (ready for the electric fan to blow one away!).
     const lv = activeWork.level
     const sweet = lv >= 0.38 && lv <= 0.69
     const storm = lv > 0.69
-    if (!sweet && !storm) {
-      // Stage 1: TWO separate umbrellas apart in light drizzle
-      const gripL = puppet(c, left, 372, 586, 0.96, t, 'shade')
-      const gripR = puppet(c, right, 748, 588, -0.96, t, 'shade')
-      parasol(c, gripL, 0.92, -0.06)
-      if (gripR) parasol(c, gripR, 0.9, 0.08)
-    } else {
-      // Stage 2: Merged shoulder-to-shoulder under ONE glowing shared oil-paper umbrella!
-      const grip = puppet(c, left, 476, 586, 0.96, t, 'shade')
-      puppet(c, right, 622, 588, -0.96, t)
-      parasol(c, grip, 1.06, (lv - 0.53) * 0.92 + (storm ? 0.16 * sin(t * 22) : 0))
-      if (sweet) {
-        oval(c, 'rgba(255, 238, 166, 0.34)', 552, 410, 145, 165)
-        shape(c, '#e45b4f', 'M540 288 c4 -8 14 -8 16 0 c2 -8 12 -8 16 0 c2 10 -16 20 -16 20 s-18 -10 -16 -20 z')
-      }
-    }
+    const gripL = puppet(c, left, sweet ? 360 : 332, 586, 0.96, t, 'shade')
+    const gripR = puppet(c, right, sweet ? 760 : 788, 588, -0.96, t, 'shade')
+    if (gripL) parasol(c, gripL, 0.95, -0.06 + (storm ? 0.14 * sin(t * 20) : 0), '#f2b644')
+    if (gripR) parasol(c, gripR, 0.93, 0.08 + (storm ? -0.16 * sin(t * 22) : 0), '#427bb2')
     const dropCount = Math.floor(28 + lv * 155)
     for (let j = 0; j < dropCount; j++) {
       const x = (j * 89 + t * (storm ? 220 : 80)) % 1120
       const y = (j * 131 + t * (280 + lv * 360)) % 640
       stroke(c, storm ? '#d6ecffdd' : '#ffffffcc', storm ? 3.2 : 2.2, [x, y], [x - (storm ? 14 : 4), y + (storm ? 30 : 20)])
     }
-    paperTag(c, 560, 86, sweet ? '✦ 两把伞合为同一把伞！松手！' : storm ? '⛈ 风雨太大，伞要吹翻啦！' : '☂ 两把伞慢慢靠近中…', sweet ? '#4e9678' : storm ? '#cf5242' : '#4f7fa8')
+    paperTag(c, 560, 86, sweet ? '✦ 小雨刚好！松手落雨（再用右侧电扇吹飞一把伞）' : storm ? '⛈ 雨势太猛啦！' : '🌧 晚风小雨酝酿中…', sweet ? '#4e9678' : storm ? '#cf5242' : '#4f7fa8')
   } else if (!playing && activeWork?.key === 'wind') {
-    // Live Wind Paper-Plane trajectory preview right on the shadow screen!
+    // Live Electric Fan preview: if rain is already ON for Wish 0, show the fan blowing Chen Yu's blue umbrella away so they share ONE umbrella!
     const lv = activeWork.level
     const sweet = lv >= 0.61 && lv <= 0.88
     const wild = lv > 0.88
-    puppet(c, left, 340, 586, 0.95, t)
-    puppet(c, right, 780, 588, -0.95, t)
-    // Dashed tailwind arc
-    c.save()
-    c.setLineDash([14, 12])
-    c.strokeStyle = sweet ? '#ffe88a' : wild ? '#f2785c' : 'rgba(255,250,235,0.62)'
-    c.lineWidth = sweet ? 6 : 4
-    c.beginPath()
-    c.moveTo(210, 360)
-    c.quadraticCurveTo(560, 120 - (lv - 0.5) * 90, 910, 320)
-    c.stroke()
-    c.restore()
-    const px = 210 + lv * 700
-    const py = 350 - sin(lv * PI) * 210 + (wild ? sin(t * 24) * 32 : 0)
-    c.save()
-    c.translate(px, py)
-    c.rotate(wild ? t * 9 : -0.35 + lv * 0.52)
-    shape(c, '#fffdf4', 'M-58 -32 L64 0 L-48 16 L-24 0 Z')
-    shape(c, sweet ? '#f4b84a' : '#e69f82', 'M-24 0 L64 0 L-26 19 Z')
-    c.restore()
-    paperTag(c, 560, 86, sweet ? '✦ 顺风好角度！放飞！' : wild ? '🌪 风太大吹偏啦！' : '✈ 蓄风中…', sweet ? '#d48d2a' : wild ? '#cf5242' : '#587e88')
+    if (id === 0 && rain && !sharedUmbrella) {
+      const merge = sweet ? 1 : clamp((lv - 0.3) / 0.35, 0, 0.72)
+      const lx = mix(356, 492, merge)
+      const rx = mix(764, 616, merge)
+      const gripL = puppet(c, left, lx, 586, 0.96, t, 'shade')
+      const gripR = puppet(c, right, rx, 588, -0.96, t, sweet ? 'open' : 'shade')
+      if (gripL) parasol(c, gripL, sweet ? 1.08 : 0.96, sweet ? 0.1 : -0.05, '#f2b644')
+      // Blue umbrella lifting & flipping away under electric fan gust!
+      if (gripR) {
+        const flyX = gripR[0] + merge * 235
+        const flyY = gripR[1] - merge * 225 - (wild ? 50 : 0)
+        c.save()
+        c.translate(flyX, flyY)
+        c.rotate(merge * 2.25 + sin(t * 16) * 0.18)
+        parasol(c, [0, 0], 0.92, 0, '#427bb2')
+        c.restore()
+      }
+      // Visible sweeping fan wind arcs across the rainy screen!
+      for (let k = 0; k < 4; k++) {
+        const wy = 195 + k * 78
+        const wx = ((t * 520 + k * 210) % 980) + 70
+        stroke(c, sweet ? '#ffe88a' : 'rgba(220,244,255,0.78)', sweet ? 5.5 : 3.5, [wx - 90, wy], [wx, wy - 14], [wx + 70, wy - 6])
+      }
+      if (sweet) {
+        oval(c, 'rgba(255, 238, 166, 0.36)', 554, 410, 148, 168)
+        shape(c, '#e45b4f', 'M540 278 c4 -8 14 -8 16 0 c2 -8 12 -8 16 0 c2 10 -16 20 -16 20 s-18 -10 -16 -20 z')
+      }
+      paperTag(c, 560, 86, sweet ? '💨 好风！松手吹飞蓝伞，两人共撑同一把伞！' : wild ? '🌪 电扇风太猛吹偏啦！' : '🌀 电扇加速蓄风中…', sweet ? '#d48d2a' : wild ? '#cf5242' : '#4f7fa8')
+    } else {
+      puppet(c, left, 340, 586, 0.95, t)
+      puppet(c, right, 780, 588, -0.95, t)
+      c.save()
+      c.setLineDash([14, 12])
+      c.strokeStyle = sweet ? '#ffe88a' : wild ? '#f2785c' : 'rgba(255,250,235,0.62)'
+      c.lineWidth = sweet ? 6 : 4
+      c.beginPath()
+      c.moveTo(210, 360)
+      c.quadraticCurveTo(560, 120 - (lv - 0.5) * 90, 910, 320)
+      c.stroke()
+      c.restore()
+      const px = 210 + lv * 700
+      const py = 350 - sin(lv * PI) * 210 + (wild ? sin(t * 24) * 32 : 0)
+      c.save()
+      c.translate(px, py)
+      c.rotate(wild ? t * 9 : -0.35 + lv * 0.52)
+      shape(c, '#fffdf4', 'M-58 -32 L64 0 L-48 16 L-24 0 Z')
+      shape(c, sweet ? '#f4b84a' : '#e69f82', 'M-24 0 L64 0 L-26 19 Z')
+      c.restore()
+      paperTag(c, 560, 86, sweet ? '✦ 顺风好角度！放飞！' : wild ? '🌪 风太大吹偏啦！' : '🌀 电扇蓄风中…', sweet ? '#d48d2a' : wild ? '#cf5242' : '#587e88')
+    }
   } else if (painted && !interactive) {
     // The two characters already share the frame. Preserve the live feedback
     // from the pair's station choices without putting two more faces over it.
@@ -575,18 +593,47 @@ export function picture(
       }
       paperTag(c, 560, 88, '⚡ 乌龙直播 · 速写本起飞啦！', '#d45d42')
     } else {
-      const underOne = rain || sharedUmbrella
-      const together = ending || effects.length > 0 || negativeAligned || sharedUmbrella
-      const lean = livePerfect || sharedUmbrella ? 42 : 0
-      const blue = rainHolder === 0 && underOne
-      const lin = puppet(c, 1, together ? 468 + lean : 299, 584, 0.96, t, !together ? 'sketch' : underOne && !blue ? 'shade' : 'open')
-      const chen = puppet(c, 0, together ? 640 - lean : 776, 588, together ? -0.96 : 0.99, t, blue ? 'shade' : together ? 'open' : 'camera')
-      const grip = blue ? chen : lin
-      if (grip && underOne) {
-        parasol(c, grip, sharedUmbrella ? 1.06 : 0.98, sharedUmbrella ? (blue ? -0.08 : 0.08) : 0, blue ? '#427bb2' : '#f2b644')
-      }
-      if (sharedUmbrella && !livePerfect) {
-        paperTag(c, 560, 88, '☔ 同一把伞下面 · 肩并肩避雨 ♥', '#b84b3e')
+      const twoUmbrellas = rain && !sharedUmbrella
+      const underOne = sharedUmbrella
+      if (twoUmbrellas) {
+        // Rain is ON in the room, electric fan hasn't blown yet -> TWO separate umbrellas!
+        const lin = puppet(c, 1, 346, 584, 0.96, t, 'shade')
+        const chen = puppet(c, 0, 774, 588, -0.96, t, 'shade')
+        if (lin) parasol(c, lin, 0.96, -0.06, '#f2b644')
+        if (chen) parasol(c, chen, 0.94, 0.08, '#427bb2')
+        paperTag(c, 560, 88, '☂ 下雨啦！两人各撑一把伞 · 用右侧【电扇吹风】吹飞一把！', '#3b6a94')
+      } else {
+        const together = ending || effects.length > 0 || negativeAligned || underOne
+        const lean = livePerfect || underOne ? 46 : 0
+        const blue = rainHolder === 0 && underOne
+        const lin = puppet(c, 1, together ? 464 + lean : 299, 584, 0.96, t, !together ? 'sketch' : underOne && !blue ? 'shade' : 'open')
+        const chen = puppet(c, 0, together ? 644 - lean : 776, 588, together ? -0.96 : 0.99, t, blue ? 'shade' : together ? 'open' : 'camera')
+        const grip = blue ? chen : lin
+        if (grip && underOne) {
+          oval(c, 'rgba(255, 238, 166, 0.34)', 554, 412, 150, 168)
+          parasol(c, grip, 1.08, blue ? -0.08 : 0.09, blue ? '#427bb2' : '#f2b644')
+          for (let k = 0; k < 3; k++) {
+            const hu = (t * 0.38 + k * 0.33) % 1
+            c.save()
+            c.translate(525 + k * 28, 310 - hu * 90)
+            c.scale(0.55, 0.55)
+            shape(c, 'rgba(232, 92, 80, ' + (0.9 * (1 - hu)).toFixed(2) + ')', 'M0 0 c5 -10 18 -10 21 0 c3 -10 16 -10 21 0 c3 13 -21 26 -21 26 s-24 -13 -21 -26 z')
+            c.restore()
+          }
+          // Show the blown-away blue umbrella soaring into the sky after the electric fan gust!
+          const blownAge = t - umbrellaBlownAt
+          if (blownAge >= 0 && blownAge < 4.5) {
+            const bu = clamp(blownAge / 3.6, 0, 1)
+            c.save()
+            c.translate(740 + bu * 360, 320 - sin(bu * PI * 0.8) * 210)
+            c.rotate(1.6 + blownAge * 2.4)
+            parasol(c, [0, 0], 0.85 * (1 - bu * 0.3), 0, '#427bb2')
+            c.restore()
+          }
+        }
+        if (underOne && !livePerfect) {
+          paperTag(c, 560, 88, '☔ 电扇吹飞多余蓝伞 · 两人共撑同一把伞啦 ♥', '#b84b3e')
+        }
       }
     }
   } else if (id === 1) {

@@ -26,6 +26,7 @@
         <aside id="questTracker" aria-label="当前任务追踪"></aside>
         <div id="questToast" hidden></div>
         <nav id="tools">
+          <button id="modeBtn" type="button" title="切换单人模式 / 双人同屏模式 · 查看上手引导" aria-label="切换单人或双人模式">👥 双人</button>
           <button id="questBtn" data-open="quests" title="任务看板、值班单与小游戏 · K" aria-label="任务看板、值班单与小游戏">
             <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" />
               <path d="M9 3v3h6V3M8 11l2 2 4-4M8 16h8" /></svg><span id="questBadge"></span>
@@ -71,6 +72,7 @@
         <div id="bars"></div>
         <div id="pops"></div>
         <div id="speech" role="status"></div>
+        <aside id="onboardCoach" hidden aria-label="新手信息引导"></aside>
         <div id="bottom">
           <button class="keys red" data-player="0">
             <i>1</i><kbd>WASD</kbd>走 <kbd>E</kbd>互动 <kbd>Q</kbd>抛 <kbd>Shift</kbd>冲

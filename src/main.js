@@ -379,7 +379,250 @@ function text(el, s) {
 }
 function choose(i) {
   selected = i
+  game.setActivePlayer(i)
   document.querySelectorAll('.keys').forEach((btn, n) => btn.classList.toggle('active', n === i))
+  renderBottomKeys()
+}
+let playMode = 'coop'
+let coachDismissed = false
+let coachSig = ''
+function renderBottomKeys() {
+  const red = document.querySelector('.keys.red')
+  const blue = document.querySelector('.keys.blue')
+  if (!red || !blue) return
+  if (playMode === 'solo') {
+    const activeHtml = '<i>' + (selected + 1) + '</i><kbd>WASD/↑←↓→</kbd>走 <kbd>E/空格</kbd>互动 <kbd>Q</kbd>抛 <kbd>Tab</kbd>切人'
+    const buddyHtml = '<i>' + (2 - selected) + '</i>搭档自动协防 · 点此或按 <kbd>Tab</kbd> 接管'
+    red.innerHTML = selected === 0 ? activeHtml : buddyHtml
+    blue.innerHTML = selected === 1 ? activeHtml : buddyHtml
+  } else {
+    red.innerHTML = '<i>1</i><kbd>WASD</kbd>走 <kbd>E</kbd>互动 <kbd>Q</kbd>抛 <kbd>Shift</kbd>冲'
+    blue.innerHTML = '<i>2</i><kbd>↑←↓→</kbd>走 <kbd>↵</kbd>互动 <kbd>.</kbd>抛 <kbd>/</kbd>冲'
+  }
+}
+function setPlayMode(mode, { announce = false } = {}) {
+  playMode = mode === 'solo' ? 'solo' : 'coop'
+  game.setPlayMode(playMode)
+  game.setActivePlayer(selected)
+  if (!controlled) storeSetting('playMode.v1', playMode)
+  document.body.dataset.playMode = playMode
+  const btn = $('modeBtn')
+  if (btn) {
+    btn.textContent = playMode === 'solo' ? '👤 单人' : '👥 双人'
+    btn.title = playMode === 'solo'
+      ? '当前：单人模式（WASD/方向键统一控制 · Tab 切人 · 搭档自动协防）· 点击切换或看引导'
+      : '当前：双人同屏模式（红帽 WASD+E+Q / 蓝帽 方向键+↵+.）· 点击切换或看引导'
+  }
+  renderBottomKeys()
+  coachSig = ''
+  if (announce) {
+    sound('latch')
+    game.say(
+      playMode === 'solo'
+        ? '已切换为【单人模式】：WASD 与方向键均可走动，E/空格互动，Tab 随时切换红帽/蓝帽，搭档会自动协防！'
+        : '已切换为【双人同屏模式】：红帽 WASD+E+Q，蓝帽 方向键+回车+.，一起胡闹协作吧！',
+      4.2,
+    )
+  }
+}
+function mountWelcomeModal(el) {
+  const isSolo = playMode === 'solo'
+  el.innerHTML = `<section class="welcome-modal" id="welcomeModal" role="dialog" aria-label="选择游玩模式与上手引导">
+    <button type="button" class="close" data-w-close aria-label="关闭">×</button>
+    <div class="wm-head">
+      <div class="wm-kicker">DESTINY CO., LTD. · 命中注定有限公司</div>
+      <h2>选择今晚的值班模式 · 30 秒上手引导</h2>
+      <p>随时可以点击右上角 <b>👤 单人 / 👥 双人</b> 胶囊无缝切换，进度与存档完全互通。</p>
+    </div>
+    <div class="wm-modes">
+      <button type="button" class="wm-mode-card${isSolo ? ' picked' : ''}" data-pick-mode="solo">
+        <div class="wm-mode-top">
+          <span class="wm-icon">👤</span>
+          <div>
+            <strong>单人模式</strong>
+            <em>独玩 / 评委快速试玩推荐</em>
+          </div>
+          <span class="wm-badge">${isSolo ? '当前已选' : '选择'}</span>
+        </div>
+        <ul>
+          <li><b>一套按键全掌控</b>：<code>WASD</code> 或 <code>方向键</code> 均可走动，<code>E / 空格 / 鼠标点击</code> 互动</li>
+          <li><b>一键切换主角</b>：按 <code>Tab</code> 或点击底部角色条随时切换红帽 / 蓝帽</li>
+          <li><b>智能搭档协防</b>：调留声机、捡回被风吹跑的信纸、按快门时，另一位搭档会自动帮你出手！</li>
+        </ul>
+        <span class="wm-start-cta">👤 以单人模式开始值班　›</span>
+      </button>
+      <button type="button" class="wm-mode-card${!isSolo ? ' picked' : ''}" data-pick-mode="coop">
+        <div class="wm-mode-top">
+          <span class="wm-icon">👥</span>
+          <div>
+            <strong>双人同屏模式</strong>
+            <em>胡闹厨房式同键盘默契协作</em>
+          </div>
+          <span class="wm-badge">${!isSolo ? '当前已选' : '选择'}</span>
+        </div>
+        <ul>
+          <li><b>P1 红帽实习生</b>：<code>WASD</code> 走动 · <code>E</code> 互动 · <code>Q</code> 抛接 · <code>Shift</code> 冲刺</li>
+          <li><b>P2 蓝帽实习生</b>：<code>↑←↓→</code> 走动 · <code>Enter</code> 互动 · <code>.</code> 抛接 · <code>/</code> 冲刺</li>
+          <li><b>双人专属默契</b>：跨台抛接热蜡、同屏抢伞对抗、晚风号双舷接灯传茶、双人盖印与天台合拍！</li>
+        </ul>
+        <span class="wm-start-cta coop">👥 以双人同屏开始值班　›</span>
+      </button>
+    </div>
+    <div class="wm-guide">
+      <div class="wm-guide-title">✦ 三步玩懂《命中注定有限公司 · 晚风镇》</div>
+      <div class="wm-steps">
+        <div class="wm-step">
+          <i>1</i>
+          <div><b>扭一颗心愿</b><span>点击左上角【心愿扭蛋机】选单 → 放进中间【留声机】调唱针 &amp; 摇发条听故事</span></div>
+        </div>
+        <div class="wm-step">
+          <i>2</i>
+          <div><b>造景 · 熬蜡封信</b><span>窗边布置小雨/纸飞机/花灯/合照 → 右取纸、左煮蜡 → 下方盖印寄信（可塞亲笔纸条）</span></div>
+        </div>
+        <div class="wm-step">
+          <i>3</i>
+          <div><b>下楼逛 3D 晚风镇</b><span>点【圆窗】逛 4 家 3D 室内店，按 <code>Y</code> 雨中共伞、<code>G</code> 登轮渡、<code>K</code> 玩 7 款小游戏</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="wm-foot">
+      <label class="wm-coach-opt"><input type="checkbox" id="wmCoachToggle" ${!coachDismissed ? 'checked' : ''}> 开启实机底部动态新手引导条（随步骤自动提示下一处去哪）</label>
+      <span class="wm-hotkeys">快捷键：<code>N</code> 八班主线 · <code>K</code> 任务与小游戏 · <code>C</code> 3D 人物志 · <code>B</code> 互动剧场</span>
+    </div>
+  </section>`
+
+  const coachCheck = el.querySelector('#wmCoachToggle')
+  const finishWelcome = (chosenMode) => {
+    coachDismissed = !coachCheck.checked
+    if (!controlled) {
+      storeSetting('onboarded.v1', true)
+      storeSetting('coachOff.v1', coachDismissed)
+    }
+    if (chosenMode) setPlayMode(chosenMode, { announce: true })
+    else coachSig = ''
+    modal(null)
+    draw()
+  }
+  el.querySelectorAll('[data-pick-mode]').forEach((card) => {
+    card.onclick = () => finishWelcome(card.dataset.pickMode)
+  })
+  el.querySelector('[data-w-close]').onclick = () => finishWelcome(null)
+}
+function updateOnboardCoach() {
+  const host = $('onboardCoach')
+  if (!host) return
+  if (controlled || coachDismissed || view || game.busy() || outside.fixedFrame || (s.ttl > 0 && s.notice)) {
+    host.hidden = true
+    return
+  }
+  let stepNo = 1
+  let badge = '新手引导 1/5'
+  let msg = ''
+  let actLabel = ''
+  let actFn = null
+
+  if (s.zone === 'room') {
+    const hasWish = people.some((p) => p.held !== null && p.held < 4)
+    if (s.phase === 'pick') {
+      if (!hasWish && !s.delivered.length) {
+        stepNo = 1
+        badge = '引导 1/5 · 接心愿'
+        msg = '点击左上角【心愿扭蛋机】（或走近按互动键），扭出第一封心愿委托！'
+        actLabel = '走去扭蛋机 ›'
+        actFn = () => game.walkTo(people[selected], byKey.dispenser)
+      } else if (hasWish) {
+        stepNo = 2
+        badge = '引导 2/5 · 放留声机'
+        msg = '捧着心愿走到中间【留声机】放下，准备聆听寄件人的小故事！'
+        actLabel = '走去留声机 ›'
+        actFn = () => game.walkTo(people[selected], byKey.needle)
+      } else {
+        stepNo = 5
+        badge = '引导 5/5 · 自由探索'
+        msg = '已送达首单！可继续扭新心愿，或点【圆窗】下楼逛 3D 晚风镇 4 家小店、玩 7 款小游戏！'
+        actLabel = '下楼去晚风镇 ›'
+        actFn = () => game.walkTo(people[selected], byKey.door)
+      }
+    } else if (s.phase === 'tune') {
+      stepNo = 3
+      badge = '引导 3/5 · 调唱针与摇发条'
+      msg =
+        playMode === 'solo'
+          ? '单人协防已就绪：按住互动键在金区松手调唱针（或摇发条），搭档会自动帮你转另一端！'
+          : '双人配合：左端按住互动键在金区松手调唱针，右端持续按住转满发条！'
+      actLabel = s.needle ? '去转右摇柄 ›' : '去调左唱针 ›'
+      actFn = () => game.walkTo(people[selected], s.needle ? byKey.crank : byKey.needle)
+    } else if (s.phase === 'arrange') {
+      stepNo = 4
+      badge = '引导 4/5 · 造景与封信'
+      if (s.id === 0 && !s.effects.includes('rain')) {
+        badge = '引导 4/5 · 先开下雨'
+        msg = '去左侧【云雨工坊】先下一场晚风小雨（陈屿和林夏会各自撑一把伞）！'
+        actLabel = '去左侧下雨 ›'
+        actFn = () => game.walkTo(people[selected], byKey.rain)
+      } else if (s.id === 0 && s.effects.includes('rain') && !s.effects.includes('wind') && !s.sharedUmbrella) {
+        badge = '引导 4/5 · 电扇吹飞多余的伞！'
+        msg = '下雨啦！两人各撑一把伞——快去右侧【电扇吹风】把多余蓝伞吹飞，让他们共撑同一把伞！'
+        actLabel = '去右侧电扇吹风 ›'
+        actFn = () => game.walkTo(people[selected], byKey.wind)
+      } else if (!s.effects.length) {
+        msg = '先在窗边布置至少一种风景（小雨 / 电扇吹风 / 花灯 / 合照），再取纸煮蜡封信！'
+        actLabel = '去窗边唤小雨 ›'
+        actFn = () => game.walkTo(people[selected], byKey.rain)
+      } else if (!s.paper) {
+        msg = (s.id === 0 && s.sharedUmbrella ? '☔ 蓝伞吹飞啦，两人共撑同一把伞♥ ' : '风景已入画！') + '去右侧取信纸、左侧煮封蜡，放到下方封信台即可盖印寄出！'
+        actLabel = '去右侧取信纸 ›'
+        actFn = () => game.walkTo(people[selected], byKey.paper)
+      } else if (!s.wax) {
+        msg = '信纸就位！去左侧点燃蜡炉（煮满 3 秒可取，小心别糊锅），送到下方封信台！'
+        actLabel = '去左侧煮封蜡 ›'
+        actFn = () => game.walkTo(people[selected], byKey.wax)
+      } else if (!s.sealed) {
+        msg = '材料齐啦！走到下方【封信台】按下火漆印章（也可点左下方塞句亲笔纸条进信封）！'
+        actLabel = '去封信台盖印 ›'
+        actFn = () => game.walkTo(people[selected], byKey.desk)
+      } else {
+        msg = '火漆印妥！用【留声机】寄出，或点圆窗下楼亲手递给收件人！'
+        actLabel = '去留声机寄信 ›'
+        actFn = () => game.walkTo(people[selected], byKey.needle)
+      }
+    }
+  } else if (s.zone === 'town') {
+    stepNo = 5
+    badge = s.shop ? '3D 室内小店引导' : '3D 晚风镇漫游引导'
+    msg = s.shop
+      ? '与店内街坊聊天可聊出「心意信息素」线索，左侧还可直接开玩本店专属小游戏！走回门口光垫即可出店。'
+      : '走近 4 家小店招牌自动进店；按 Y 唤起 3D 细雨体验两把伞→同撑一伞，按 G 登晚风号，按 K 玩 7 款小游戏！'
+    actLabel = '切换单/双人'
+    actFn = () => modal('welcome')
+  } else if (s.zone === 'ferry') {
+    stepNo = 5
+    badge = '晚风号轮渡值班'
+    msg = '找甲板中央的周野接单：接亮左右舷灯、趁热传茶给祝岚、或一起进白圈拍合影；按 G 下船回岸上。'
+    actLabel = '切换单/双人'
+    actFn = () => modal('welcome')
+  }
+
+  if (!msg) {
+    host.hidden = true
+    return
+  }
+  host.hidden = false
+  const sig = stepNo + '|' + playMode + '|' + badge + '|' + msg + '|' + actLabel
+  if (sig === coachSig) return
+  coachSig = sig
+  host.innerHTML =
+    `<span class="oc-badge">${badge}</span>` +
+    `<span class="oc-msg">${escapeHtml(msg)}</span>` +
+    (actLabel ? `<button type="button" class="oc-act" data-oc-act>${escapeHtml(actLabel)}</button>` : '') +
+    `<button type="button" class="oc-close" data-oc-close title="收起新手引导">×</button>`
+  const aBtn = host.querySelector('[data-oc-act]')
+  if (aBtn && actFn) aBtn.onclick = actFn
+  host.querySelector('[data-oc-close]').onclick = () => {
+    coachDismissed = true
+    if (!controlled) storeSetting('coachOff.v1', true)
+    host.hidden = true
+  }
 }
 choose(0)
 const zonesLayout = {
@@ -1013,6 +1256,7 @@ function updateHUD() {
   updateSpecialBar()
   updateQuestTracker(snap)
   updateTownBubble()
+  updateOnboardCoach()
 }
 let trackerCollapsed = true
 let trackerSig = ''
@@ -1934,6 +2178,8 @@ function modal(v, idx = 0) {
       $('overlay').querySelector('a').download = '晚风镇·' + name + '下的两个人.jpg'
     }
     $('overlay').querySelector('button').onclick = () => modal(null)
+  } else if (v === 'welcome') {
+    mountWelcomeModal($('overlay'))
   } else if (v === 'diary') journalPage($('overlay'), s, onBook)
   else if (v === 'register' || v === 'voyage') {
     cancelSpeech = mountRegister($('overlay'), game, {
@@ -2030,6 +2276,7 @@ function leaveIntro() {
   storeSetting('seen', true)
   modal(null)
   cue('door')
+  if (!controlled && !readSetting('onboarded.v1', false)) modal('welcome')
   draw()
 }
 function openSealRitual(duo = false) {
@@ -2463,6 +2710,7 @@ function draw3D(keepsake = false, participants = null) {
       negativeAligned: s.negativeAligned,
       sealed: s.sealed,
       sharedUmbrella: s.sharedUmbrella,
+      umbrellaBlownAt: s.umbrellaBlownAt,
       rainHolder: s.rainHolder,
       id: s.id ?? 0,
       effects: s.effects,
@@ -2619,7 +2867,13 @@ function step(dt) {
     +held.has(row[1]) - held.has(row[0]),
     +held.has(row[3]) - held.has(row[2]),
   ])
-  game.tick(dt, [a, b])
+  if (playMode === 'solo') {
+    const mx = clamp(a[0] + b[0], -1, 1)
+    const mz = clamp(a[1] + b[1], -1, 1)
+    game.tick(dt, selected === 0 ? [[mx, mz], [0, 0]] : [[0, 0], [mx, mz]])
+  } else {
+    game.tick(dt, [a, b])
+  }
   if (!view && shifts.route.trip) shifts.route.tick()
   tickTownDecisions()
   if (!view) applySceneCam(dt)
@@ -2700,7 +2954,15 @@ document.addEventListener('keydown', (ev) => {
   )
     return
   const k = ev.code
-  if (k === 'Tab') return
+  if (k === 'Tab') {
+    if (playMode === 'solo' && !view && !game.busy()) {
+      ev.preventDefault()
+      choose(1 - selected)
+      sound('paper')
+      game.say(selected === 0 ? '已切换操控：红帽实习生（搭档自动协防）' : '已切换操控：蓝帽实习生（搭档自动协防）', 2)
+    }
+    return
+  }
   if (!view && shifts.route.trip && key.some(row=>row.includes(k))) shifts.route.cancel()
   if (
     (k === 'Enter' || k === 'Space') &&
@@ -2855,13 +3117,27 @@ document.addEventListener('keydown', (ev) => {
     return
   }
   if (k === 'ShiftLeft' || k === 'KeyR') {
-    choose(0)
-    game.dash(people[0])
+    const who = playMode === 'solo' ? selected : 0
+    choose(who)
+    game.dash(people[who])
     return
   }
   if (k === 'ShiftRight' || k === 'Slash') {
-    choose(1)
-    game.dash(people[1])
+    const who = playMode === 'solo' ? selected : 1
+    choose(who)
+    game.dash(people[who])
+    return
+  }
+  if (playMode === 'solo') {
+    const p = people[selected]
+    const n0 = key[0].indexOf(k)
+    const n1 = key[1].indexOf(k)
+    const n = n0 >= 0 ? n0 : n1 >= 0 ? n1 : k === 'Space' ? 4 : -1
+    if (n >= 0) {
+      held.add(k)
+      if (n === 4) game.act(p)
+      if (n === 5) game.pass(p)
+    }
     return
   }
   for (const p of people) {
@@ -2879,6 +3155,12 @@ document.addEventListener('keyup', (ev) => {
   // Enter can be the blue intern's crank or the projection controls. A
   // release inside a replay must not evaluate a station or post a letter.
   if (!held.delete(k) || view === 'archive' || view === 'reels' || replaying) return
+  if (playMode === 'solo') {
+    if ((k === key[0][4] || k === key[1][4] || k === 'Space') && !people[selected].work?.pointer) {
+      game.release(people[selected])
+    }
+    return
+  }
   for (const p of people) if (k === key[p.i][4] && !p.work?.pointer) game.release(p)
 })
 function stop() {
@@ -2952,6 +3234,7 @@ stage.addEventListener(
   true,
 )
 document.querySelectorAll('[data-open]').forEach((b) => (b.onclick = () => modal(b.dataset.open)))
+if ($('modeBtn')) $('modeBtn').onclick = () => modal('welcome')
 stage.addEventListener('pointerdown', () => {
   if (!view) shifts.route.cancel()
 }, true)
@@ -3055,6 +3338,7 @@ window.render_game_to_text = () =>
     cast: view === 'cast' ? { page, angle, pose } : null,
     capsule: s.capsule && { ...s.capsule, available: game.availableCapsules() },
     delivered: s.delivered,
+    playMode: s.playMode,
     active: selected,
     wish: s.id,
     needle: s.needle,
@@ -3111,6 +3395,10 @@ window.render_game_to_text = () =>
     frame,
   })
 const query = new URLSearchParams(location.search)
+if (query.has('solo')) setPlayMode('solo')
+else if (query.has('coop')) setPlayMode('coop')
+else setPlayMode(controlled ? 'coop' : readSetting('playMode.v1', 'coop'))
+coachDismissed = query.has('guide') ? false : controlled ? true : readSetting('coachOff.v1', false)
 const rainStart=query.has('rain')||document.body.hasAttribute('data-rain-demo')
 const savedOrder = readSetting('order.v1', null)
 const continuing = !['reels','intro','cast','capsule'].some(key => query.has(key)) && restoreOrder(s, savedOrder)
@@ -3125,7 +3413,8 @@ if (continuing) {
   draw3D()
   checkpoint(true)
   modal('register', 'resume')
-} else if (query.has('shifts')) modal('shifts')
+} else if (query.has('guide')) modal('welcome')
+else if (query.has('shifts')) modal('shifts')
 else if (query.has('reels')) modal('reels')
 else if (query.has('ferry')) game.startAboard()
 else if (rainStart) {

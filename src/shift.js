@@ -63,10 +63,14 @@ export function shiftState() {
     rainMeet: null,
     umbrellaTag: null,
     sharedUmbrella: false,
+    umbrellaBlownAt: -10,
     rainHolder: null,
     playerNote: '',
     doorLockUntil: 0,
     doorWarnUntil: 0,
+    playMode: 'coop',
+    activePlayer: 0,
+    soloNeedleWait: 0,
   }
 }
 export function inventory(s, id) {

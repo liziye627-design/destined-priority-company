@@ -229,8 +229,25 @@ export function createGame(letters = [], notify = () => {}, past = []) {
     if (k === 'wind') state.gust = state.t
     for (const p of players) if (p.work?.key === k) p.work = null
     cue('effect', k)
-    say(wishes[state.id].replies[k], 4.25)
+    // Iconic Wish 0 Room Combo: Rain (two umbrellas) -> Electric Fan (wind) blows away Chen Yu's extra umbrella -> Both share ONE umbrella!
+    let customNotice = ''
+    if (state.id === 0 && k === 'rain') {
+      if (!state.townRain) state.townRain = true
+    }
+    if (state.id === 0 && !state.sharedUmbrella && state.effects.includes('rain') && state.effects.includes('wind')) {
+      state.townRain = true
+      state.sharedUmbrella = true
+      state.umbrellaBlownAt = state.t
+      if (state.rainHolder == null) state.rainHolder = 1
+      unlockIntelClue(state, 0, 'c0_umbrella')
+      noteQuestEvent(state, 'sharedUmbrella', true)
+      cue('special', { kind: 'sharedUmbrella', x: byKey.wind.x, z: byKey.wind.z })
+      cue('journal')
+      customNotice = '💨 呼——房间里的电扇把多余的蓝伞吹飞啦！陈屿和林夏肩并肩躲在同一把油纸伞下面 ♥'
+    }
+    say(customNotice || wishes[state.id].replies[k], 4.6)
     shift.addScene(k)
+    if (customNotice) say(customNotice, 4.8)
     const preview = evaluateWishOutcome(state)
     if ((preview.kind === 'perfect' || preview.kind === 'mishap') && state.resonanceNotified !== preview.kind) {
       state.resonanceNotified = preview.kind
@@ -911,6 +928,46 @@ export function createGame(letters = [], notify = () => {}, past = []) {
         state.failed++
       }
     }
+    // Solo Mode Smart Partner Auto-Assist: when playing solo in the Wish Attic,
+    // the off-hand intern actively helps with dual-sided tasks (gramophone tuning,
+    // rescuing wind-blown paper, or helping press the photo shutter) without ever
+    // fighting the player's own movement or manual Tab takeover.
+    if (state.playMode === 'solo' && state.zone === 'room' && !state.pass) {
+      const activeIdx = state.activePlayer === 1 ? 1 : 0
+      const lead = players[activeIdx]
+      const buddy = players[1 - activeIdx]
+      const buddyManual = inputs[buddy.i] && (inputs[buddy.i][0] || inputs[buddy.i][1])
+      if (!buddyManual) {
+        if (state.phase === 'tune') {
+          if (state.power < 1 && (lead.work?.key === 'needle' || state.needle)) {
+            if (!buddy.work && !buddy.route.length) walkTo(buddy, byKey.crank)
+          } else if (!state.needle && lead.work?.key === 'crank') {
+            if (!buddy.work && !buddy.route.length) {
+              if (at(buddy, byKey.needle) < byKey.needle.r) {
+                state.soloNeedleWait = (state.soloNeedleWait || 0) + dt
+                if (state.soloNeedleWait >= 0.95) {
+                  state.soloNeedleWait = 0
+                  state.needle = true
+                  cue('latch')
+                  say('搭档帮你把唱针稳稳落进了唱片纹路里！', 2.4)
+                  check()
+                  if (busy()) return
+                }
+              } else {
+                walkTo(buddy, byKey.needle)
+              }
+            }
+          }
+        } else {
+          state.soloNeedleWait = 0
+          if (state.phase === 'arrange' && state.loose && buddy.held === null && !buddy.work && !buddy.route.length) {
+            walkTo(buddy, byKey.pet)
+          } else if (state.phase === 'arrange' && state.countdown > 0 && state.countdown < 5.2 && !buddy.work && !buddy.route.length) {
+            walkTo(buddy, byKey.pet)
+          }
+        }
+      }
+    }
     const arrival = players.find((p) => p.route.length > 0)
     for (const p of players) {
       p.dash = Math.max(0, p.dash - dt)
@@ -1088,6 +1145,14 @@ export function createGame(letters = [], notify = () => {}, past = []) {
     borrowUmbrella,
     giveBackUmbrella,
     completeSharedUmbrella,
+    setPlayMode(mode) {
+      state.playMode = mode === 'solo' ? 'solo' : 'coop'
+      state.soloNeedleWait = 0
+      return state.playMode
+    },
+    setActivePlayer(idx) {
+      state.activePlayer = idx === 1 ? 1 : 0
+    },
     hushClock,
     setPlayerNote,
     shopAssist: (shopKey, variant) => shift.performAssist(shopKey, variant),

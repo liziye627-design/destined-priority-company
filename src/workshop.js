@@ -819,7 +819,14 @@ function windmill(p, live, x, z) {
   ball(g, gold, 0, 0.54, 0.64, 0.038)
   // Tiny potted sprout on the table corner.
   vase(g, -0.54, 0.91, -0.34, 0.44, terracotta)
-  cyl(g, oak, 0, 1.32, 0, 0.052, 0.95)
+  // Retro pastel electric desk fan cage & stand mounted atop the mint bench!
+  cyl(g, sageDark, 0, 0.94, 0, 0.34, 0.08)
+  cyl(g, oak, 0, 1.32, 0, 0.056, 0.82)
+  const cage = group(g, 0, 1.702, 0.1)
+  cage.rotation.y = -0.22
+  ring(cage, gold, 0, 0, 0.02, 0.82, 0.038)
+  ring(cage, cream, 0, 0, 0.075, 0.78, 0.022)
+  cyl(cage, sageDark, 0, 0, -0.11, 0.16, 0.24).rotation.x = PI / 2
   shadow(g, 0, 0.01, 0, 2.7, 2.2, 0.44)
 
   const w = group(live, x, 1.702, z + 0.141)
@@ -1219,6 +1226,7 @@ export function makeRoom(root) {
         negativeAligned = false,
         sealed = false,
         sharedUmbrella = false,
+        umbrellaBlownAt = -10,
         rainHolder = null,
         water = 0,
         waterAt = -10,
@@ -1241,11 +1249,13 @@ export function makeRoom(root) {
         negativeAligned,
         sealed,
         sharedUmbrella,
+        umbrellaBlownAt,
         rainHolder,
       })
       fadeParasol(players.some((p) => p.x < byKey.rain.x + 2.15 && p.z < byKey.rain.z && p.z > -3.2))
       gram(t, power, working, players)
-      wind.rotation.z = t * 0.339 + (effects.includes('wind') ? t * 2.9 : 0)
+      const blowing = activeWork?.key === 'wind'
+      wind.rotation.z = t * 0.42 + (blowing ? t * 7.2 : effects.includes('wind') ? t * 3.8 : 0)
       cat.pose(t, pet)
       sunRayMat.opacity = 0.036 + 0.008 * sin(t * 1.2)
       doorChev.position.z = -4.92 - 0.11 * sin(t * 3.1)

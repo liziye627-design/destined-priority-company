@@ -345,6 +345,63 @@ test('quest system tracks 13 multi-step quests, 7 arcade mini-games, rewards, pi
   assert.equal(snap2.list.find((q) => q.id === 'c_arcade_s').canClaim, true)
 })
 
+test('solo playMode supports mode toggle and automatic partner gramophone/paper assist', () => {
+  const g = createGame()
+  assert.equal(g.state.playMode, 'coop')
+  assert.equal(g.setPlayMode('solo'), 'solo')
+  g.setActivePlayer(0)
+
+  // Place wish 0 into gramophone -> tune phase; Red Hat latches needle, Blue Hat auto-cranks!
+  g.state.phase = 'tune'
+  g.state.id = 0
+  g.state.needle = true
+  g.state.power = 0
+  for (let i = 0; i < 420; i++) {
+    g.tick(1 / 30)
+    if (g.state.phase === 'film') break
+  }
+  assert.equal(g.state.power, 1, 'solo partner should auto-crank gramophone to 100%')
+  assert.equal(g.state.phase, 'film', 'auto-crank should complete tuning into film phase')
+
+  // In arrange phase, if breeze blows paper loose, idle solo buddy walks to Riceball to rescue it!
+  g.state.phase = 'arrange'
+  g.state.loose = true
+  g.state.players[1].held = null
+  g.state.players[1].work = null
+  g.state.players[1].route = []
+  for (let i = 0; i < 360; i++) {
+    g.tick(1 / 30)
+    if (!g.state.loose) break
+  }
+  assert.equal(g.state.loose, false, 'solo partner should automatically rescue loose paper from Riceball')
+
+  // Iconic Wish 0 room combo: Rain (two separate umbrellas) -> Electric Fan (wind) blows spare umbrella away -> Shared ONE umbrella!
+  g.state.id = 0
+  g.state.phase = 'arrange'
+  g.state.effects = []
+  g.state.townRain = false
+  g.state.sharedUmbrella = false
+  g.state.rainHolder = null
+  g.state.players[0].x = -7.25
+  g.state.players[0].z = 1.85
+  g.act(g.state.players[0])
+  g.state.players[0].work.level = 0.52
+  g.release(g.state.players[0])
+  assert.ok(g.state.effects.includes('rain'), 'rain effect triggered in room')
+  assert.equal(g.state.townRain, true, 'room rain turns on 3D town rain with two umbrellas')
+  assert.equal(g.state.sharedUmbrella, false, 'before electric fan, they still hold two separate umbrellas')
+
+  g.state.players[0].x = 7.25
+  g.state.players[0].z = 1.8
+  g.act(g.state.players[0])
+  g.state.players[0].work.level = 0.74
+  g.release(g.state.players[0])
+  assert.ok(g.state.effects.includes('wind'), 'electric fan wind effect triggered in room')
+  assert.equal(g.state.sharedUmbrella, true, 'rain + electric fan blows spare umbrella away into one shared umbrella')
+  assert.equal(g.state.rainHolder, 1, 'Lin Xia warm oil-paper umbrella stays as shared umbrella')
+  assert.equal(g.setPlayMode('coop'), 'coop')
+})
+
 test('warm macOS FoundationModels daemon handles solo, duo, thought and postscript modes when available', async (t) => {
   const handler = startDialogue()
   if (!handler) {
