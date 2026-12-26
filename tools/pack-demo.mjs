@@ -7,6 +7,7 @@ const painted = process.argv.includes('--painted')
 const quay = process.argv.includes('--quay')
 const name = painted ? '晚风镇·千禧江岸' : quay ? '晚风镇·千禧江岸3D' : '命中注定有限公司·晚风镇'
 const buildDir = painted ? 'dist/千禧江岸' : quay ? 'dist/江岸建模' : 'dist'
+const exitLabel = painted || quay ? '回到江边' : '回到镇上'
 const dir = where + '/' + name
 try {
   for (const d of ['tools', 'src']) mkdirSync(dir + '/' + d, { recursive: true })
@@ -24,7 +25,7 @@ try {
     `命中注定有限公司 · 晚风镇  0.2${painted ? '　千禧江岸插画版' : quay ? '　千禧江岸 3D 版' : ''}
 
 直接双击 index.html 即可离线游玩。请使用支持 WebGL 2 的桌面浏览器，首选 Chrome。
-想先逛老街，可在同一目录双击「江岸直达.html」。点店招进门，点下方「回到江边」出店。
+想先逛老街，可在同一目录双击「江岸直达.html」。点店招进门，点下方「${exitLabel}」出店。
 面馆能给夜班客人留面，花铺能接电话，照相馆能冲印进门前的街景，裁缝铺能缝布花。
 在江边或店里按 V 暂停看风景。再按 V 或点画面返回。${painted ? '想先看实机图，打开「江岸与四家小店.jpg」。' : '按住鼠标右键水平拖动可以转动镜头，按 0 回正。\n双击「江岸模型馆.html」可随意转动缩放、换白模、导出场景。点左下角镜头名可选单体。'}
 在支持中文 Apple 本机语言模型的 Mac 上，安装 Node.js 22+ 和 Swift 工具链后，
@@ -38,7 +39,7 @@ try {
 赶末班轮渡的 105 秒从插牌开始计算。读信、对话、看戏和暂停时停表。
 点圆窗出门，向江边居民接委托或送信。按 J 查手帐，L 读回信，Esc 暂停或重看序章。
 
-序章、居民插画和三段纸影短片使用可灵 AI 生成。${painted ? '江岸和四家小店的背景由 ImageGen 绘制。' : ''}
+序章、居民插画和可选的三段纸影短片使用可灵 AI 生成。没有短片时，游戏会现场绘制皮影并显示字幕。${painted ? '江岸和四家小店的背景由 ImageGen 绘制。' : ''}
 两位实习生、饭团、街坊、轮渡和互动道具由实时 3D 程序绘制。
 `,
   )

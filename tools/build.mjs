@@ -118,10 +118,9 @@ async function pack(offline = true, variant = 'town') {
   return html
 }
 const only = ['town', 'quay', 'painted'].find((v) => process.argv.includes('--' + v))
-if (!only || only === 'town') {
-  await pack(true, 'town')
-  await buildGallery()
-}
+if (!only || only === 'town') await pack(true, 'town')
+// Both 3D demo archives include the gallery, even on a clean checkout.
+if (only !== 'painted') await buildGallery()
 if (!only || only === 'quay') await pack(true, 'quay')
 if (!only || only === 'painted') await pack(true, 'painted')
 if (process.argv.includes('--serve')) {

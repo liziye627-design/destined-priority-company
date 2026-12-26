@@ -234,7 +234,7 @@ export function makeStreet(e) {
           pose(n, s.t, (n.room || null) === curRoom)
         })
       }
-      district.update(s, time)
+      district.update(s, time, scenery)
       if (!s.shop) {
         sky(s, time, scenery)
         bottle(s.t - s.sodaAt)

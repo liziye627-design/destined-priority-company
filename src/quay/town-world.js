@@ -25,6 +25,7 @@ import { florist } from './florist.js'
 import { studio } from './studio.js'
 import { tailor } from './tailor.js'
 import { presentation } from './presentation.js'
+import { streetSightlines } from './sightlines.js'
 
 const shopStyles = [
   { id: 'Noodles', name: '晚风面馆', trim: 0x774120, stripe: 0xb84129, ink: '#963726', paper: '#ffe4ac', side: 1 },
@@ -850,7 +851,9 @@ function makeExpandedTownSet() {
   })
   wishLoftEntrance(p)
   buildExpandedStreet(p)
-  return finish(p)
+  const set = finish(p)
+  set.sightlines = streetSightlines(set.root)
+  return set
 }
 
 const furnish = { noodles, florist, post: studio, tailor }
@@ -1045,7 +1048,7 @@ export function expandedTownDistrict(e, root, quay, inside) {
       e.key.intensity = room ? 1.331 : 1.15
       e.rim.intensity = room ? 0.746 : 1.08
     },
-    update(s, t) {
+    update(s, t, scenery) {
       if (current) current.update(s, t)
       if (vista) vista.update(s, t)
       if (room) {
@@ -1056,6 +1059,7 @@ export function expandedTownDistrict(e, root, quay, inside) {
         wink.material.opacity = clamp(0.72 - (s.t - s.detailAt) * 0.59, 0, 0.72)
         wink.visible = wink.material.opacity > 0
       } else {
+        current.sightlines(e.cam.position, scenery ? [] : s.players)
         animateTownMats(t)
       }
     },
