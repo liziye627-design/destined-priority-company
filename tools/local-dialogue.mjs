@@ -33,7 +33,7 @@ function validChineseLine(text, maxLen = 76) {
 function parseStructuredReply(raw, fallbackLine = '') {
   const lines = String(raw || '')
     .split(/\r?\n/)
-    .map((l) => l.trim())
+    .map((l) => l.replace(/^[-*•\d.)、\s]+/, '').replace(/\*\*/g, '').trim())
     .filter(Boolean)
   let mood = 'idle'
   let bondDelta = 0
@@ -53,7 +53,7 @@ function parseStructuredReply(raw, fallbackLine = '') {
     }
     const mLine = /^LINE\s*[:：]\s*(.+)$/i.exec(l)
     if (mLine) {
-      line = cleanText(mLine[1], 62)
+      line = cleanText(mLine[1], 68)
       continue
     }
     const mNext = /^NEXT\s*[:：]\s*(.+)$/i.exec(l)
@@ -68,10 +68,11 @@ function parseStructuredReply(raw, fallbackLine = '') {
   }
   // Graceful fallback if the model answered directly without field headers
   if (!line && lines.length) {
-    const plain = cleanText(lines.find((l) => !/^(MOOD|BOND|NEXT)\s*[:：]/i.test(l)) || lines[0], 62)
-    if (validChineseLine(plain, 62)) line = plain
+    const candidate = lines.find((l) => !/^(MOOD|BOND|NEXT)\s*[:：]/i.test(l) && /[\u4e00-\u9fff]/.test(l))
+    const plain = cleanText(candidate || '', 68)
+    if (validChineseLine(plain, 68)) line = plain
   }
-  if (!validChineseLine(line, 62) || line === fallbackLine) return null
+  if (!validChineseLine(line, 68) || line === fallbackLine) return null
   return {
     line,
     mood,
