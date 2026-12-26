@@ -1,0 +1,35 @@
+{
+  "name": "destiny-at-the-river",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --serve",
+    "test": "node --test test/*.test.mjs",
+    "test:quay": "node --import ./src/quay-floor.js --test test/*.test.mjs",
+    "playtest": "node tools/playtest.mjs && node tools/town-test.mjs",
+    "playtest:painted": "node tools/playtest.mjs --painted && node tools/town-test.mjs --painted",
+    "playtest:quay": "node tools/playtest.mjs --quay && node tools/town-test.mjs --quay",
+    "demo:quay": "node tools/build.mjs --quay && node tools/pack-demo.mjs --quay",
+    "demo:painted": "node tools/build.mjs --painted && node tools/pack-demo.mjs --painted",
+    "models": "node tools/quay/export.mjs",
+    "gallery": "node tools/quay/build.mjs",
+    "test:models": "node tools/quay/gallery-test.mjs && node tools/quay/game-test.mjs",
+    "preview:models": "node tools/quay/preview.mjs",
+    "tour:models": "node tools/quay/tour.mjs",
+    "demo:models": "npm run gallery && npm run models && npm run preview:models && node tools/quay/pack.mjs",
+    "cast": "node tools/export-cast.mjs",
+    "stickers": "node tools/make-stickers.mjs",
+    "playtest:local": "TOWN_URL=http://127.0.0.1:4176/ node tools/town-test.mjs",
+    "demo": "npm run build && node tools/pack-demo.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright-core": "1.62.1"
+  }
+}

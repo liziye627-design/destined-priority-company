@@ -1,0 +1,107 @@
+[
+  {
+    "generationId": "AYvwLYbyDJOSVKJ45eoh6s70T_Sj7QmAuH1tj9L2bOthG4-zIzvRJjiBuhOglI8haq7jjR54",
+    "model": "kling-image-v4_0",
+    "creditsConsumed": 2,
+    "name": "雨夜序章",
+    "status": "COMPLETED",
+    "works": [
+      {
+        "index": 0,
+        "type": "image",
+        "status": "COMPLETED",
+        "file": "cover0.png"
+      }
+    ]
+  },
+  {
+    "generationId": "AclrzEQE50NPos5Bnm1xRI1p22HDN-ObNu6OIrnpUzx5ZX4xQtM5_b9QOeI_38tjWwYp1Veu",
+    "model": "kling-image-v4_0",
+    "creditsConsumed": 12,
+    "name": "晚风镇居民",
+    "status": "COMPLETED",
+    "works": [
+      {
+        "index": 0,
+        "type": "image",
+        "status": "COMPLETED",
+        "file": "cast0.png"
+      },
+      {
+        "index": 1,
+        "type": "image",
+        "status": "COMPLETED",
+        "file": "cast1.png"
+      },
+      {
+        "index": 2,
+        "type": "image",
+        "status": "COMPLETED",
+        "file": "cast2.png"
+      },
+      {
+        "index": 3,
+        "type": "image",
+        "status": "COMPLETED",
+        "file": "cast3.png"
+      },
+      {
+        "index": 4,
+        "type": "image",
+        "status": "COMPLETED",
+        "file": "cast4.png"
+      },
+      {
+        "index": 5,
+        "type": "image",
+        "status": "COMPLETED",
+        "file": "cast5.png"
+      }
+    ]
+  },
+  {
+    "generationId": "AbNqtuQfXJCJxnkPdf94jUvA5Vph9co2EdI3fTkTfkBbljxnVXDjuCe_TTS0-O4YFVA9riNT",
+    "model": "kling-video-v4_5_preview",
+    "creditsConsumed": 300,
+    "name": "镜头之外",
+    "status": "COMPLETED",
+    "works": [
+      {
+        "index": 0,
+        "type": "video",
+        "status": "COMPLETED",
+        "file": "film0.mp4"
+      }
+    ]
+  },
+  {
+    "generationId": "Ad5lCUmudTyMCEW3wbj9VhI1BqDHcNs1uWxJ7WMsnYmCHE4GU0i3CWVPREuij2i5vHRMWvk0",
+    "model": "kling-video-v4_5_preview",
+    "creditsConsumed": 180,
+    "name": "留给妈妈的春天",
+    "status": "COMPLETED",
+    "works": [
+      {
+        "index": 0,
+        "type": "video",
+        "status": "COMPLETED",
+        "file": "flower0.mp4"
+      }
+    ]
+  },
+  {
+    "generationId": "AZu0UUWxkkG3slIl8mXriPE5HBzrSu2HLBLM_o_4QfAGkVzOFMoMPKFAWCNJOYs3Dfp2nBL_",
+    "model": "kling-video-v4_5_preview",
+    "creditsConsumed": 180,
+    "name": "留一盏灯",
+    "status": "COMPLETED",
+    "works": [
+      {
+        "index": 0,
+        "type": "video",
+        "status": "COMPLETED",
+        "file": "moon0.mp4"
+      }
+    ]
+  }
+]

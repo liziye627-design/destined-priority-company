@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>命中注定有限公司 · 晚风镇</title>
+    <!--STYLE-->
+  </head>
+  <body>
+    <main id="stage">
+      <canvas id="room" aria-label="愿望阁，江边的木质阁楼"></canvas>
+      <div id="shade"></div>
+      <div id="hud">
+        <div id="quest">
+          <i class="cord"></i>
+          <div id="emblem"></div>
+          <div><small id="chapter">江城 · 初雨</small><b id="objective">听见心愿</b></div>
+        </div>
+        <div id="dispatch">
+          <div id="clock"></div>
+          <div id="recipe"></div>
+        </div>
+        <nav id="tools">
+          <button id="scenery" data-open="scenery" title="看风景 · V" aria-label="看风景">
+            <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" />
+              <circle cx="8" cy="9" r="2" /><path d="M2 18l6-5 3 2 5-6 6 7" /></svg>
+          </button>
+          <button id="itinerary" data-open="diary" title="居民手帐 · J" aria-label="居民手帐">
+            <svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17" /></svg>
+          </button>
+          <button aria-label="员工手册" title="员工手册 · C" data-open="cast">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 6Q12 -2 21 6L22 10Q12 14 2 10ZM12 3V1M5 12v3a7 7 0 0 0 14 0v-3M9 15v1m6-1v1" />
+            </svg>
+          </button>
+          <button aria-label="回信簿" title="回信簿 · L" data-open="album">
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <path d="M3 7l9 6 9-6M3 18l6-7m12 7-6-7" /></svg
+            ><span id="newmail"></span>
+          </button>
+          <button aria-label="环境音" title="环境音 · M" id="sound">
+            <svg viewBox="0 0 24 24">
+              <path d="M11 4L6 9H2v6h4l5 5zM15 8q4 4 0 8M18 5q7 7 0 14" />
+              <path id="silent" d="M3 2l18 20" />
+            </svg>
+          </button>
+          <button aria-label="玩法与暂停" title="玩法与暂停 · Esc" data-open="help">
+            <svg viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 1 7 3c-2 2-3 1-3 5M12 20v.3" /></svg>
+          </button>
+          <button aria-label="全屏" title="全屏 · F" id="full">
+            <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" /></svg>
+          </button>
+        </nav>
+        <div id="targets"></div>
+        <div id="marks"></div>
+        <div id="shutter"></div>
+        <div id="bars"></div>
+        <div id="pops"></div>
+        <div id="speech" role="status"></div>
+        <div id="bottom">
+          <button class="keys red" data-player="0">
+            <i>1</i><kbd>WASD</kbd>走 <kbd>E</kbd>互动 <kbd>Q</kbd>抛 <kbd>Shift</kbd>冲
+          </button>
+          <div id="guide"></div>
+          <button class="keys blue" data-player="1">
+            <i>2</i><kbd>↑←↓→</kbd>走 <kbd>↵</kbd>互动 <kbd>.</kbd>抛 <kbd>/</kbd>冲
+          </button>
+        </div>
+      </div>
+      <div id="film" hidden>
+        <div class="proscenium">
+          <canvas id="paper" width="1344" height="756"></canvas><video id="kling" playsinline hidden></video>
+          <div id="caption"></div>
+          <div id="elapsed"></div>
+        </div>
+        <div id="showtitle"></div>
+        <button id="skip">跳过放映　›</button>
+      </div>
+      <div id="overlay" hidden></div>
+      <div id="curtain" hidden></div>
+      <div id="flash"></div>
+    </main>
+    <noscript>请开启 JavaScript 以游玩。</noscript
+    ><!--GAME-->
+  </body>
+</html>
