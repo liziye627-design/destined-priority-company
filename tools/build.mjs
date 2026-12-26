@@ -1,6 +1,8 @@
+import { buildGallery } from './quay/build.mjs'
 import { startDialogue } from './local-dialogue.mjs'
 import { build } from 'esbuild'
 import fs from 'node:fs'
+import { resolve } from 'node:path'
 import { createServer } from 'node:http'
 const exists = fs.existsSync
 fs.mkdirSync('dist', { recursive: true })
@@ -32,9 +34,18 @@ function streamMovie(req, res, file) {
   stream.on('error', () => res.destroy())
   stream.pipe(res)
 }
-async function pack(offline = true) {
+// Compile the two views separately. Both share the same controls, residents,
+// tasks and saves. Only the illustrated build needs the five painted plates.
+const paintedStreet = {
+  name: 'painted-street',
+  setup(builder) {
+    builder.onResolve({ filter: /^\.\/lanes\.js$/ }, () => ({ path: resolve('src/painted-lanes.js') }))
+  },
+}
+async function pack(offline = true, painted = false) {
   const result = await build({
     entryPoints: ['src/main.js'],
+    plugins: painted ? [paintedStreet] : [],
     bundle: true,
     format: 'iife',
     target: ['es2021'],
@@ -50,9 +61,33 @@ async function pack(offline = true) {
         ? 'data:video/mp4;base64,' + fs.readFileSync(file).toString('base64')
         : '/' + file,
   )
-  const assets = { cover: webp('cover'), faces: Array.from({ length: 6 }, (_, i) => webp('people/' + i)) }
+  const assets = {
+    cover: webp('cover'),
+    faces: Array.from({ length: 6 }, (_, i) => webp('people/' + i)),
+    stickers: Array.from({ length: 6 }, (_, i) => webp('stickers/' + i)),
+    intro: {
+      desk: webp('intro/desk'),
+      attic: webp('intro/attic'),
+      umbrella: webp('intro/umbrella'),
+      gallery: webp('intro/gallery'),
+    },
+    cg: {
+      pair0: webp('cg/pair0'),
+      pair1: webp('cg/pair1'),
+      pair2: webp('cg/pair2'),
+    },
+  }
+  if (painted) {
+    assets.lanes = Object.fromEntries(
+      ['quay', 'noodles', 'florist', 'post', 'tailor'].map((key) => {
+        const plate = webp('lanes/' + key)
+        if (!plate) throw new Error('找不到场景底图 media/lanes/' + key + '.webp')
+        return [key, plate]
+      }),
+    )
+  }
   const html = read('src/index.html')
-    .replace('<!--STYLE-->', () => '<style>' + read('src/ui.css') + read('src/river.css') + '</style>')
+    .replace('<!--STYLE-->', () => '<style>' + read('src/ui.css') + read('src/river.css') + read('src/lanes.css') + '</style>')
     .replace(
       '<!--GAME-->',
       () =>
@@ -65,11 +100,24 @@ async function pack(offline = true) {
         '</script>',
     )
     .replace('</html>', () => '<!--\n' + read('node_modules/three/LICENSE') + '\n--></html>')
-  if (offline) fs.writeFileSync('dist/index.html', html)
-  if (offline) console.log('dist/index.html', (Buffer.byteLength(html) / 1048576).toFixed(2) + ' MB')
+  if (offline) {
+    const dir = painted ? 'dist/千禧江岸' : 'dist'
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(dir + '/index.html', html)
+    fs.writeFileSync(
+      dir + '/江岸直达.html',
+      '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>晚风镇 · 江岸</title>' +
+        '<meta http-equiv="refresh" content="0;url=index.html?town"><a href="index.html?town">走到江边</a></html>\n',
+    )
+    console.log(dir + '/index.html', (Buffer.byteLength(html) / 1048576).toFixed(2) + ' MB')
+  }
   return html
 }
-await pack()
+if (!process.argv.includes('--painted')) {
+  await pack()
+  await buildGallery()
+}
+await pack(true, true)
 if (process.argv.includes('--serve')) {
   console.log(dialogue ? '本机模型可用' : '使用离线对白')
   const srv = createServer(async (req, res) => {
@@ -83,7 +131,8 @@ if (process.argv.includes('--serve')) {
       if (file && exists(file)) return streamMovie(req, res, file)
       if (req.url === '/resident') return dialogue ? await dialogue(req, res) : res.writeHead(204).end()
       if (req.url !== '/' && !req.url.startsWith('/?')) return res.writeHead(404).end()
-      const data = await pack(false)
+      const painted = new URL(req.url, 'http://localhost').searchParams.has('painted')
+      const data = await pack(false, painted)
       res.setHeader('Content-Type', 'text/html; charset=utf-8')
       res.setHeader('Cache-Control', 'no-store')
       res.end(dialogue ? data.replace('<body>', '<body data-dialogue="local">') : data)

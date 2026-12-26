@@ -8,7 +8,10 @@
     "dev": "node tools/build.mjs --serve",
     "test": "node --test test/*.test.mjs",
     "playtest": "node tools/playtest.mjs && node tools/town-test.mjs",
+    "playtest:painted": "node tools/playtest.mjs --painted && node tools/town-test.mjs --painted",
+    "demo:painted": "node tools/build.mjs --painted && node tools/pack-demo.mjs --painted",
     "cast": "node tools/export-cast.mjs",
+    "stickers": "node tools/make-stickers.mjs",
     "playtest:local": "TOWN_URL=http://127.0.0.1:4176/ node tools/town-test.mjs",
     "demo": "npm run build && node tools/pack-demo.mjs"
   },
@@ -17,6 +20,7 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2",
+    "gltf-validator": "2.0.0-dev.3.10",
     "playwright-core": "1.62.1"
   }
 }

@@ -20,6 +20,7 @@ export const wishes = [
       wind: '那张速写飞到了他的鞋边。他蹲下去捡，和画里的那个人一模一样。',
       photo: '快门响之前，他终于肯从镜头后面走出来了。这回，照片里有我们两个。',
       lamp: '墙上的两个影子先碰了碰肩。他也往我这边挪了一点。',
+      flower: '风把阳台新开的小花吹进了速写本，他替我把花瓣夹在写着我们名字的那一页。',
     },
   },
   {
@@ -43,6 +44,7 @@ export const wishes = [
       wind: '那封信被吹进她的花篮里。她把落款念了两遍，笑着抬头看我。',
       photo: '她说等一等，回屋换了件最喜欢的衬衫。照片里她抱着花，也抱着我。',
       lamp: '灯亮了，她才看清窗台上的白山茶。她用手指轻轻碰了碰花瓣。',
+      flower: '阳台浇开的花香飘进小巷，妈妈把刚摘下的小雏菊也插进了山茶旁边的杯子里。',
     },
   },
   {
@@ -65,6 +67,7 @@ export const wishes = [
       wind: '我把写给自己的纸飞机收好。明天，带上它去江边兜风。',
       photo: '我对着镜头笑了一次，拍下来才发现，自己笑起来还挺好看的。',
       lamp: '我点起一盏小灯。江面上也亮起一盏，像有人在等我。',
+      flower: '窗边沾着水珠的小花开了，我在桌角摆了一小瓶，房间立刻暖了起来。',
     },
   },
   {
@@ -113,6 +116,7 @@ export const actions = {
     early: '影子还差一点就碰到了。',
   },
   photo: { name: '拾光照相馆', short: '合照', prompt: '上好定时快门' },
+  flower: { name: '小象花箱', short: '花香', prompt: '连浇三次开花' },
   needle: {
     name: '唱针',
     prompt: '对准唱针',
@@ -124,46 +128,48 @@ export const actions = {
   crank: { name: '摇柄', prompt: '转动摇柄' },
 }
 export const stations = [
-  { key: 'door', title: '出门 · 晚风镇', x: -2.53, z: -3.4, ax: -2.48, az: -2.37, r: 1.7 },
-  { key: 'screen', title: '值班手册', x: 1.6, z: -3.42, ax: 1.8, az: -2.28, r: 1.87 },
-  { key: 'wax', title: '煮封蜡', x: -3.31, z: 0.04, ax: -3.31, az: 1.2, r: 1.46 },
-  { key: 'paper', title: '取信纸', x: 3.31, z: 0.04, ax: 3.31, az: 1.2, r: 1.46 },
-  { key: 'desk', title: '封信台', x: 0, z: 4.84, ax: 0, az: 3.52, r: 1.72 },
-  { key: 'archive', title: '翻看回信', x: 5.83, z: 4.02, ax: 5.01, az: 2.9, r: 1.6 },
-  { key: 'diary', title: '居民手帐', x: -5.83, z: 4.02, ax: -5.01, az: 2.9, r: 1.6 },
-  { key: 'tag0', x: -6.48, z: -3.03, ax: -6.33, az: -1.86, r: 1.91, title: '油纸伞' },
-  { key: 'tag1', x: -5.61, z: -3.03, ax: -5.55, az: -1.86, r: 1.91, title: '白山茶' },
-  { key: 'tag2', x: -4.69, z: -3.03, ax: -4.64, az: -1.86, r: 1.91, title: '月亮' },
-  { key: 'tag3', x: -3.85, z: -3.03, ax: -3.84, az: -1.86, r: 1.91, title: '无字木牌' },
-  { key: 'needle', x: -0.92, z: -0.21, ax: -0.97, az: 1.08, r: 1.99, title: '唱针' },
-  { key: 'crank', x: 0.93, z: -0.21, ax: 0.94, az: 1.08, r: 1.99, title: '摇柄' },
-  { key: 'rain', x: -6.36, z: 0.91, ax: -4.39, az: 1.37, r: 2.21, title: '云雨工坊' },
-  { key: 'wind', x: 6.2, z: 0.78, ax: 4.37, az: 1.28, r: 2.15, title: '风物作坊' },
-  { key: 'lamp', x: 5.6, z: -3.46, ax: 5.56, az: -2.01, r: 2.21, title: '灯火阁' },
-  { key: 'photo', x: 4.42, z: 4.4, ax: 4.42, az: 3.07, r: 1.97, title: '照相馆' },
-  { key: 'pet', x: -4.24, z: 4.54, ax: -4.24, az: 2.91, r: 2.08, title: '饭团' },
+  { key: 'door', title: '出门 · 晚风镇', x: -3.85, z: -5.45, ax: -3.8, az: -4.05, r: 2.0 },
+  { key: 'screen', title: '值班手册', x: 2.4, z: -5.45, ax: 2.4, az: -4.05, r: 2.1 },
+  { key: 'wax', title: '煮封蜡', x: -5.35, z: 0.15, ax: -5.35, az: 1.55, r: 1.75 },
+  { key: 'paper', title: '取信纸', x: 5.35, z: 0.15, ax: 5.35, az: 1.55, r: 1.75 },
+  { key: 'desk', title: '封信台', x: 0, z: 7.15, ax: 0, az: 5.65, r: 1.95 },
+  { key: 'archive', title: '翻看回信', x: 8.9, z: 6.1, ax: 7.75, az: 4.85, r: 1.95 },
+  { key: 'diary', title: '居民手帐', x: -8.9, z: 6.1, ax: -7.75, az: 4.85, r: 1.95 },
+  { key: 'tag0', x: -9.55, z: -4.85, ax: -9.4, az: -3.55, r: 2.05, title: '油纸伞' },
+  { key: 'tag1', x: -8.35, z: -4.85, ax: -8.3, az: -3.55, r: 2.05, title: '白山茶' },
+  { key: 'tag2', x: -7.15, z: -4.85, ax: -7.1, az: -3.55, r: 2.05, title: '月亮' },
+  { key: 'tag3', x: -6.05, z: -4.85, ax: -6.05, az: -3.55, r: 2.05, title: '无字木牌' },
+  { key: 'needle', x: -1.1, z: -0.45, ax: -1.1, az: 1.25, r: 2.15, title: '唱针' },
+  { key: 'crank', x: 1.1, z: -0.45, ax: 1.1, az: 1.25, r: 2.15, title: '摇柄' },
+  { key: 'rain', x: -9.5, z: 1.45, ax: -7.25, az: 1.85, r: 2.55, title: '云雨工坊' },
+  { key: 'wind', x: 9.35, z: 1.35, ax: 7.25, az: 1.8, r: 2.45, title: '风物作坊' },
+  { key: 'lamp', x: 8.45, z: -5.25, ax: 8.2, az: -3.5, r: 2.35, title: '灯火阁' },
+  { key: 'photo', x: 6.35, z: 6.65, ax: 6.35, az: 4.95, r: 2.15, title: '照相馆' },
+  { key: 'pet', x: -6.25, z: 6.75, ax: -6.25, az: 4.95, r: 2.25, title: '饭团' },
+  { key: 'garden', x: -3.05, z: 8.15, ax: -3.05, az: 6.65, r: 1.95, title: '小象浇花' },
+  { key: 'bell', x: 3.05, z: 8.15, ax: 3.05, az: 6.65, r: 1.95, title: '猫咪摇铃' },
 ]
 export const byKey = Object.fromEntries(stations.map((s) => [s.key, s]))
-// Positions are in metres on the floor. Rectangles include the doll's foot radius.
-export const bounds = [-6.68, -3.08, 6.68, 5.05]
+export const focusMark = { x: 0, z: 3.15 }
+// Spacious grand conservatory floor bounds (metres). Rectangles include the doll's foot radius.
+export const bounds = [-10.1, -4.9, 10.1, 7.3]
 export const blocks = [
-  [-4.28, -0.87, -2.34, 0.96],
-  [2.34, -0.87, 4.28, 0.96],
-  [-1.34, 4.04, 1.34, 6],
-  [-7.68, -4.5, -3.96, -2.53],
-  [-3.89, -4, -1.08, -2.98],
-  [4.08, -4, 7.67, -2.442],
-  [-1.94, -1.182, 1.94, 0.81],
-  [4.69, -0.48, 7.64, 2.08],
-  [-6.03, 3.24, -2.88, 5.887],
-  [3.098, 3.432, 5.64, 5.435],
-  [-7.6, 1.81, -5.08, 5.935],
-  [5.08, 1.81, 7.6, 5.935],
+  [-6.35, -0.82, -4.35, 1.12],
+  [4.35, -0.82, 6.35, 1.12],
+  [-1.45, 6.15, 1.45, 8.9],
+  [-11.5, -6.9, -5.85, -4.2],
+  [-5.75, -6.9, -1.95, -4.85],
+  [6.2, -6.9, 11.5, -4.1],
+  [-2.25, -1.55, 2.25, 0.72],
+  [7.7, -0.05, 11.5, 2.75],
+  [-7.85, 5.45, -4.65, 8.9],
+  [4.75, 5.45, 7.85, 8.9],
+  [-11.5, 2.95, -8.35, 8.9],
+  [8.35, 2.95, 11.5, 8.9],
 ]
 export const at = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
-// The widest part of the canopy meets the doll at hat height. The pedestal alone
-// leaves a false passage to the vase. Use the same clearance for clicks, keys and pushes.
-export const rainClearance = 1.84
+// The widest part of the canopy meets the doll at hat height. Use the same clearance for clicks, keys and pushes.
+export const rainClearance = 1.95
 export const inside = (x, z) =>
   x >= bounds[0] &&
   x <= bounds[2] &&
@@ -173,13 +179,13 @@ export const inside = (x, z) =>
   !blocks.some((b) => x > b[0] && x < b[2] && z > b[1] && z < b[3])
 // Small deterministic walking grid. Smoothing avoids grid corners on open floor.
 export function pathTo(start, end, canWalk = inside) {
-  const step = 0.235,
+  const step = 0.34,
     queue = [{ x: start.x, z: start.z, ix: 0, iz: 0 }],
     seen = new Set(['0,0'])
   let last = queue[0],
     best = at(start, end)
   const clear = (a, b) => {
-    const n = Math.ceil(at(a, b) / 0.08)
+    const n = Math.ceil(at(a, b) / 0.11)
     for (let i = 1; i <= n; i++)
       if (!canWalk(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n)) return false
     return true

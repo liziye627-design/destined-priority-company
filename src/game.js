@@ -1,12 +1,13 @@
+import { streetPath } from './district.js'
 import { makeTown, observe, clearStreet } from './town.js'
 import { shiftState, runShift, orderHint } from './shift.js'
-import { at, pathTo, byKey, wishes, actions, rainClearance } from './story.js'
+import { at, pathTo, byKey, focusMark, wishes, actions, rainClearance } from './story.js'
 
 export function createGame(letters = [], notify = () => {}, past = []) {
   const players = [0, 1].map((i) => ({
     i,
-    x: i ? 1.84 : -1.84,
-    z: 2.25,
+    x: i ? 2.65 : -2.65,
+    z: 3.25,
     angle: i ? -0.54 : 0.54,
     walk: 0,
     stride: 0,
@@ -14,6 +15,10 @@ export function createGame(letters = [], notify = () => {}, past = []) {
     work: null,
     route: [],
     pending: null,
+    dash: 0,
+    dashCd: 0,
+    boost: 0,
+    dashAt: -10,
   }))
   const state = {
     ...shiftState(),
@@ -78,6 +83,23 @@ export function createGame(letters = [], notify = () => {}, past = []) {
     const h = shift.hint(p, s)
     if (h !== null) return h
     if (k === 'pet') return state.loose ? '捡回信纸' : '摸摸饭团'
+    if (k === 'garden') {
+      if (state.phase === 'arrange' && !state.sealed && !state.effects.includes('flower'))
+        return '小象浇花 (' + state.water + '/3)'
+      return state.effects.includes('flower') ? '花香已入画 · 喷水雾' : '用小象壶浇浇花'
+    }
+    if (k === 'bell') {
+      if (state.loose) return '摇铃叫饭团叼纸'
+      if (state.countdown > 0) return '摇铃请饭团按快门'
+      if (
+        state.phase === 'arrange' &&
+        !state.sealed &&
+        !state.bellBoostUsed &&
+        (state.waxTime > 0 || state.heating >= 6.5)
+      )
+        return '摇铃请饭团稳热蜡'
+      return '摇摇猫咪铃'
+    }
     if (k.startsWith('tag')) {
       if (state.phase !== 'pick') return '这次心愿已取出'
       const other = players[1 - p.i]
@@ -102,6 +124,17 @@ export function createGame(letters = [], notify = () => {}, past = []) {
     if (['wax', 'paper', 'desk'].includes(s.key)) return state.phase === 'arrange' && !state.sealed
     if (s.key === 'tag3' && !unlocked()) return false
     if (s.key === 'pet') return true
+    if (s.key === 'garden')
+      return state.phase === 'arrange' && !state.sealed && !state.effects.includes('flower')
+    if (s.key === 'bell')
+      return (
+        state.loose ||
+        state.countdown > 0 ||
+        (state.phase === 'arrange' &&
+          !state.sealed &&
+          !state.bellBoostUsed &&
+          (state.waxTime > 0 || state.heating >= 6.5))
+      )
     if (state.phase === 'pick')
       return (
         s.key.startsWith('tag') ||
@@ -128,12 +161,14 @@ export function createGame(letters = [], notify = () => {}, past = []) {
     }
     if (p.held === null) return pass(q)
     p.angle = Math.atan2(q.x - p.x, q.z - p.z)
-    const duration = 0.29 + at(p, q) * 0.053
+    const dist = at(p, q)
+    const duration = Math.min(0.68, 0.28 + dist * 0.036)
     state.pass = {
       from: p.i,
       to: q.i,
       age: 0,
       duration,
+      dist,
       a: p.held,
       b: q.held,
       x: p.x,
@@ -145,6 +180,14 @@ export function createGame(letters = [], notify = () => {}, past = []) {
     q.held = null
     state.passes++
     cue('throw')
+  }
+  function dash(p) {
+    if (busy() || p.work || p.dashCd > 0) return false
+    p.dash = 0.28
+    p.dashCd = 1.25
+    p.dashAt = state.t
+    cue('dash', { i: p.i, x: p.x, z: p.z, angle: p.angle })
+    return true
   }
   function effect(k) {
     if (state.effects.includes(k) || state.phase !== 'arrange') return
@@ -169,6 +212,22 @@ export function createGame(letters = [], notify = () => {}, past = []) {
     halt()
     state.countdown = 0
     state.phase = 'letter'
+    const onTime = state.remaining !== 0
+    const coops =
+      (state.duoSeal ? 1 : 0) +
+      (state.linked ? 1 : 0) +
+      (state.hotPasses > 0 ? 1 : 0) +
+      (state.doubleSwaps > 0 ? 1 : 0) +
+      (state.highFives > 0 ? 1 : 0) +
+      (state.effects.includes('flower') ? 1 : 0)
+    const stars =
+      state.id === 3
+        ? 3
+        : 1 +
+          (onTime || state.effects.length >= 2 ? 1 : 0) +
+          (coops > 0 || state.method === 'hand' || state.effects.length >= 3 || (state.failed === 0 && onTime)
+            ? 1
+            : 0)
     const record = {
       id: state.id,
       late: state.remaining === 0,
@@ -176,6 +235,11 @@ export function createGame(letters = [], notify = () => {}, past = []) {
       method: state.method,
       linked: state.linked,
       helped: state.world.done.length,
+      stars,
+      duoSeal: state.duoSeal,
+      hotPasses: state.hotPasses,
+      doubleSwaps: state.doubleSwaps,
+      highFives: state.highFives,
 
       effects: [...state.effects],
       passes: state.passes,
@@ -245,9 +309,13 @@ export function createGame(letters = [], notify = () => {}, past = []) {
     })
     for (const p of players) {
       p.held = null
-      p.x = p.i ? 1.84 : -1.84
+      p.x = p.i ? 2.65 : -2.65
       p.angle = p.i ? -0.54 : 0.54
-      p.z = 2.25
+      p.z = 3.25
+      p.dash = 0
+      p.dashCd = 0
+      p.boost = 0
+      p.dashAt = -10
     }
     cue('reset')
   }
@@ -285,7 +353,7 @@ export function createGame(letters = [], notify = () => {}, past = []) {
       return
     }
     const k = s.key
-    if (at(p, s) > s.r + 0.05) return
+    if (!shift.list().includes(s) || at(p, s) > s.r + 0.05) return
     p.angle = Math.atan2(s.x - p.x, s.z - p.z)
     // Keep the profile visible when working at a side station.
     if (k === 'rain' || k === 'wind') p.angle = Math.sign(p.angle) * Math.min(1.57, Math.abs(p.angle))
@@ -304,6 +372,74 @@ export function createGame(letters = [], notify = () => {}, past = []) {
       if (state.countdown) {
         state.countdown = 0
         effect('photo')
+      }
+      return
+    }
+    if (k === 'garden') {
+      state.waterAt = state.t
+      if (state.phase === 'arrange' && !state.sealed && !state.effects.includes('flower')) {
+        state.water = Math.min(3, state.water + 1)
+        if (state.water >= 3) {
+          const addedTime = state.remaining > 0
+          if (addedTime) state.remaining += 10
+          let cooled = false
+          if (state.heating >= 6.5) {
+            state.heating = 5.2
+            cooled = true
+          }
+          cue('water', { x: s.x, z: s.z, count: state.water, bloom: true, addedTime, cooled })
+          effect('flower')
+          if (cooled) say('花香拂过蜡炉，锅里安稳了许多！轮渡也多等 10 秒！', 3.6)
+        } else {
+          cue('water', { x: s.x, z: s.z, count: state.water, bloom: false })
+          say('小象浇花 ' + state.water + '/3 — 再点 ' + (3 - state.water) + ' 次就能花开入画！', 2.4)
+        }
+      } else {
+        cue('water', { x: s.x, z: s.z, count: 0, bloom: false })
+        say('小象喷出一阵清凉水雾，阳台上的花更精神啦！', 2.4)
+      }
+      return
+    }
+    if (k === 'bell') {
+      state.bellAt = state.t
+      state.bellCount++
+      state.pet = 3.2
+      const note = (state.bellCount - 1) % 5
+      if (state.loose) {
+        state.loose = false
+        state.paper = true
+        state.rescued = true
+        cue('bell', { x: s.x, z: s.z, note, rescue: 'paper' })
+        cue('catch')
+        say('叮咚！饭团听见摇铃，一路小跑把信纸叼回了封信台！', 3.4)
+      } else if (state.countdown > 0) {
+        state.countdown = 0
+        cue('bell', { x: s.x, z: s.z, note, rescue: 'photo' })
+        effect('photo')
+        say('叮咚！饭团纵身一跳，替你们按下了快门！', 3.2)
+      } else if (
+        state.phase === 'arrange' &&
+        !state.sealed &&
+        !state.bellBoostUsed &&
+        (state.waxTime > 0 || state.heating >= 6.5)
+      ) {
+        state.bellBoostUsed = true
+        if (state.waxTime > 0) state.waxTime = Math.min(12, state.waxTime + 3)
+        if (state.heating >= 6.5) state.heating = 4.6
+        cue('bell', { x: s.x, z: s.z, note, rescue: 'wax' })
+        say('叮咚！饭团蹭了蹭蜡炉，热蜡多稳住 3 秒！', 3.2)
+      } else {
+        cue('bell', { x: s.x, z: s.z, note })
+        say(
+          [
+            '叮——饭团抖了抖耳朵。',
+            '咚——饭团摇了摇虎斑尾巴。',
+            '叮咚！饭团打了个响亮的呼噜。',
+            '铃声清脆，阳台上的风铃也跟着和了一声。',
+            '叮铃铃！饭团在垫子上伸了个大懒腰。',
+          ][note],
+          2.2,
+        )
       }
       return
     }
@@ -369,7 +505,7 @@ export function createGame(letters = [], notify = () => {}, past = []) {
     cue('start', k)
   }
   function walkTo(p, s, point) {
-    if (busy()) return
+    if (busy() || (s && !shift.list().includes(s))) return
     if (p.work) {
       release(p)
       return
@@ -377,14 +513,14 @@ export function createGame(letters = [], notify = () => {}, past = []) {
     p.route = []
     p.pending = null
     // Come to the front of the umbrella and windmill when clicked from the rear aisle.
-    const approach = s && (s.key === 'rain' || s.key === 'wind') && (p.z < s.z - 0.26 || Math.abs(p.x) > 4.83)
+    const approach = s && (s.key === 'rain' || s.key === 'wind') && (p.z < s.z - 0.26 || Math.abs(p.x) > 7.45)
     if (s && !approach && at(p, s) < s.r) {
       act(p, s, true)
       return
     }
     const dest = s ? { x: s.ax, z: s.az } : point
     if (!dest) return
-    p.route = pathTo(p, dest, shift.walkable)
+    p.route = state.zone === 'town' && !state.shop ? streetPath(p, dest) : pathTo(p, dest, shift.walkable)
     p.pending = s
   }
   function go(p, dx, dz, dt) {
@@ -429,15 +565,39 @@ export function createGame(letters = [], notify = () => {}, past = []) {
       const v = state.pass
       v.age += dt
       if (v.age >= v.duration) {
+        const bothHeld = v.a !== null && v.b !== null
+        const hotWax = v.dist >= 2.4 && (v.a === 5 || v.b === 5) && state.waxTime > 0
         players[v.from].held = v.b
         players[v.to].held = v.a
         state.pass = null
         cue('catch')
+        if (bothHeld) {
+          state.doubleSwaps++
+          const firstSwap = state.doubleSwaps === 1 && state.remaining > 0
+          if (firstSwap) state.remaining += 5
+          cue('hotpass', {
+            kind: 'swap',
+            bonus: firstSwap,
+            x: (players[0].x + players[1].x) / 2,
+            z: (players[0].z + players[1].z) / 2,
+          })
+          if (firstSwap) say('凌空双换！默契满分，轮渡多等 5 秒！', 2.8)
+        }
+        if (hotWax) {
+          state.hotPasses++
+          state.waxTime = Math.min(12, state.waxTime + 3)
+          cue('hotpass', {
+            kind: 'wax',
+            x: players[v.to].x,
+            z: players[v.to].z,
+          })
+          say('越岛热传！热蜡回温 +3 秒！', 2.6)
+        }
       }
     }
     if (state.countdown) {
       state.countdown = Math.max(0, state.countdown - dt)
-      if (players.some((p) => Math.hypot(p.x, p.z - 2.24) < 1.19) || state.pet > 0) {
+      if (players.some((p) => Math.hypot(p.x - focusMark.x, p.z - focusMark.z) < 1.35) || state.pet > 0) {
         state.countdown = 0
         effect('photo')
       } else if (!state.countdown) {
@@ -448,12 +608,16 @@ export function createGame(letters = [], notify = () => {}, past = []) {
     }
     const arrival = players.find((p) => p.route.length > 0)
     for (const p of players) {
+      p.dash = Math.max(0, p.dash - dt)
+      p.dashCd = Math.max(0, p.dashCd - dt)
+      p.boost = Math.max(0, p.boost - dt)
       const [x, z] = inputs[p.i] || [0, 0]
       if (x || z) {
         p.route = []
         p.pending = null
       }
       if (p.work) {
+        p.dash = 0
         const op = p.work
         op.age += dt
         p.walk = 0
@@ -469,10 +633,14 @@ export function createGame(letters = [], notify = () => {}, past = []) {
         } else op.level = 1 - Math.abs(1 - ((op.age * actions[op.key].rate) % 2))
         continue
       }
-      const speed = dt * 3.94
+      const baseSpeed = state.zone === 'room' ? 4.85 : 3.94
+      const speed = dt * baseSpeed * (p.dash > 0 ? 2.15 : 1) * (p.boost > 0 ? 1.32 : 1)
       if (x || z) {
         const scale = speed / Math.max(1, Math.hypot(x, z))
-        go(p, x * scale, z * scale, dt)
+        if (p.dash > 0) {
+          go(p, x * scale * 0.5, z * scale * 0.5, dt * 0.5)
+          go(p, x * scale * 0.5, z * scale * 0.5, dt * 0.5)
+        } else go(p, x * scale, z * scale, dt)
       } else if (p.route.length) {
         const v = p.route[0],
           d = at(p, v)
@@ -486,14 +654,40 @@ export function createGame(letters = [], notify = () => {}, past = []) {
           p.pending = null
           act(p, s, true)
         }
+      } else if (p.dash > 0) {
+        const fx = Math.sin(p.angle),
+          fz = Math.cos(p.angle)
+        go(p, fx * speed * 0.5, fz * speed * 0.5, dt * 0.5)
+        go(p, fx * speed * 0.5, fz * speed * 0.5, dt * 0.5)
       } else p.walk = Math.max(0, p.walk - dt * 11)
     }
     // A hat extends well beyond the feet. Resolve keyboard movement without moving
     // a player operating a tool. Click paths remain free to cross a narrow aisle.
-    if (state.zone === 'town') clearStreet(state)
+    if (state.zone === 'town') clearStreet(state, dt)
     const [a, b] = players,
       sep = at(a, b)
-    const clearance = 1.33
+    if (
+      (a.dash > 0 || b.dash > 0) &&
+      sep < 1.62 &&
+      !a.work &&
+      !b.work &&
+      state.t - state.highFiveAt > 1.8
+    ) {
+      state.highFiveAt = state.t
+      state.highFivePos = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }
+      state.highFives++
+      a.boost = b.boost = 4.2
+      a.dash = b.dash = 0
+      if (state.waxTime > 0) state.waxTime = Math.min(12, state.waxTime + 2)
+      cue('highfive', state.highFivePos)
+      say(
+        state.waxTime > 0
+          ? '默契击掌！双人小跑加速 4 秒，热蜡也保住 +2 秒！'
+          : '默契击掌！双人小跑加速 4 秒！',
+        2.6,
+      )
+    }
+    const clearance = state.zone === 'room' ? 1.15 : 1.33
     if (sep < clearance && !a.route.length && !b.route.length) {
       const dx = sep > 0.001 ? (b.x - a.x) / sep : 1,
         dz = sep > 0.001 ? (b.z - a.z) / sep : 0
@@ -531,6 +725,7 @@ export function createGame(letters = [], notify = () => {}, past = []) {
   return {
     state,
     list: shift.list,
+    startOutside: () => { if (!busy() && state.zone === 'room') shift.change() },
     answer: shift.answer,
     players,
     busy,
@@ -542,6 +737,7 @@ export function createGame(letters = [], notify = () => {}, past = []) {
     walkTo,
     act,
     pass,
+    dash,
     release,
     advance,
     restart,

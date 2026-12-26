@@ -9,8 +9,8 @@ const cast = [employee(scene, 0), employee(scene, 1), riceball(scene)]
 const names = ['red', 'blue', 'riceball']
 gl.setPixelRatio(1)
 gl.setSize(1024, 1024, false)
-amb.intensity = 2.03
-key.intensity = 1.925
+amb.intensity = 1.05
+key.intensity = 1.54
 Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2.8, bottom: -2.8 })
 key.shadow.camera.updateProjectionMatrix()
 gl.setClearColor(0, 0)
@@ -116,10 +116,7 @@ window.castPng = (i, dir) => {
   const a = cast[i]
   animate(a, i, 'idle', 0)
   a.root.rotation.y = dir === 'front' ? (i === 2 ? -0.28 : 0) : dir === 'side' ? PI / 2 : PI
-  view(i === 2 ? 1.6 : 2.35, i === 2 ? 0.385 : 0.99, 12, 0, i === 2 && dir === 'front' ? -0.085 : 0)
-  cam.top = cam.right
-  cam.bottom = cam.left
-  cam.updateProjectionMatrix()
+  view(i === 2 ? 1.56 : 2.38, i === 2 ? 0.42 : 0.99, 12, 0, i === 2 && dir === 'front' ? -0.06 : 0, 26, 0, 1)
   render()
   return gl.domElement.toDataURL('image/png')
 }

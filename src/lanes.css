@@ -1,0 +1,345 @@
+/* Glass over the blue river, then amber in the four shop interiors. */
+#stage.in-town {
+  --laneglass: rgba(15, 33, 51, 0.87);
+  --rice: #fff1cf;
+  --brass: #eabb7c;
+}
+#stage.in-town:not([data-place='quay']) {
+  --laneglass: rgba(53, 32, 25, 0.88);
+}
+.in-town #shade {
+  background: linear-gradient(0deg, #08132088, transparent 13%, transparent 84%, #0b203961);
+  box-shadow: inset 0 0 5cqw #12162b5e;
+}
+.in-town #quest,
+.in-town #tools button,
+.in-town .keys,
+.in-town #guide,
+.in-town #dispatch {
+  background: var(--laneglass);
+  color: var(--rice);
+  border: 0.085cqw solid #eac48a91;
+  box-shadow: 0 0.18cqw 0.5cqw #07182d42;
+}
+.in-town #quest {
+  transform: none;
+  padding: 0.6cqw 1.02cqw;
+  min-width: 0;
+  border-radius: 0.44cqw;
+  gap: 0.82cqw;
+}
+.in-town #quest::after,
+.in-town .cord,
+.in-town #dispatch:has(#clock:empty):has(#recipe:empty) {
+  display: none;
+}
+.in-town #emblem {
+  opacity: 0.97;
+  padding-right: 0.76cqw;
+}
+.in-town #emblem canvas {
+  border-radius: 0.19cqw;
+}
+.in-town #objective {
+  font: 800 1.65cqw/1.25 var(--print);
+  color: var(--rice);
+  letter-spacing: 0.18cqw;
+}
+.in-town #chapter {
+  color: #f1cc93;
+  font-size: 0.82cqw;
+  letter-spacing: 0.065cqw;
+}
+.in-town #tools button:hover,
+.in-town #tools button:focus-visible {
+  color: #2c1e19;
+  background: var(--rice);
+}
+.in-town #recipe {
+  color: var(--rice);
+  background: none;
+}
+.in-town #clock {
+  background: #773e26;
+  border-color: #f3d59e80;
+}
+.in-town #clock.late {
+  background: #395573;
+}
+.in-town #clock.hurry {
+  background: #ae3828;
+}
+.in-town .keys {
+  padding: 0.28cqw 0.84cqw 0.28cqw 0.36cqw;
+  border-radius: 0.63cqw;
+  font-weight: 600;
+}
+.in-town .keys.active {
+  border-color: #fbd290;
+}
+.in-town .keys i,
+.in-town .pin b {
+  border: 0.12cqw solid #ffebbe;
+  box-shadow: 0 0.12cqw 0.26cqw #13111d80;
+}
+.in-town #guide {
+  font-weight: 600;
+  font-size: 1.02cqw;
+  letter-spacing: 0.07cqw;
+}
+.in-town #guide::before,
+.in-town #guide::after {
+  color: var(--brass);
+}
+.in-town #targets .spot .hint,
+.in-town #bars .prompt,
+#stage.in-town #speech {
+  color: #fff4d9;
+  background: var(--laneglass);
+  border: 0.08cqw solid #f5d49fba;
+  border-radius: 0.44cqw;
+  box-shadow: 0 0.16cqw 0.44cqw #161c2a66;
+  letter-spacing: 0.05cqw;
+}
+#stage.in-town #hud #speech {
+  bottom: auto;
+  top: 5.12cqw;
+  padding: 0.53cqw 1.18cqw;
+  font-size: 1.07cqw;
+  color: #fff4d9;
+  background: var(--laneglass);
+}
+.in-town #targets {
+  isolation: isolate;
+}
+.in-town #targets .citizen .hint {
+  top: calc(-23% - var(--lift, 0cqw));
+  padding: 0.12cqw 0.6cqw;
+  font-weight: 650;
+  font-size: 1.02cqw;
+  border-radius: 1cqw;
+  background: #ffefd4ef;
+  color: #392622;
+  border: 0.083cqw solid #835b3c99;
+}
+.in-town #targets .spot .star {
+  pointer-events: none;
+}
+.in-town #targets .shopfront .hint,
+.in-town #targets .landmark .hint,
+.in-town #targets .keepsake .hint {
+  top: -19%;
+  pointer-events: none;
+}
+.in-town #targets .keepsake .star {
+  top: 14%;
+  right: 36%;
+}
+.in-town #targets .citizen .star {
+  top: calc(-24% - var(--lift, 0cqw));
+  right: -18%;
+}
+.in-town #targets .spot:is(:hover, :focus-visible, .destination) .hint {
+  color: #fff5df;
+  background: #98472f;
+  border-color: #ffdf9b;
+}
+.in-town #targets .spot:is([data-key='home'], [data-key='leave']) .hint {
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  padding: 0.26cqw 1.4cqw;
+  background: #213d3bef;
+  border-color: #ffe4a6;
+}
+.in-town #targets .spot:is([data-key='home'], [data-key='leave']) .hint::after {
+  display: inline-block;
+  content: '↓';
+  margin-left: 0.48cqw;
+  color: #f2cc85;
+}
+.in-town #targets .spot[data-key='pier'] .hint {
+  top: 16%;
+  left: -16%;
+  border-radius: 1cqw;
+  pointer-events: auto;
+}
+.in-town #targets .spot.in-reach:not(.citizen) :is(.hint, .star) {
+  visibility: hidden;
+  pointer-events: none;
+}
+.in-town #targets .spot.named:not(.in-reach) .hint {
+  pointer-events: auto;
+}
+#curtain.threshold {
+  background: #101f2b;
+  box-shadow: inset 0 0 9cqw #0a1018;
+}
+.street-print {
+  width: 65cqw;
+  padding: 1.15cqw;
+  background: #fff6e4;
+  transform: rotate(-1deg);
+  box-shadow: 0 1.1cqw 2.7cqw #0c12296b;
+  color: #4c2a19;
+}
+.street-print img {
+  display: block;
+  width: 100%;
+  animation: develop 1.6s ease-out;
+}
+.street-print figcaption {
+  display: flex;
+  padding: 1cqw 0 0;
+  gap: 1.6cqw;
+  align-items: center;
+}
+.street-print b {
+  font: 700 1.35cqw var(--print);
+  margin-right: auto;
+  letter-spacing: 0.1cqw;
+}
+.street-print a {
+  color: #7c422e;
+}
+.street-print button {
+  padding: 0.36cqw 1.32cqw;
+  color: white;
+  background: #81432e;
+  border-radius: 0.28cqw;
+}
+@keyframes develop {
+  from {
+    opacity: 0.14;
+    filter: sepia(0.97) contrast(0.3);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+.in-town #emblem svg {
+  display: block;
+  width: 2.58cqw;
+  height: 2.58cqw;
+  color: #ffe2ac;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#stage:not(.in-town) #scenery {
+  display: none;
+}
+#overlay.scenery {
+  background: transparent;
+  backdrop-filter: none;
+}
+#overlay.scenery button {
+  background: none;
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  height: 100%;
+  padding-bottom: 1.6cqw;
+  cursor: zoom-out;
+}
+#overlay.scenery span {
+  font: 600 1.06cqw/1.4 var(--ui);
+  color: var(--rice);
+  border-radius: 3cqw;
+  padding: 0.5cqw 1.3cqw;
+  background: var(--laneglass);
+  animation: look-around 2s ease-out forwards;
+}
+#overlay.scenery button:focus-visible span {
+  animation: none;
+}
+@keyframes look-around {
+  0%,
+  68% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+body:has(.in-town) {
+  background: #0e2236;
+}
+body:has(.in-town:not([data-place='quay'])) {
+  background: #271a17;
+}
+@container (max-width: 900px) {
+  .in-town #targets .spot .hint,
+  .in-town #bars .prompt,
+  .in-town #guide {
+    font-size: 1.31cqw;
+  }
+  .in-town #chapter {
+    font-size: 1.06cqw;
+  }
+  .in-town #objective {
+    font-size: 1.86cqw;
+  }
+  .in-town #tools button {
+    width: 3.62cqw;
+    height: 3.62cqw;
+  }
+  .in-town #hud #bottom .keys,
+  .in-town #bottom .keys kbd {
+    font-size: 1.1cqw;
+  }
+  #stage.in-town #hud #speech {
+    font-size: 1.38cqw;
+    top: 6.18cqw;
+  }
+  .in-town #guide {
+    max-width: 45cqw;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.28;
+  }
+  .in-town #guide::before,
+  .in-town #guide::after {
+    display: none;
+  }
+  .street-print {
+    width: 78cqw;
+  }
+  .street-print figcaption,
+  .street-print b {
+    font-size: 1.56cqw;
+  }
+}
+
+/* The top rows of the machine always remain reachable above a passing hat. */
+.in-town #targets [data-key='vendor'] {
+  z-index: 14;
+}
+.in-town #townBubbles .town-bubble {
+  max-width: 19.8cqw;
+  color: #3d2921;
+  background: #fff4dff5;
+  border: 0.085cqw solid #78573f;
+  font: 600 1.01cqw / 1.43 var(--ui);
+  letter-spacing: 0.02cqw;
+  border-radius: 0.68cqw;
+  padding: 0.4cqw 0.8cqw;
+  overflow: visible;
+  white-space: normal;
+  text-wrap: balance;
+  box-shadow: 0 0.13cqw 0.48cqw #0b162454;
+}
+.in-town #townBubbles .town-bubble::after {
+  background: inherit;
+  border-color: #78573f;
+  border-width: 0.085cqw;
+  bottom: -0.34cqw;
+}
+.in-town #townBubbles .town-bubble:hover {
+  background: #fce4b4;
+}

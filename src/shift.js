@@ -1,3 +1,4 @@
+import { placeByKey, shopRooms, shopInside } from './district.js'
 import {
   residents,
   recipients,
@@ -8,12 +9,17 @@ import {
   shops,
   observe,
   directions,
+  reactInShop,
 } from './town.js'
 import { stations, inside, actions, wishes } from './story.js'
 
 export function shiftState() {
   return {
     zone: 'room',
+    shop: null,
+    sodaAt: -10,
+    printAt: -10,
+    detailAt: -10,
     departed: 0,
     remaining: null,
     heating: 0,
@@ -26,6 +32,24 @@ export function shiftState() {
     method: '',
     linked: false,
     assist: false,
+    water: 0,
+    waterAt: -10,
+    bellAt: -10,
+    bellCount: 0,
+    bellBoostUsed: false,
+    pierBellAt: -10,
+    pierBoostUsed: false,
+    floristBlessUsed: false,
+    petalsAt: -10,
+    servedAt: -10,
+    sewnAt: -10,
+    fabric: 0,
+    duoSeal: false,
+    hotPasses: 0,
+    doubleSwaps: 0,
+    highFives: 0,
+    highFiveAt: -10,
+    highFivePos: null,
   }
 }
 export function inventory(s, id) {
@@ -50,14 +74,37 @@ export function orderHint(s) {
   if (carrying(4)) return '把信纸放到下方封信台'
   if (!s.paper) return s.heating ? '趁封蜡在煮，去右侧取信纸' : '右边取信纸，左边煮封蜡，放到下方封信台'
   if (!s.wax) return s.heating ? '封蜡加热中，可以先去造景' : '去左侧煮封蜡，取出后送到封信台'
-  if (!s.effects.length) return '选小雨、花灯、纸飞机或拍照入画'
-  return '点下方封信台盖印，或继续叠加造景'
+  if (!s.effects.length) return '选小雨、花灯、纸飞机、拍照或小象浇花入画'
+  return '点下方封信台盖印（两人一起盖得双印章），或继续造景'
 }
 export function runShift(s, { say, cue, halt, finish }) {
   const w = s.world,
     has = (id) => s.players.some((p) => p.held === id) || s.pass?.a === id || s.pass?.b === id
-  const list = () => (s.zone === 'town' ? [...w.people, ...shops] : stations)
-  const walkable = (x, z) => (s.zone === 'town' ? streetInside(x, z) : inside(x, z))
+  const list = () =>
+    s.shop
+      ? [...shopRooms[s.shop], ...w.people.filter((n) => n.room === s.shop)]
+      : s.zone === 'town'
+        ? [...w.people.filter((n) => !n.room), ...shops]
+        : stations
+  const walkable = (x, z) => s.shop ? shopInside(x, z) : s.zone === 'town' ? streetInside(x, z) : inside(x, z)
+  const source = (a) => w.favor && (a.counter ? shops[w.favor.source].key === s.shop : shops[w.favor.source] === a)
+  function crossThreshold(a) {
+    halt()
+    const entering = !!a.entrance
+    const door = entering ? a : placeByKey[s.shop]
+    if (entering && a.key === 'post') cue('exposeStreet')
+    s.shop = entering ? door.key : null
+    s.detailAt = -10
+    for (const p of s.players) {
+      const side = p.i ? 1 : -1
+      p.x = entering ? side * 2.12 : door.ax + side * 0.76
+      p.z = entering ? 1.28 : door.az + 0.48
+      p.angle = -side * 0.32
+      p.dash = 0
+    }
+    s.ttl = 0
+    cue('door', { shop: s.shop })
+  }
   function change() {
     if (s.pass || s.players.some((p) => p.work)) return say('等搭档放下手里的活再一起出发。')
     if (s.countdown || s.heating || has(5)) return say('相机和热蜡不能放着不管，先收好再出门。')
@@ -66,15 +113,21 @@ export function runShift(s, { say, cue, halt, finish }) {
     halt()
     s.zone = s.zone === 'town' ? 'room' : 'town'
     for (const p of s.players) {
-      p.x = (p.i ? 1 : -1) * (s.zone === 'town' ? 1.42 : 1.84)
-      p.z = s.zone === 'town' ? 3.82 : 2.25
+      p.x = (p.i ? 1 : -1) * (s.zone === 'town' ? 1.42 : 2.65)
+      p.z = s.zone === 'town' ? 3.82 : 3.25
       p.angle = (p.i ? -1 : 1) * 0.39
     }
     cue('door')
-    say(s.zone === 'town' ? directions(s) : '回到愿望阁。', 2.2)
+    if (s.zone === 'town') s.ttl = 0
+    else say('回到愿望阁。', 2.2)
   }
   function answer(p, n, cmd) {
-    if (s.zone !== 'town' || !conversation(s, n, p).choices.some(([id]) => id === cmd)) return ''
+    if (
+      s.zone !== 'town' ||
+      (s.shop || null) !== (n.room || null) ||
+      !conversation(s, n, p).choices.some(([id]) => id === cmd)
+    )
+      return ''
     if (cmd === 'collect') {
       p.held = n.wish
       cue('take', n.wish)
@@ -93,10 +146,11 @@ export function runShift(s, { say, cue, halt, finish }) {
   function hint(p, a) {
     const k = a.key
     if (s.zone === 'town') {
-      if (k === 'home') return a.title
+      if (a.entrance) return '进入' + a.title
       if (k.startsWith('npc')) return '和' + a.name + '说话'
-      if (shops[w.favor?.source] === a) return (has(7) ? '放回' : '领取') + w.favor.item
-      return '看看' + a.title
+      if (source(a)) return (has(7) ? '放回' : '领取') + w.favor.item
+      if (k === 'pier') return s.remaining > 0 && !s.pierBoostUsed ? '敲响铜钟 · 轮渡 +8秒' : '敲响码头铜钟'
+      return a.title
     }
     if (['archive', 'diary', 'screen', 'door'].includes(k)) return a.title
     if (!['wax', 'paper', 'desk'].includes(k)) return null
@@ -107,7 +161,11 @@ export function runShift(s, { say, cue, halt, finish }) {
       return s.wax ? '封蜡已备好' : s.heating >= 3 ? '取热蜡' : s.heating ? '加热中' : '点火煮蜡'
     if (s.sealed) return '印章已盖好'
     if (p.held !== null) return '放下' + inventory(s, p.held)
-    return s.wax && s.paper && s.effects.length ? '盖印封信' : '查看缺少的材料'
+    if (s.wax && s.paper && s.effects.length) {
+      const other = s.players[1 - p.i]
+      return Math.hypot(other.x - a.x, other.z - a.z) < 2.95 ? '双人同心盖印' : '盖印封信'
+    }
+    return '查看缺少的材料'
   }
   function use(p, a) {
     const k = a.key
@@ -118,10 +176,24 @@ export function runShift(s, { say, cue, halt, finish }) {
     if (s.zone === 'town') {
       if (k.startsWith('npc')) {
         halt()
+        a.pauseUntil = s.t + 1.38
+        a.angle = Math.atan2(p.x - a.x, p.z - a.z)
         cue('talk', { p, n: a })
         return true
       }
-      if (shops[w.favor?.source] === a) {
+      if (a.entrance || k === 'leave') {
+        crossThreshold(a)
+        return true
+      }
+      if (a.detail) {
+        s.detailAt = s.t
+        cue(k === 'phone' ? 'telephone' : 'paper')
+        say(a.detail, 5)
+      } else if (k === 'vendor') {
+        s.sodaAt = s.t
+        cue('soda')
+        say('咚。玻璃瓶滚下来了，瓶盖背面印着「再来一瓶」。', 3.8)
+      } else if (source(a)) {
         if (p.held === 7) {
           p.held = null
           say('东西放回了柜台。')
@@ -132,7 +204,56 @@ export function runShift(s, { say, cue, halt, finish }) {
           cue('catch')
           say(directions(s))
         }
-      } else say(a.tip)
+      } else if (k === 'pier') {
+        s.pierBellAt = s.t
+        if (s.remaining > 0 && !s.pierBoostUsed) {
+          s.pierBoostUsed = true
+          s.remaining += 8
+          cue('pierBell', { x: a.x, z: a.z, boost: true })
+          say('叮咚——周野听见码头铜钟，替你们多等 8 秒！', 3.6)
+        } else {
+          cue('pierBell', { x: a.x, z: a.z, boost: false })
+          say('码头铜钟响了，江上的轮渡呜呜回了一声汽笛。', 2.8)
+        }
+      } else if (k === 'bouquet') {
+        s.petalsAt = s.t
+        const react = reactInShop(s, 'florist', 'bouquet', a)
+        if (!s.floristBlessUsed) {
+          s.floristBlessUsed = true
+          for (const n of w.people)
+            if (
+              n.room === 'florist' ||
+              n.i === 2 ||
+              (!n.room && Math.hypot(n.x - placeByKey.florist.x, n.z - placeByKey.florist.z) < 4.5)
+            )
+              n.trust = Math.min(9, n.trust + 1)
+          cue('petals', { x: a.x, z: a.z, bless: true })
+          cue('journal')
+          say(react || '山茶的香气飘到了街上。阿棠在门口朝你们挥手。', 3.6)
+        } else {
+          cue('petals', { x: a.x, z: a.z, bless: false })
+          say(react || '山茶开了。阿棠想给妈妈留一枝。', 3.4)
+        }
+      } else if (k === 'broth') {
+        s.servedAt = s.t
+        cue('serve')
+        const react = reactInShop(s, 'noodles', 'broth', a)
+        if (react) cue('journal')
+        say(react || '靠窗那碗面盛好了。许知下班时，总爱坐在能看见渡船的地方。', 4.2)
+      } else if (k === 'sew') {
+        s.sewnAt = s.t
+        s.fabric = (s.fabric + 1) % 3
+        cue('sew')
+        const react = reactInShop(s, 'tailor', 'sew', a)
+        if (react) cue('journal')
+        say(react || '一朵' + ['山茶红', '湖水蓝', '鹅黄'][s.fabric] + '的布花。祝岚给女儿缝的每条裙子上都有一朵。', 3.8)
+      } else if (k === 'print') {
+        s.printAt = s.t
+        const react = reactInShop(s, 'post', 'print', a)
+        if (react) cue('journal')
+        cue('streetSnap', { x: a.x, z: a.z })
+        say(react || '相纸慢慢显影。你们刚进店时的样子，留在了这一格。', 3.4)
+      }
       return true
     }
     if (['archive', 'screen', 'diary'].includes(k)) {
@@ -188,8 +309,15 @@ export function runShift(s, { say, cue, halt, finish }) {
     } else if (!s.sealed && s.wax && s.paper && s.effects.length) {
       p.held = 6
       s.sealed = true
-      cue('stamp')
-      say('盖好啦！到留声机寄信，或去镇上当面送出。', 4)
+      const other = s.players[1 - p.i]
+      if (Math.hypot(other.x - a.x, other.z - a.z) < 2.95) {
+        s.duoSeal = true
+        cue('duoSeal', { x: a.x, z: a.z })
+        say('双人同心盖印！这封信盖上了金色双印章！', 3.8)
+      } else {
+        cue('stamp')
+        say('盖好啦！到留声机寄信，或去镇上当面送出。', 4)
+      }
     } else say(orderHint(s))
     return true
   }

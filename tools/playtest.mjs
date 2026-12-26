@@ -23,7 +23,9 @@ p.on('console', (m) => {
 })
 p.on('pageerror', (m) => errors.push(m.message))
 p.setDefaultTimeout(12000)
-const url = pathToFileURL(resolve('dist/index.html')).href
+const painted = process.argv.includes('--painted')
+const captures = painted ? 'qa-captures/painted/' : 'qa-captures/'
+const url = pathToFileURL(resolve(painted ? 'dist/千禧江岸/index.html' : 'dist/index.html')).href
 const state = () => p.evaluate(() => JSON.parse(window.render_game_to_text()))
 const step = (ms = 1) => p.evaluate((ms) => window.advanceTime(ms), ms)
 const shot = async (name) => {
@@ -37,7 +39,7 @@ const shot = async (name) => {
     assert.ok(Math.abs(vt - elapsed) < 0.15, 'film and captions in sync')
     await p.waitForTimeout(80)
   }
-  await p.screenshot({ path: 'qa-captures/' + name + '.png' })
+  await p.screenshot({ path: captures + name + '.png' })
   console.log(name, (await state()).phase)
 }
 const key = (k) => p.keyboard.press(k)
@@ -61,7 +63,7 @@ async function seal() {
 }
 const click = async (id) => {
   await p.locator('[data-key="' + id + '"]').click()
-  await step(3200)
+  await step(4800)
 }
 const press = async (k, d) => {
   await down(k)
@@ -69,7 +71,7 @@ const press = async (k, d) => {
   await up(k)
   await step()
 }
-mkdirSync('qa-captures', { recursive: true })
+mkdirSync(captures, { recursive: true })
 try {
   await p.goto(url + '?manual')
   await p.locator('#cut').click()
@@ -92,30 +94,32 @@ try {
   await shot('03-carry')
   await key('Escape')
   await step()
-  await down('a')
   await down('w')
+  await down('ArrowLeft')
+  await step(320)
+  await up('ArrowLeft')
   await down('ArrowUp')
-  await step(1080)
-  await up('a')
+  await step(420)
   await up('ArrowUp')
-  await step(648)
+  await step(680)
   await up('w')
-  await press('a', 415)
+  await press('a', 1400)
   assert.equal((await state()).players[0].near, 'tag0')
   await key('e')
   await step(100)
   await shot('04-take')
   assert.equal((await state()).players[0].held, 0)
   await key('q')
-  await step(370)
+  await step(340)
   await shot('05-pass')
-  await step(700)
+  await step(520)
   assert.equal((await state()).players[1].held, 0)
   await key('Enter')
   await step(50)
   assert.equal((await state()).phase, 'tune')
-  await press('d', 1400)
-  await press('s', 294)
+  await press('d', 1360)
+  await press('s', 1020)
+  await press('d', 360)
   assert.equal((await state()).players[0].near, 'needle')
   await press('e', 100)
   assert.equal((await state()).mistakes, 1)
@@ -145,13 +149,13 @@ try {
   await shot('11-stations')
   // Reproduce the left-counter clipping report with real keyboard inputs.
   const start = (await state()).players[0]
-  await press('a', (1000 * (start.x + 2.15)) / 3.94)
+  await press('a', (1000 * (start.x + 3.3)) / 4.85)
   const aisle = (await state()).players[0]
-  await press('s', (1000 * (2.25 - aisle.z)) / 3.94)
-  await press('a', 1500)
+  await press('s', (1000 * (2.6 - aisle.z)) / 4.85)
+  await press('a', 1600)
   await step(320)
   const atUmbrella = (await state()).players[0]
-  assert.ok(atUmbrella.x >= -5.08 && atUmbrella.x < -4.8)
+  assert.ok(atUmbrella.x >= -8.35 && atUmbrella.x < -7.5)
   assert.equal(atUmbrella.near, 'rain')
   await shot('37-corner')
   await down('e')
@@ -163,7 +167,7 @@ try {
   // In manual mode, stop the meter with a second deliberate click.
   const reach = async (id) => {
     await p.locator('[data-key="' + id + '"]').click()
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 24; i++) {
       await step(300)
       const ps = (await state()).players
       if (ps[0].working || !ps[0].walking) break
@@ -207,7 +211,33 @@ try {
   await click('door')
   await p.waitForTimeout(610)
   await step(3300)
+  await p.locator('#townBubbles').evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  )
   await shot('36-river')
+  const quay = await state()
+  await key('v')
+  await step(3200)
+  await p.locator('.scenery span').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+  await shot('36c-rain-evening')
+  assert.equal((await state()).remaining, quay.remaining)
+  await key('v')
+  await step()
+  await click('noodles')
+  await p.locator('#curtain').waitFor({ state: 'hidden' })
+  const supper = await state()
+  assert.equal(supper.shop, 'noodles')
+  assert.ok(supper.remaining > 0 && supper.remaining < quay.remaining)
+  assert.deepEqual(supper.effects, quay.effects)
+  assert.deepEqual(supper.players.map((q) => q.held), quay.players.map((q) => q.held))
+  await shot('36b-window-rain')
+  await key('v')
+  await step(34000)
+  assert.equal((await state()).remaining, supper.remaining)
+  await key('Escape')
+  await step()
+  await click('leave')
+  assert.equal((await state()).setting, 'quay')
   await click('home')
   await p.waitForTimeout(540)
   await click('crank')
@@ -280,6 +310,20 @@ try {
         await click('door')
         await p.waitForTimeout(560)
         assert.equal((await state()).zone, 'town')
+        for (let tries = 0; tries < 4; tries++) {
+          const cur = await state()
+          const zhuRoom = cur.residents[3].room
+          if ((cur.shop || null) === (zhuRoom || null)) break
+          if (cur.shop) {
+            await click('leave')
+            await p.waitForTimeout(680)
+          }
+          const cur2 = await state()
+          if (cur2.residents[3].room) {
+            await click(cur2.residents[3].room)
+            await p.waitForTimeout(680)
+          }
+        }
         await click('npc3')
         await p.waitForTimeout(360)
         await shot('32-hand')
@@ -334,7 +378,7 @@ try {
 } catch (err) {
   console.error('Console errors', errors)
   console.error(await state().catch(() => null))
-  await p.screenshot({ path: 'qa-captures/failure.png' }).catch(() => {})
+  await p.screenshot({ path: captures + 'failure.png' }).catch(() => {})
   throw err
 } finally {
   await b.close()

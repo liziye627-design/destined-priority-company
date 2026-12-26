@@ -1,0 +1,162 @@
+[
+  {
+    "key": "quay",
+    "title": "临江老街",
+    "bytes": 18289124,
+    "nodes": 290,
+    "meshes": 198,
+    "triangles": 320610,
+    "colour": true,
+    "textures": 30,
+    "metres": [
+      54,
+      12.225,
+      24.88
+    ],
+    "tracks": 4
+  },
+  {
+    "key": "west",
+    "title": "沿江路15号",
+    "bytes": 6354568,
+    "nodes": 115,
+    "meshes": 81,
+    "triangles": 90064,
+    "colour": true,
+    "textures": 17,
+    "metres": [
+      8.761,
+      11.039,
+      5.842
+    ],
+    "tracks": 3
+  },
+  {
+    "key": "east",
+    "title": "沿江路17号",
+    "bytes": 4935172,
+    "nodes": 107,
+    "meshes": 77,
+    "triangles": 60654,
+    "colour": true,
+    "textures": 19,
+    "metres": [
+      8,
+      8.687,
+      5.698
+    ],
+    "tracks": 0
+  },
+  {
+    "key": "noodles",
+    "title": "晚风面馆",
+    "bytes": 5542448,
+    "nodes": 146,
+    "meshes": 92,
+    "triangles": 89270,
+    "colour": true,
+    "textures": 18,
+    "metres": [
+      13.079,
+      5.813,
+      9.08
+    ],
+    "tracks": 1
+  },
+  {
+    "key": "florist",
+    "title": "花信铺",
+    "bytes": 5053876,
+    "nodes": 149,
+    "meshes": 90,
+    "triangles": 82092,
+    "colour": true,
+    "textures": 11,
+    "metres": [
+      13.189,
+      5.813,
+      9.168
+    ],
+    "tracks": 6
+  },
+  {
+    "key": "post",
+    "title": "拾光照相馆",
+    "bytes": 5353464,
+    "nodes": 190,
+    "meshes": 130,
+    "triangles": 53242,
+    "colour": true,
+    "textures": 21,
+    "metres": [
+      13.079,
+      5.813,
+      8.896
+    ],
+    "tracks": 7
+  },
+  {
+    "key": "tailor",
+    "title": "祝岚裁缝铺",
+    "bytes": 4339888,
+    "nodes": 116,
+    "meshes": 81,
+    "triangles": 57786,
+    "colour": true,
+    "textures": 16,
+    "metres": [
+      13.079,
+      5.813,
+      9.144
+    ],
+    "tracks": 5
+  },
+  {
+    "key": "bus",
+    "title": "7路公交",
+    "bytes": 944544,
+    "nodes": 14,
+    "meshes": 8,
+    "triangles": 8484,
+    "colour": true,
+    "textures": 3,
+    "metres": [
+      8.103,
+      3.023,
+      2.955
+    ],
+    "tracks": 0
+  },
+  {
+    "key": "ferry",
+    "title": "新安渡轮",
+    "bytes": 285336,
+    "nodes": 4,
+    "meshes": 2,
+    "triangles": 3556,
+    "colour": true,
+    "textures": 1,
+    "metres": [
+      4.817,
+      2.764,
+      1.6
+    ],
+    "tracks": 2
+  },
+  {
+    "key": "river",
+    "title": "江面与对岸",
+    "bytes": 2549912,
+    "nodes": 26,
+    "meshes": 16,
+    "triangles": 34554,
+    "colour": true,
+    "textures": 8,
+    "metres": [
+      186,
+      12.555,
+      56.738
+    ],
+    "tracks": 2
+  }
+]

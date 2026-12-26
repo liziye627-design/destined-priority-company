@@ -1,4 +1,7 @@
 import { wishes, actions } from './story.js'
+import { colleagues } from './dialogue.js'
+import { localLetterPostscript, askLetterPostscript } from './agent.js'
+
 const btn = (key, label, alt = true, disabled = false) =>
   '<button class="cta ' +
   (alt ? 'alt' : '') +
@@ -16,7 +19,7 @@ function reply(r, includeShot) {
   const w = wishes[r.id],
     who = r.id === 3 ? '你自己' : w.signed
   const events = r.effects.map((k) => w.replies[k]).join('')
-  const reply = r.late
+  const replyText = r.late
     ? [
         '早上，船靠岸时我才拆开信。他没来得及赶昨晚的船，我也没急着说再见。我寄回了第一张车窗外的速写。',
         '清早，妈妈把迟来的花插在窗前，推开我的房门说，醒醒，陪妈妈看花吧。',
@@ -29,13 +32,28 @@ function reply(r, includeShot) {
           '你把信交给我时，我第一次看着末班船慢慢开走。沿江走回家的路，原来这么漂亮。',
         ][r.id]
       : w.answer
+  const stars = Math.max(1, Math.min(3, r.stars || (r.late ? 2 : 3)))
+  const badges = []
+  if (r.duoSeal) badges.push('双人同心印')
+  if (r.hotPasses) badges.push('越岛热传')
+  if (r.doubleSwaps) badges.push('凌空双换')
+  if (r.highFives) badges.push('默契击掌')
+  if (r.effects.includes('flower')) badges.push('花香入画')
+  if (r.linked) badges.push('雨后虹光')
+  if (r.rescued) badges.push('饭团爪印')
+  const ps = r.ps || localLetterPostscript(r)
   return (
     '<div class="eyebrow">回信第 ' +
     pad(r.no) +
     ' 号　·　' +
     w.name +
-    '</div>' +
-    seal(r.late ? '清晨收信' : r.method === 'hand' ? '亲手送达' : '心意送达') +
+    '<span class="stars" aria-label="评分 ' +
+    stars +
+    ' 星">' +
+    '★'.repeat(stars) +
+    '☆'.repeat(3 - stars) +
+    '</span></div>' +
+    seal(r.duoSeal ? '同心双印' : r.late ? '清晨收信' : r.method === 'hand' ? '亲手送达' : '心意送达') +
     '<h1>' +
     (r.id === 3 ? '收件人，' + who : '来自' + who + '的信') +
     '</h1>' +
@@ -44,12 +62,14 @@ function reply(r, includeShot) {
     events +
     '</p><p class="hand">' +
     (r.id === 3 ? w.meaning : '') +
-    reply +
+    replyText +
     '</p>' +
+    (ps ? '<div class="letter-ps" id="letterPs">' + ps + '</div>' : '') +
+    (badges.length
+      ? '<div class="chips">' + badges.map((b) => '<span>✦ ' + b + '</span>').join('') + '</div>'
+      : '') +
     '<div class="eyebrow">' +
     (r.effects.map((k) => actions[k]?.short || '').join('　·　') || '一封写给自己的信') +
-    (r.rescued ? '　·　饭团的爪印' : '') +
-    (r.linked ? '　·　雨后虹光' : '') +
     (r.helped ? '　·　顺路帮忙 ' + Number(r.helped) + ' 次' : '') +
     (r.passes ? '　／　传递 ' + r.passes + ' 次' : '') +
     '</div>'
@@ -59,24 +79,34 @@ export function mountBook(el, mode, { s, idx, failedSave }, on) {
   const w = wishes[s.id]
   let html = '',
     cls = 'letter',
-    photo = null
+    photo = null,
+    activeRecord = null
   if (mode === 'cast') {
     cls = ''
     html =
       close +
       '<div class="casttitle"><div class="eyebrow">命中注定有限公司　·　员工手册</div><h1>愿望阁的三位同事</h1></div>' +
-      ['红帽', '蓝帽', '饭团']
+      colleagues
         .map(
-          (n, i) =>
-            '<div class="castnote" style="left:' +
-            [20.3, 50, 80.2][i] +
+          (c, i) =>
+            '<div class="castnote" data-colleague="' +
+            i +
+            '" style="left:' +
+            [18.8, 50, 81.2][i] +
             '%"><b>' +
-            n +
-            '</b>' +
-            ['双辫与山茶花　·　心愿收件员', '斜挎信封包　·　心声放映员', '虎斑尾巴　·　正式员工'][i] +
-            '</div>',
+            c.name +
+            '</b><span class="cast-role">' +
+            c.badge +
+            ' · ' +
+            c.role +
+            '</span><span class="cast-bio">' +
+            c.bio +
+            '</span><button type="button" class="cast-quip-btn" data-quip="' +
+            i +
+            '">听TA说一句 ♪</button></div>',
         )
         .join('') +
+      '<div id="castQuip" hidden></div>' +
       '<div class="castbar">' +
       btn('left', '↶ 转身') +
       btn('idle', '站立') +
@@ -84,7 +114,7 @@ export function mountBook(el, mode, { s, idx, failedSave }, on) {
       btn('hold', '捧起木牌') +
       btn('smile', '笑一笑') +
       btn('right', '转身 ↷') +
-      btn('close', '回到阁楼', false) +
+      btn('close', s.shop ? '回到店里' : s.zone === 'town' ? '回到江边' : '回到阁楼', false) +
       '</div>'
   } else if (mode === 'note') {
     html =
@@ -97,12 +127,13 @@ export function mountBook(el, mode, { s, idx, failedSave }, on) {
       '</h1>' +
       '<div class="rule"></div><p>原文　「我爱你。」</p><p class="meaning">' +
       w.meaning +
-      '</p><p>选小雨、纸飞机、花灯或合照入画。把信纸和热蜡送到下方封信台，盖好印，寄出或亲手交给对方。</p>' +
+      '</p><p>选小雨、纸飞机、花灯、合照或阳台的「小象浇花」入画。把信纸和热蜡送到下方封信台，两人并肩盖印还能盖出金色双印章！</p>' +
       '<div class="bottom-row">' +
       btn('continue', '去工坊试试　›', false) +
       '</div>'
   } else if (mode === 'letter') {
     const r = s.last
+    activeRecord = r
     html =
       reply(r, true) +
       (failedSave ? '<p>本地保存空间不足，这封信暂时只在本次游玩中保留。</p>' : '') +
@@ -112,6 +143,7 @@ export function mountBook(el, mode, { s, idx, failedSave }, on) {
     photo = r.photo
   } else if (mode === 'album') {
     const r = s.letters[idx]
+    activeRecord = r
     photo = r?.photo
     html =
       close +
@@ -130,12 +162,12 @@ export function mountBook(el, mode, { s, idx, failedSave }, on) {
     html =
       close +
       '<div class="eyebrow">命中注定有限公司　·　值班手册</div><h1>两个人，一间愿望阁</h1><div class="rule"></div>' +
-      '<dl><dt>同屏双人</dt><dd>红帽用 WASD 走动，E 互动，Q 抛接。蓝帽用方向键、回车和英文句号。木牌、热蜡、信纸和礼物都能抛接交换。</dd>' +
-      '<dt>一个人玩</dt><dd>用任一角色即可。也可以点木牌和机关自动走过去，点地板走动，点头顶数字切换角色。看到指针时，在金色区域内再点一下。</dd>' +
-      '<dt>听见心愿</dt><dd>木牌插进留声机，左边调唱针，右边转满摇柄。插牌后有 105 秒赶船，阅读、看戏和交谈时暂停，错过则改为清晨收信。</dd>' +
-      '<dt>心意入画</dt><dd>选一种或叠加几种风景。相机上弦后跑进光圈或找饭团。右边取纸，左边点火煮蜡，3 秒后取蜡，9 秒内送到下方封信台。放好两样后再点一次盖印。</dd>' +
-      '<dt>江岸出勤</dt><dd>在留声机寄信，或点圆窗去晚风镇亲手送。和居民聊天、接差事、去店铺取件。赶船期间每办完一件顺路的小事，多 15 秒。</dd>' +
-      '<dt>值班小记</dt><dd>J 看居民，C 看角色，L 读回信，M 切换声音，F 全屏，空格跳过放映。最近 12 封回信保存在当前浏览器。</dd></dl>' +
+      '<dl><dt>同屏双人</dt><dd>红帽 WASD 走动，E 互动，Q 抛接，左 Shift 冲刺；蓝帽方向键、回车、英文句号，右 Shift 或 / 冲刺。冲刺碰上搭档触发「默契击掌」加速！</dd>' +
+      '<dt>巧手协作</dt><dd>跨岛远抛热蜡可回温 +3 秒，双手同时互换触发「凌空双换」令轮渡多等 5 秒；两人并肩在封信台盖印可得「同心双印」。</dd>' +
+      '<dt>阳台彩蛋</dt><dd>左下「小象浇花」连点 3 次可让花香入画、延长轮渡 10 秒并安抚滚烫蜡炉；右下「猫咪摇铃」可远程唤饭团叼回飞走的信纸、按快门或稳住热蜡。</dd>' +
+      '<dt>听见心愿</dt><dd>木牌插进留声机，左边调唱针，右边转满摇柄。插牌后 105 秒赶船，阅读与交谈时暂停；也可以点地板/机关单人键鼠游玩。</dd>' +
+      '<dt>江岸出勤</dt><dd>点圆窗去江边，点店招一起进店，在柜台取件。找镇民「递小纸条」或开启「双人拌嘴」可挖出隐藏心事线索与造景秘籍！按 V 暂停看风景。</dd>' +
+      '<dt>值班小记</dt><dd>J 居民手帐，C 员工手册，L 回信簿，M 声音，F 全屏，空格跳过放映。最近 12 封回信保存在当前浏览器。</dd></dl>' +
       '<div class="bottom-row">' +
       btn('intro', '重看序章') +
       btn('resetCheck', '重接这单') +
@@ -153,4 +185,34 @@ export function mountBook(el, mode, { s, idx, failedSave }, on) {
   if (el.querySelector('img') && typeof photo === 'string' && photo.startsWith('data:image/jpeg;base64,'))
     el.querySelector('img').src = photo
   el.querySelectorAll('[data-do]').forEach((b) => (b.onclick = () => on(b.dataset.do)))
+
+  // Interactive Colleague Quips in 员工手册
+  if (mode === 'cast') {
+    const quipIdx = [0, 0, 0]
+    const quipEl = el.querySelector('#castQuip')
+    el.querySelectorAll('[data-quip]').forEach((btnEl) => {
+      btnEl.onclick = (ev) => {
+        ev.stopPropagation()
+        const ci = Number(btnEl.dataset.quip)
+        const c = colleagues[ci]
+        if (!c || !quipEl) return
+        const line = c.quips[quipIdx[ci] % c.quips.length]
+        quipIdx[ci]++
+        quipEl.hidden = false
+        quipEl.textContent = c.name + '：' + line
+      }
+    })
+  }
+
+  // Live Local AI Personalized Postscript enrichment for freshly delivered letters!
+  if (activeRecord && mode === 'letter' && !activeRecord.ps) {
+    const psEl = el.querySelector('#letterPs')
+    if (psEl) {
+      askLetterPostscript(activeRecord).then(({ text, isAi }) => {
+        if (!text || !psEl.isConnected) return
+        activeRecord.ps = text
+        psEl.innerHTML = text + (isAi ? '<small>✦ 本机 AI 亲笔附言</small>' : '')
+      })
+    }
+  }
 }

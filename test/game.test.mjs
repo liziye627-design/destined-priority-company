@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { journal, conversation, favors } from '../src/town.js'
+import { journal, conversation, favors, recordDuo } from '../src/town.js'
 import { createGame } from '../src/game.js'
-import { stations, byKey, at, inside, actions } from '../src/story.js'
+import { stations, byKey, focusMark, at, inside, actions, rainClearance } from '../src/story.js'
 
 function advance(g, seconds) {
   for (let i = 0; i < Math.round(seconds * 60); i++) g.tick(1 / 60)
@@ -11,7 +11,7 @@ function walk(g, id, i = 0) {
   const p = g.players[i],
     a = byKey[id]
   g.walkTo(p, null, { x: a.ax, z: a.az })
-  for (let k = 0; k < 395 && p.route.length; k++) g.tick(1 / 60)
+  for (let k = 0; k < 540 && p.route.length; k++) g.tick(1 / 60)
   assert.ok(at(p, a) < a.r, 'player ' + i + ' can reach ' + id)
   return p
 }
@@ -60,7 +60,7 @@ test('every pair of stations connects without walking through furniture', () => 
       p.x = a.ax
       p.z = a.az
       g.walkTo(p, null, { x: b.ax, z: b.az })
-      for (let n = 0; n < 360 && p.route.length; n++) {
+      for (let n = 0; n < 540 && p.route.length; n++) {
         g.tick(1 / 60)
         assert.ok(inside(p.x, p.z))
       }
@@ -154,7 +154,7 @@ test('photo also works by walking into the focus mark without a partner', () => 
   const g = createGame()
   open(g, 0)
   use(g, 'photo')
-  g.walkTo(g.players[0], null, { x: 0, z: 2.24 })
+  g.walkTo(g.players[0], null, { x: focusMark.x, z: focusMark.z })
   advance(g, 3)
   assert.deepEqual(g.state.effects, ['photo'])
 })
@@ -185,13 +185,30 @@ test('restarting during a throw or an operation resets transient state only', ()
 })
 
 function towards(g, key, i = 0) {
+  // Navigate across shop thresholds automatically when heading to a resident living indoors or outdoors.
+  if (key.startsWith('npc') && g.state.zone === 'town') {
+    const npc = g.state.world.people[Number(key.slice(3))]
+    assert.ok(npc, key)
+    for (let tries = 0; tries < 5 && (g.state.shop || null) !== (npc.room || null); tries++) {
+      if (g.state.shop) towards(g, 'leave', i)
+      if (npc.room) towards(g, npc.room, i)
+    }
+    // Pause resident briefly if we arrived in their room right before they were about to step out.
+    if ((g.state.shop || null) === (npc.room || null)) npc.pauseUntil = Math.max(npc.pauseUntil || 0, g.state.t + 2)
+  }
+  if (['home', 'pier', 'florist', 'post', 'noodles', 'tailor'].includes(key) && g.state.shop) {
+    if (g.state.shop === key) return g.list()[0]
+    towards(g, 'leave', i)
+  }
   const a = g.list().find((x) => x.key === key)
   const p = g.players[i]
-  assert.ok(a, key)
+  assert.ok(a, key + ' in ' + (g.state.shop || g.state.zone))
   g.walkTo(p, a)
-  for (let n = 0; n < 440 && p.route.length; n++) g.tick(1 / 60)
+  for (let n = 0; n < 560 && p.route.length; n++) g.tick(1 / 60)
   if (key === 'door') assert.equal(g.state.zone, 'town')
   else if (key === 'home') assert.equal(g.state.zone, 'room')
+  else if (a.entrance) assert.equal(g.state.shop, key)
+  else if (key === 'leave') assert.equal(g.state.shop, null)
   else assert.ok(!p.route.length && at(p, a) < a.r + 0.05, 'arrived at ' + key)
   return a
 }
@@ -286,8 +303,12 @@ test('each neighbor can request, move, receive a gift, and extend the running cl
     const giver = towards(g, 'npc' + f.i)
     g.answer(p, giver, 'accept')
     assert.equal(w.favor.i, f.i)
-    towards(g, ['florist', 'pier', 'post'][f.source])
-    assert.equal(p.held, 7)
+    const src = ['florist', 'pier', 'post'][f.source]
+    if (g.state.shop !== src) towards(g, src)
+    if (src !== 'pier') {
+      towards(g, src === 'florist' ? 'bouquet' : 'print')
+      assert.equal(p.held, 7)
+    } else assert.equal(p.held, 7)
     const to = towards(g, 'npc' + f.to)
     const t = g.state.remaining
     assert.equal(g.answer(p, to, 'give'), f.end)
@@ -296,7 +317,8 @@ test('each neighbor can request, move, receive a gift, and extend the running cl
     assert.equal(g.state.remaining, t + 15)
     g.answer(p, to, 'give')
     assert.equal(g.state.remaining, t + 15)
-    assert.ok(!conversation(g.state, giver, p).choices.some(([k]) => k === 'accept'))
+    const giverAgain = towards(g, 'npc' + f.i)
+    assert.ok(!conversation(g.state, giverAgain, p).choices.some(([k]) => k === 'accept'))
   }
 })
 test('resident pairs move and share memories while both interns remain indoors', () => {
@@ -364,6 +386,22 @@ test('wax already on the desk protects the paper against wind', () => {
   assert.ok(g.state.paper && g.state.wax)
 })
 
+test('multi-turn resident banter advances steps and duo memories persist across reload', () => {
+  const g = createGame()
+  towards(g, 'door')
+  const n = towards(g, 'npc0')
+  g.answer(g.players[0], n, 'ask')
+  g.answer(g.players[0], n, 'ask')
+  assert.equal(n.askStep, 2)
+  g.answer(g.players[0], n, 'stay')
+  assert.equal(n.stayStep, 1)
+  recordDuo(g.state, 0, 'pair0:meet', '实习生在江边当场拆穿了陈屿的最后一格胶片。')
+  assert.deepEqual(g.state.world.duos, ['pair0:meet'])
+  const reloaded = createGame(g.state.letters, undefined, journal(g.state.world))
+  assert.deepEqual(reloaded.state.world.duos, ['pair0:meet'])
+  assert.match(reloaded.state.world.people[1].mem.at(-1), /最后一格胶片/)
+})
+
 test('a sustained run into the umbrella and the front shelves keeps hat clearance for both interns', () => {
   for (const [i, station, side] of [
     [0, 'rain', -1],
@@ -371,41 +409,42 @@ test('a sustained run into the umbrella and the front shelves keeps hat clearanc
   ]) {
     const g = createGame(),
       p = g.players[i]
+    p.z = 2.4
     const dir = [
       [0, 0],
       [0, 0],
     ]
     dir[i] = [side, 0]
-    for (let j = 0; j < 165; j++) {
+    for (let j = 0; j < 220; j++) {
       g.tick(1 / 60, dir)
       assert.ok(inside(p.x, p.z))
-      assert.ok(Math.abs(p.x) <= 5.08)
-      assert.ok(at(p, byKey.rain) >= 1.84)
+      assert.ok(Math.abs(p.x) <= 8.35)
+      assert.ok(at(p, byKey.rain) >= rainClearance)
     }
     if (i === 0) assert.equal(g.near(p).key, station)
     towards(g, station, i)
     assert.equal(g.near(p).key, station)
-    assert.ok(at(p, byKey[station]) > 1.8)
+    assert.ok(at(p, byKey[station]) >= rainClearance)
   }
-  assert.ok(!inside(-6.65, 2.25))
-  assert.ok(!inside(-5.36, 1.21))
-  assert.ok(!inside(6.65, 2.25))
+  assert.ok(!inside(-9.65, 3.25))
+  assert.ok(!inside(-8.45, 1.55))
+  assert.ok(!inside(9.65, 3.25))
 })
 test('opposing keyboard inputs cannot bury one intern in the other, even against a counter', () => {
   const g = createGame()
-  for (let j = 0; j < 120; j++) {
+  for (let j = 0; j < 140; j++) {
     g.tick(1 / 60, [
       [1, 0],
       [-1, 0],
     ])
-    assert.ok(at(...g.players) > 1.3)
+    assert.ok(at(...g.players) > 1.12)
   }
-  for (let j = 0; j < 160; j++) {
+  for (let j = 0; j < 220; j++) {
     g.tick(1 / 60, [
       [-1, 0],
       [-1, 0],
     ])
-    assert.ok(at(...g.players) > 1.3)
+    assert.ok(at(...g.players) > 1.12)
     for (const p of g.players) assert.ok(inside(p.x, p.z))
   }
 })
@@ -413,12 +452,134 @@ test('opposing keyboard inputs cannot bury one intern in the other, even against
 test('walking up the rounded edge from the flower vase slides into the aisle without clipping', () => {
   const g = createGame(),
     p = g.players[0]
-  for (let j = 0; j < 120; j++) g.tick(1 / 60, [[-1, 0]])
+  p.z = 2.4
+  for (let j = 0; j < 180; j++) g.tick(1 / 60, [[-1, 0]])
   assert.equal(g.near(p).key, 'rain')
-  for (let j = 0; j < 57; j++) {
+  for (let j = 0; j < 95; j++) {
     g.tick(1 / 60, [[0, -1]])
     assert.ok(inside(p.x, p.z))
-    assert.ok(at(p, byKey.rain) >= 1.84)
+    assert.ok(at(p, byKey.rain) >= rainClearance)
   }
-  assert.ok(p.z < -0.95)
+  assert.ok(p.z < -1.1)
+})
+
+test('elephant watering 3-tap blooms flower scene, extends ferry clock and cools hot wax', () => {
+  const g = createGame()
+  open(g, 0)
+  use(g, 'wax')
+  advance(g, 7.6)
+  assert.ok(g.state.heating >= 7)
+  const p = walk(g, 'garden')
+  g.act(p, byKey.garden)
+  assert.equal(g.state.water, 1)
+  assert.ok(!g.state.effects.includes('flower'))
+  g.act(p, byKey.garden)
+  assert.equal(g.state.water, 2)
+  const before = g.state.remaining
+  g.act(p, byKey.garden)
+  assert.equal(g.state.water, 3)
+  assert.ok(g.state.effects.includes('flower'))
+  assert.ok(g.state.remaining > before + 9.5)
+  assert.ok(g.state.heating < 6)
+  use(g, 'wax')
+  use(g, 'desk')
+  use(g, 'paper')
+  use(g, 'desk')
+  use(g, 'desk')
+  use(g, 'crank')
+  assert.ok(g.state.last.effects.includes('flower'))
+  assert.equal(g.state.last.stars, 3)
+})
+
+test('service bell summons Riceball to rescue loose paper, press shutter and steady hot wax', () => {
+  const g = createGame()
+  open(g, 1)
+  use(g, 'paper')
+  use(g, 'desk')
+  tune(g, 'wind')
+  assert.ok(g.state.loose && !g.state.paper)
+  const p2 = walk(g, 'bell', 1)
+  g.act(p2, byKey.bell)
+  assert.ok(!g.state.loose && g.state.paper && g.state.rescued)
+  use(g, 'photo')
+  assert.ok(g.state.countdown > 0)
+  g.act(p2, byKey.bell)
+  assert.equal(g.state.countdown, 0)
+  assert.ok(g.state.effects.includes('photo'))
+  use(g, 'wax')
+  advance(g, 3.2)
+  use(g, 'wax')
+  advance(g, 3)
+  const wBefore = g.state.waxTime
+  g.act(p2, byKey.bell)
+  assert.ok(g.state.waxTime > wBefore + 2.5)
+  const wAfter = g.state.waxTime
+  g.act(p2, byKey.bell)
+  assert.ok(g.state.waxTime <= wAfter)
+})
+
+test('dash, high-five, cross-island hot-pass, double-swap, duo seal and town pier bell work safely', () => {
+  const g = createGame()
+  open(g, 2)
+  // Dash stays strictly inside bounds & triggers partner High-Five when bumping partner.
+  const [p0, p1] = g.players
+  p0.x = -1.2
+  p0.z = 2.2
+  p1.x = 0.8
+  p1.z = 2.2
+  assert.equal(g.dash(p0), true)
+  for (let i = 0; i < 18; i++) {
+    g.tick(1 / 60, [
+      [1, 0],
+      [0, 0],
+    ])
+    assert.ok(inside(p0.x, p0.z))
+  }
+  assert.equal(g.state.highFives, 1)
+  assert.ok(p0.boost > 3 && p1.boost > 3)
+
+  // Cross-island hot-pass + mid-air double-swap warms wax & adds +5s once.
+  use(g, 'wax', 0)
+  use(g, 'paper', 1)
+  advance(g, 3.2)
+  use(g, 'wax', 0)
+  advance(g, 3)
+  const waxBefore = g.state.waxTime
+  const clockBefore = g.state.remaining
+  g.pass(p0)
+  advance(g, 0.8)
+  assert.equal(g.state.doubleSwaps, 1)
+  assert.equal(g.state.hotPasses, 1)
+  assert.ok(g.state.waxTime > waxBefore + 1.5)
+  assert.ok(g.state.remaining > clockBefore + 3.5)
+
+  // Both interns gather at desk -> Tandem Duo Seal!
+  tune(g, 'lamp', 0)
+  use(g, 'desk', 1)
+  use(g, 'desk', 0)
+  walk(g, 'desk', 1)
+  use(g, 'desk', 0)
+  assert.equal(g.state.sealed, true)
+  assert.equal(g.state.duoSeal, true)
+
+  // Town pier bell extends ferry clock once (+8s), florist petals boost A-Tang's trust once.
+  towards(g, 'door', 0)
+  const pierClock = g.state.remaining
+  towards(g, 'pier', 0)
+  assert.equal(g.state.pierBoostUsed, true)
+  assert.ok(g.state.remaining > pierClock + 5)
+  const pierAfter = g.state.remaining
+  g.act(p0, g.list().find((s) => s.key === 'pier'))
+  assert.ok(g.state.remaining <= pierAfter)
+  const trustBefore = g.state.world.people[2].trust
+  towards(g, 'florist', 0)
+  towards(g, 'bouquet', 0)
+  assert.equal(g.state.world.people[2].trust, trustBefore + 1)
+  towards(g, 'leave', 0)
+
+  towards(g, 'home', 0)
+  use(g, 'crank', 0)
+  assert.equal(g.state.last.duoSeal, true)
+  assert.equal(g.state.last.stars, 3)
+  assert.equal(g.state.last.highFives, 1)
 })
