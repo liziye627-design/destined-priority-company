@@ -564,13 +564,15 @@ test('dash, high-five, cross-island hot-pass, double-swap, duo seal and town pie
 
   // Town pier bell extends ferry clock once (+8s), florist petals boost A-Tang's trust once.
   towards(g, 'door', 0)
-  const pierClock = g.state.remaining
+  // The walk down the long pier takes more time than the compact quay.
+  // Check the actual deadline increase independently of the walking time.
+  const ferryDeadline = g.state.t + g.state.remaining
   towards(g, 'pier', 0)
   assert.equal(g.state.pierBoostUsed, true)
-  assert.ok(g.state.remaining > pierClock + 5)
+  assert.ok(Math.abs(g.state.t + g.state.remaining - ferryDeadline - 8) < 1e-6)
   const pierAfter = g.state.remaining
   g.act(p0, g.list().find((s) => s.key === 'pier'))
-  assert.ok(g.state.remaining <= pierAfter)
+  assert.equal(g.state.remaining, pierAfter)
   const trustBefore = g.state.world.people[2].trust
   towards(g, 'florist', 0)
   towards(g, 'bouquet', 0)

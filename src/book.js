@@ -1,6 +1,7 @@
 import { wishes, actions } from './story.js'
-import { colleagues } from './dialogue.js'
+import { colleagues, duoCgMeta } from './dialogue.js'
 import { localLetterPostscript, askLetterPostscript } from './agent.js'
+import { WISH_OUTCOMES, getWishIntel } from './intel.js'
 
 const btn = (key, label, alt = true, disabled = false) =>
   '<button class="cta ' +
@@ -19,21 +20,28 @@ function reply(r, includeShot) {
   const w = wishes[r.id],
     who = r.id === 3 ? '你自己' : w.signed
   const events = r.effects.map((k) => w.replies[k]).join('')
-  const replyText = r.late
-    ? [
-        '早上，船靠岸时我才拆开信。他没来得及赶昨晚的船，我也没急着说再见。我寄回了第一张车窗外的速写。',
-        '清早，妈妈把迟来的花插在窗前，推开我的房门说，醒醒，陪妈妈看花吧。',
-        '我在晨光里拆开信。昨晚那一页空着也没关系，今天，我想从一顿热早饭写起。',
-      ][r.id]
-    : r.method === 'hand'
-      ? [
-          '你递给我的信还带着掌心的温度。我跑回码头，把速写本翻给他看。这一次，我让他把自己也画进来。',
-          '妈妈捧着你送来的信走到花铺，第一次挑了枝花给自己。她说，今晚我们早点收摊吧。',
-          '你把信交给我时，我第一次看着末班船慢慢开走。沿江走回家的路，原来这么漂亮。',
-        ][r.id]
-      : w.answer
+  const outcome = r.outcome || 'sincere'
+  const meta = r.id < 3 ? WISH_OUTCOMES[r.id] : null
+  const replyText =
+    (outcome === 'perfect' || outcome === 'mishap') && (r.outcomeLetter || meta?.[outcome]?.letter)
+      ? r.outcomeLetter || meta[outcome].letter
+      : r.late
+        ? [
+            '早上，船靠岸时我才拆开信。他没来得及赶昨晚的船，我也没急着说再见。我寄回了第一张车窗外的速写。',
+            '清早，妈妈把迟来的花插在窗前，推开我的房门说，醒醒，陪妈妈看花吧。',
+            '我在晨光里拆开信。昨晚那一页空着也没关系，今天，我想从一顿热早饭写起。',
+          ][r.id]
+        : r.method === 'hand'
+          ? [
+              '你递给我的信还带着掌心的温度。我跑回码头，把速写本翻给他看。这一次，我让他把自己也画进来。',
+              '妈妈捧着你送来的信走到花铺，第一次挑了枝花给自己。她说，今晚我们早点收摊吧。',
+              '你把信交给我时，我第一次看着末班船慢慢开走。沿江走回家的路，原来这么漂亮。',
+            ][r.id]
+          : w.answer
   const stars = Math.max(1, Math.min(3, r.stars || (r.late ? 2 : 3)))
   const badges = []
+  if (outcome === 'perfect') badges.push('★ 信息素共振')
+  if (outcome === 'mishap') badges.push('⚡ 乌龙神助攻')
   if (r.duoSeal) badges.push('双人同心印')
   if (r.hotPasses) badges.push('越岛热传')
   if (r.doubleSwaps) badges.push('凌空双换')
@@ -42,6 +50,43 @@ function reply(r, includeShot) {
   if (r.linked) badges.push('雨后虹光')
   if (r.rescued) badges.push('饭团爪印')
   const ps = r.ps || localLetterPostscript(r)
+  const outcomeBanner =
+    outcome === 'perfect'
+      ? '<div class="outcome-banner outcome-perfect">★ ' + (r.outcomeTitle || meta?.perfect?.title || '隐藏完美结局') + '</div>'
+      : outcome === 'mishap'
+        ? '<div class="outcome-banner outcome-mishap">⚡ ' + (r.outcomeTitle || meta?.mishap?.title || '搞笑乌龙彩蛋') + '</div>'
+        : ''
+  const cgKey = outcome === 'perfect' ? r.cg || meta?.cg : ''
+  const cgSrc = cgKey ? window.riverArt?.cg?.[cgKey] : ''
+  const cgInfo = cgKey ? duoCgMeta[r.id] : null
+  const cgBlock =
+    cgSrc && cgInfo
+      ? '<figure class="letter-cg" data-cg-open="' +
+        r.id +
+        '"><img src="' +
+        cgSrc +
+        '" alt="' +
+        cgInfo.title +
+        '"><figcaption><b>★ 专属双人记忆 CG 已解锁 · ' +
+        cgInfo.title +
+        '</b><span>点相纸查看大图</span></figcaption></figure>'
+      : ''
+  const teaseBlock =
+    outcome === 'sincere' && meta
+      ? '<div class="letter-tease">✦ 探索提示：' + meta.townTease + '</div>'
+      : ''
+  const sealWords =
+    outcome === 'perfect'
+      ? '心意共振'
+      : outcome === 'mishap'
+        ? '乌龙助攻'
+        : r.duoSeal
+          ? '同心双印'
+          : r.late
+            ? '清晨收信'
+            : r.method === 'hand'
+              ? '亲手送达'
+              : '心意送达'
   return (
     '<div class="eyebrow">回信第 ' +
     pad(r.no) +
@@ -53,11 +98,12 @@ function reply(r, includeShot) {
     '★'.repeat(stars) +
     '☆'.repeat(3 - stars) +
     '</span></div>' +
-    seal(r.duoSeal ? '同心双印' : r.late ? '清晨收信' : r.method === 'hand' ? '亲手送达' : '心意送达') +
+    seal(sealWords) +
     '<h1>' +
     (r.id === 3 ? '收件人，' + who : '来自' + who + '的信') +
     '</h1>' +
-    (includeShot && r.photo ? '<img alt="这一回营业留下的合照">' : '<div class="rule"></div>') +
+    outcomeBanner +
+    (cgBlock || (includeShot && r.photo ? '<img class="letter-shot" alt="这一回营业留下的合照">' : '<div class="rule"></div>')) +
     '<p class="hand">' +
     events +
     '</p><p class="hand">' +
@@ -68,6 +114,7 @@ function reply(r, includeShot) {
     (badges.length
       ? '<div class="chips">' + badges.map((b) => '<span>✦ ' + b + '</span>').join('') + '</div>'
       : '') +
+    teaseBlock +
     '<div class="eyebrow">' +
     (r.effects.map((k) => actions[k]?.short || '').join('　·　') || '一封写给自己的信') +
     (r.helped ? '　·　顺路帮忙 ' + Number(r.helped) + ' 次' : '') +
@@ -117,6 +164,23 @@ export function mountBook(el, mode, { s, idx, failedSave }, on) {
       btn('close', s.shop ? '回到店里' : s.zone === 'town' ? '回到江边' : '回到阁楼', false) +
       '</div>'
   } else if (mode === 'note') {
+    const meta = s.id < 3 ? WISH_OUTCOMES[s.id] : null
+    const intel = meta ? getWishIntel(s.world, s.id) : []
+    const intelCard = meta
+      ? intel.length
+        ? '<div class="intel-card unlocked"><div class="intel-head">✦ 已捕获心意信息素（' +
+          intel.length +
+          ' 条）</div><div class="intel-tags">' +
+          intel.map((c) => '<span>✦ ' + c.title + '</span>').join('') +
+          '</div><p><b>★ 完美定制配方：</b>' +
+          meta.perfectHint +
+          '</p><p><b>⚡ 趣味乌龙尝试：</b>' +
+          meta.mishapHint +
+          '</p></div>'
+        : '<div class="intel-card"><div class="intel-head">✦ 可选高回报玩法 · 心意信息素</div><p>无需强制了解角色，直接造景就能寄出真诚回信；若去晚风镇的 3D 小店逛逛（' +
+          meta.townTease +
+          '），还能解锁隐藏完美结局与专属双人 CG！</p></div>'
+      : ''
     html =
       '<div class="eyebrow">爱意翻译记录　No. ' +
       pad(s.id + 1) +
@@ -128,6 +192,7 @@ export function mountBook(el, mode, { s, idx, failedSave }, on) {
       '<div class="rule"></div><p>原文　「我爱你。」</p><p class="meaning">' +
       w.meaning +
       '</p><p>选小雨、纸飞机、花灯、合照或阳台的「小象浇花」入画。把信纸和热蜡送到下方封信台，两人并肩盖印还能盖出金色双印章！</p>' +
+      intelCard +
       '<div class="bottom-row">' +
       btn('continue', '去工坊试试　›', false) +
       '</div>'
@@ -166,7 +231,7 @@ export function mountBook(el, mode, { s, idx, failedSave }, on) {
       '<dt>巧手协作</dt><dd>跨岛远抛热蜡可回温 +3 秒，双手同时互换触发「凌空双换」令轮渡多等 5 秒；两人并肩在封信台盖印可得「同心双印」。</dd>' +
       '<dt>阳台彩蛋</dt><dd>左下「小象浇花」连点 3 次可让花香入画、延长轮渡 10 秒并安抚滚烫蜡炉；右下「猫咪摇铃」可远程唤饭团叼回飞走的信纸、按快门或稳住热蜡。</dd>' +
       '<dt>听见心愿</dt><dd>木牌插进留声机，左边调唱针，右边转满摇柄。插牌后 105 秒赶船，阅读与交谈时暂停；也可以点地板/机关单人键鼠游玩。</dd>' +
-      '<dt>江岸出勤</dt><dd>点圆窗去江边，点店招一起进店，在柜台取件。找镇民「递小纸条」或开启「双人拌嘴」可挖出隐藏心事线索与造景秘籍！按 V 暂停看风景。</dd>' +
+      '<dt>小镇漫游</dt><dd>直接迈步穿过北侧拱门即可走出愿望阁，漫步晴日海滨小镇与渡口长桥；走进任一店门自动入店，走回愿望阁拱门自动回家，全程无需按键！右键拖动或按 [ ] 可旋转 3D 视角，按 V 暂停看风景。</dd>' +
       '<dt>值班小记</dt><dd>J 居民手帐，C 员工手册，L 回信簿，M 声音，F 全屏，空格跳过放映。最近 12 封回信保存在当前浏览器。</dd></dl>' +
       '<div class="bottom-row">' +
       btn('intro', '重看序章') +
@@ -182,8 +247,33 @@ export function mountBook(el, mode, { s, idx, failedSave }, on) {
         '</div>'
   }
   el.innerHTML = cls ? '<section class="' + cls + '">' + html + '</section>' : html
-  if (el.querySelector('img') && typeof photo === 'string' && photo.startsWith('data:image/jpeg;base64,'))
-    el.querySelector('img').src = photo
+  const shotImg = el.querySelector('img.letter-shot')
+  if (shotImg && typeof photo === 'string' && photo.startsWith('data:image/jpeg;base64,')) shotImg.src = photo
+  const cgFig = el.querySelector('[data-cg-open]')
+  if (cgFig) {
+    cgFig.onclick = () => {
+      const pid = Number(cgFig.dataset.cgOpen)
+      const info = duoCgMeta[pid]
+      const src = info && window.riverArt?.cg?.[info.key]
+      if (!src) return
+      const box = document.createElement('div')
+      box.className = 'cg-modal-backdrop'
+      box.innerHTML =
+        '<figure class="cg-modal-card"><button class="close" type="button" aria-label="关闭相纸">×</button><img src="' +
+        src +
+        '" alt="' +
+        info.title +
+        '"><p><span>' +
+        info.caption +
+        '</span><b>' +
+        info.title +
+        '</b></p></figure>'
+      box.onclick = (ev) => {
+        if (ev.target === box || ev.target.closest('.close')) box.remove()
+      }
+      el.appendChild(box)
+    }
+  }
   el.querySelectorAll('[data-do]').forEach((b) => (b.onclick = () => on(b.dataset.do)))
 
   // Interactive Colleague Quips in 员工手册

@@ -20,6 +20,13 @@ import {
   applyResidentDecision,
 } from '../src/agent.js'
 import { roomLabel } from '../src/town.js'
+import {
+  SHOP_DETAIL_INTEL,
+  getWishIntel,
+  evaluateWishOutcome,
+  endingCollectionSummary,
+  unlockIntelClue,
+} from '../src/intel.js'
 import { startDialogue } from '../tools/local-dialogue.mjs'
 
 test('character persona bible, bond tiers, clues and colleague dossiers are complete', () => {
@@ -115,6 +122,50 @@ test('residents live inside matching 3D shops and autonomous decisions steer roo
   assert.ok(applyResidentDecision(g.state, p[4], dec, 30))
   for (let i = 0; i < 60 * 14; i++) g.tick(1 / 60)
   assert.equal(p[4].room, 'noodles', 'Zhou Ye walked from pier doorway into the 3D noodle shop')
+})
+
+test('optional Heart Intel (心意信息素) unlocks Perfect & Comedic Mishap branches and updates Ending Atlas', () => {
+  const cues = []
+  const g = createGame([], (k, data) => cues.push([k, data]))
+
+  // 1. Without intel, direct play on Wish 0 gives a warm sincere ending
+  g.state.id = 0
+  g.state.phase = 'arrange'
+  g.state.effects = ['rain', 'lamp', 'photo']
+  assert.equal(evaluateWishOutcome(g.state, { final: true }).kind, 'sincere')
+
+  // 2. Comedic mishap triggers with wind alone (no rain/photo), even without intel!
+  g.state.effects = ['wind']
+  const mishap = evaluateWishOutcome(g.state, { final: true })
+  assert.equal(mishap.kind, 'mishap')
+  assert.match(mishap.title, /乌龙/)
+  assert.match(mishap.letter, /第 47 页/)
+
+  // 3. Capturing shop detail intel (e.g. noodles fridge "许知那瓶别冰") unlocks Wish 2 Perfect Ending + CG!
+  const spec = SHOP_DETAIL_INTEL.fridge
+  assert.ok(unlockIntelClue(g.state, spec.npcId, spec.clueId))
+  assert.equal(getWishIntel(g.state.world, 2).length, 1)
+  g.state.id = 2
+  g.state.effects = ['lamp', 'photo']
+  const perfect = evaluateWishOutcome(g.state, { final: true })
+  assert.equal(perfect.kind, 'perfect')
+  assert.equal(perfect.cg, 'pair2')
+  assert.match(perfect.title, /隐藏完美结局/)
+
+  // 4. Delivering actually records the ending into the Ending Atlas and unlocks the Duo CG tag!
+  g.state.paper = true
+  g.state.wax = true
+  g.state.sealed = true
+  g.players[0].x = 1.1
+  g.players[0].z = 1.25
+  g.act(g.players[0], g.list().find((a) => a.key === 'crank'))
+  assert.equal(g.state.phase, 'letter')
+  assert.equal(g.state.last.outcome, 'perfect')
+  assert.equal(g.state.last.cg, 'pair2')
+  assert.ok(g.state.world.duos.includes('pair2:perfect'))
+  const atlas = endingCollectionSummary(g.state.world)
+  assert.equal(atlas.rows[2].perfect, true)
+  assert.ok(atlas.count >= 1)
 })
 
 test('warm macOS FoundationModels daemon handles solo, duo, thought and postscript modes when available', async (t) => {

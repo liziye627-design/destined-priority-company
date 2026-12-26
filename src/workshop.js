@@ -1140,11 +1140,26 @@ export function makeRoom(root) {
   // Three delicate sunlit pastel butterflies fluttering across the spacious conservatory!
   const flies = [butterfly(live, butter), butterfly(live, clay(0xffa796)), butterfly(live, clay(0x9ee0c6))]
 
-  // Lush balcony plants & storybooks tucked beneath the grand sunlit round window.
-  books(g, -4.92, 0.015, -5.65, 3)
-  vase(g, -4.45, 0.018, -5.35, 1.02, terracotta)
-  books(g, -2.55, 0.014, -5.6, 4)
+  // Lush balcony plants & storybooks tucked beside the sunlit round garden archway,
+  // leaving a wide open stepping-stone threshold mat right in front of the doorway!
+  books(g, -5.25, 0.015, -5.65, 3)
+  vase(g, -5.1, 0.018, -5.15, 0.94, terracotta)
+  books(g, -2.25, 0.014, -5.6, 4)
   lantern(g, -5.65, 2.55, -5.75, 0.82)
+
+  // Inviting walk-through woven doormat + stepping stones + gently pulsing golden exit chevron!
+  const doorMat = group(g, -3.85, 0.022, -4.92)
+  box(doorMat, wicker, 0, 0, 0, 2.15, 0.035, 1.08, 0.04)
+  box(doorMat, cream, 0, 0.015, 0, 1.92, 0.016, 0.86, 0.02)
+  const doorChev = group(live, -3.85, 0.048, -4.92)
+  const chevMat = new T.MeshBasicMaterial({ color: 0xffdf78, transparent: true, opacity: 0.78, depthWrite: false })
+  for (const s of [-1, 1]) {
+    const bar = box(doorChev, chevMat, s * 0.21, 0, 0, 0.44, 0.012, 0.085)
+    bar.rotation.y = -s * 0.64
+    bar.castShadow = false
+  }
+  const doorAura = glow(live, -3.85, 0.16, -4.98, 2.25, 0xffe9a6, 0.24)
+  doorAura.rotation.x = -PI / 2
 
   // Cozy coral woven craft cord connecting the plaque stand across the wooden floor to the phonograph.
   const cord = [
@@ -1250,6 +1265,8 @@ export function makeRoom(root) {
       wind.rotation.z = t * 0.339 + (effects.includes('wind') ? t * 2.9 : 0)
       cat.pose(t, pet)
       sunRayMat.opacity = 0.036 + 0.008 * sin(t * 1.2)
+      doorChev.position.z = -4.92 - 0.11 * sin(t * 3.1)
+      doorAura.material.opacity = 0.18 + 0.14 * (0.5 + 0.5 * sin(t * 3.1))
       // Animate interactive mint elephant watering can + progressive flower blooms!
       const wt = t - waterAt
       const pouring = wt >= 0 && wt < 0.72

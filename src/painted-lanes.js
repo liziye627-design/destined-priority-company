@@ -24,7 +24,9 @@ import {
   clamp,
 } from './craft.js'
 import { villager } from './street.js'
-import { shopView, streetscape } from './district.js'
+import { shopView, streetscape, usePaintedDistrict } from './district.js'
+
+usePaintedDistrict()
 
 // Convert a point on a painted plate to a 3D anchor on the corresponding
 // orthographic sight line. Put effects at the depth of the furniture, so a

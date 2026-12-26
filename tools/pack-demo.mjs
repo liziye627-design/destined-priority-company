@@ -4,8 +4,9 @@ import { resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 const where = mkdtempSync(tmpdir() + '/evening-demo-')
 const painted = process.argv.includes('--painted')
-const name = painted ? '晚风镇·千禧江岸' : '命中注定有限公司·晚风镇'
-const buildDir = painted ? 'dist/千禧江岸' : 'dist'
+const quay = process.argv.includes('--quay')
+const name = painted ? '晚风镇·千禧江岸' : quay ? '晚风镇·千禧江岸3D' : '命中注定有限公司·晚风镇'
+const buildDir = painted ? 'dist/千禧江岸' : quay ? 'dist/江岸建模' : 'dist'
 const dir = where + '/' + name
 try {
   for (const d of ['tools', 'src']) mkdirSync(dir + '/' + d, { recursive: true })
@@ -14,17 +15,18 @@ try {
   copyFileSync(buildDir + '/index.html', dir + '/index.html')
   copyFileSync(buildDir + '/江岸直达.html', dir + '/江岸直达.html')
   if (painted) copyFileSync('docs/preview/江岸/江岸与四家小店.jpg', dir + '/江岸与四家小店.jpg')
+  else copyFileSync('dist/江岸模型馆.html', dir + '/江岸模型馆.html')
   copyFileSync('tools/晚风镇.command', dir + '/启动本机对白.command')
   chmodSync(dir + '/启动本机对白.command', 0o755)
   writeFileSync(dir + '/package.json', '{"type":"module","private":true}\n')
   writeFileSync(
     dir + '/写给实习生.txt',
-    `命中注定有限公司 · 晚风镇  0.2${painted ? '　千禧江岸插画版' : ''}
+    `命中注定有限公司 · 晚风镇  0.2${painted ? '　千禧江岸插画版' : quay ? '　千禧江岸 3D 版' : ''}
 
 直接双击 index.html 即可离线游玩。请使用支持 WebGL 2 的桌面浏览器，首选 Chrome。
 想先逛老街，可在同一目录双击「江岸直达.html」。点店招进门，点下方「回到江边」出店。
 面馆能给夜班客人留面，花铺能接电话，照相馆能冲印进门前的街景，裁缝铺能缝布花。
-在江边或店里按 V 暂停看风景。再按 V 或点画面返回。${painted ? '想先看实机图，打开「江岸与四家小店.jpg」。' : '按住鼠标右键水平拖动可以转动镜头，按 0 回正。'}
+在江边或店里按 V 暂停看风景。再按 V 或点画面返回。${painted ? '想先看实机图，打开「江岸与四家小店.jpg」。' : '按住鼠标右键水平拖动可以转动镜头，按 0 回正。\n双击「江岸模型馆.html」可随意转动缩放、换白模、导出场景。点左下角镜头名可选单体。'}
 在支持中文 Apple 本机语言模型的 Mac 上，安装 Node.js 22+ 和 Swift 工具链后，
 可在这个目录运行 node tools/portable.mjs，或双击「启动本机对白.command」。
 看到“本机 AI”字样后可点“写句话”。模型临时没有回应时，固定选项仍可继续使用。

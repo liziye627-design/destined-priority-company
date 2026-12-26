@@ -128,7 +128,7 @@ export const actions = {
   crank: { name: '摇柄', prompt: '转动摇柄' },
 }
 export const stations = [
-  { key: 'door', title: '出门 · 晚风镇', x: -3.85, z: -5.45, ax: -3.8, az: -4.05, r: 2.0 },
+  { key: 'door', title: '走出 · 晚风镇', x: -3.85, z: -5.45, ax: -3.8, az: -4.05, r: 2.0 },
   { key: 'screen', title: '值班手册', x: 2.4, z: -5.45, ax: 2.4, az: -4.05, r: 2.1 },
   { key: 'wax', title: '煮封蜡', x: -5.35, z: 0.15, ax: -5.35, az: 1.55, r: 1.75 },
   { key: 'paper', title: '取信纸', x: 5.35, z: 0.15, ax: 5.35, az: 1.55, r: 1.75 },

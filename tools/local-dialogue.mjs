@@ -10,17 +10,17 @@ const VALID_ROOMS = new Set(['quay', 'noodles', 'florist', 'post', 'tailor'])
 const MOOD_TO_EXPR = { idle: 'idle', happy: 'happy', shy: 'shy', shock: 'shock', warm: 'happy', ask: 'idle' }
 const BAD_OUTPUT = /[<>{}]|作为AI|语言模型|无法回答|我是一个|^抱歉|OpenAI|ChatGPT|Apple Intelligence/i
 
-function cleanText(raw, maxLen = 58) {
+function cleanText(raw, maxLen = 68) {
   return String(raw || '')
     .replace(/```[\s\S]*?```/g, '')
-    .replace(/^\s*(?:LINE|台词|对白|回复)\s*[:：]\s*/i, '')
+    .replace(/^\s*(?:LINE|台词|对白|回复|陈屿|林夏|阿棠|祝岚|周野|许知)\s*[:：]\s*/i, '')
     .replace(/^["“「『（(]+|["”」』）)]+$/gu, '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLen)
 }
 
-function validChineseLine(text, maxLen = 64) {
+function validChineseLine(text, maxLen = 76) {
   return (
     typeof text === 'string' &&
     text.length >= 4 &&
@@ -215,15 +215,16 @@ export function startDialogue() {
   }
   process.once('exit', cleanup)
 
-  function askDaemon({ instructions, prompt, temperature = 0.52, maxTokens = 160, timeoutMs = 11000 }) {
+  function askDaemon({ instructions, prompt, temperature = 0.52, maxTokens = 160, timeoutMs = 14000 }) {
     const task = () =>
       new Promise((resolve, reject) => {
         const proc = ensureWorker()
         const id = 'r' + ++seq
+        const limit = workerReady ? timeoutMs : Math.max(timeoutMs, 24000)
         const timer = setTimeout(() => {
           inflight.delete(id)
           reject(new Error('timeout'))
-        }, timeoutMs)
+        }, limit)
         inflight.set(id, { resolve, reject, timer })
         try {
           proc.stdin.write(JSON.stringify({ id, instructions, prompt, temperature, maxTokens }) + '\n')
@@ -460,11 +461,14 @@ export function startDialogue() {
           prompt,
           temperature: 0.58,
           maxTokens: 70,
-          timeoutMs: 7000,
+          timeoutMs: 11000,
         })
         const parsed = parseStructuredReply(raw)
-        if (!parsed || parsed.line.length > 26) return send(200, { line: '' })
-        return send(200, { line: parsed.line, mood: parsed.mood, source: 'local-ai' })
+        if (!parsed) return send(200, { line: '' })
+        const concise =
+          parsed.line.length <= 26 ? parsed.line : (parsed.line.split(/[。！？；]/)[0] || parsed.line).slice(0, 24)
+        if (!validChineseLine(concise, 26)) return send(200, { line: '' })
+        return send(200, { line: concise, mood: parsed.mood, source: 'local-ai' })
       }
 
       // ----- MODE 4: PERSONALIZED LETTER POSTSCRIPT -----

@@ -1,4 +1,14 @@
-import { address, placeByKey, shops, streetInside, shopInside, shopRooms } from './district.js'
+import {
+  address,
+  placeByKey,
+  shops,
+  streetInside,
+  streetClamp,
+  streetPath,
+  shopInside,
+  shopRooms,
+  isPaintedDistrict,
+} from './district.js'
 
 export { shops, streetInside }
 
@@ -115,27 +125,64 @@ export const favors = [
     '今天船舱里有花了。明天，我想早一点打开那盏灯。',
   ],
 ].map(([title, item, source, to, ask, end], i) => ({ title, item, source, to, ask, end, i }))
-// Persona-driven multi-room life schedules:
-// Slot 0 = authentic home base / work spot (4 residents indoors, 2 on the quay)
-// Slot 1 = personal errand / visiting another shop or riverside
-// Slot 2 = meeting their partner in a room that fits their story!
-const schedules = [
-  // 0 陈屿：摄影师，常驻拾光照相馆暗房，出门江岸测光，约林夏在照相馆双人椅前相见
+// Persona-driven multi-room life schedules for both the expansive 3D Ghibli town
+// and the compact legacy painted plate build.
+const paintedSchedules = [
+  // 0 陈屿
   [
     { room: 'post', pos: [-1.08, -0.35], intent: '在暗房擦镜头核对底片', face: 0.26 },
     { room: null, pos: [4.75, 0.52], intent: '在江岸测桥灯光线', face: -0.22 },
     { room: 'post', pos: [-0.88, -0.05], intent: '在照相馆等林夏看双人椅', face: 0.72 },
   ],
-  // 1 林夏：插画生，先在江岸栏杆速写大桥，去花信铺挑压花书签，再溜进照相馆找陈屿
+  // 1 林夏
   [
     { room: null, pos: [2.48, -0.42], intent: '在江岸栏杆边速写大桥', face: -0.25 },
     { room: 'florist', pos: [-0.85, 0.32], intent: '去花信铺挑压花书签', face: 0.28 },
     { room: 'post', pos: [0.98, 0.18], intent: '去照相馆偷偷看那两把椅子', face: -0.72 },
   ],
-  // 2 阿棠：花店学徒，守着花信铺的白山茶，抱花束在江口吹风，溜进裁缝铺催妈妈早收摊
+  // 2 阿棠
   [
     { room: 'florist', pos: [1.12, -0.35], intent: '照看最里头的白山茶', face: -0.24 },
     { room: null, pos: [-4.95, 0.48], intent: '抱花束在江口迎晚风', face: 0.18 },
+    { room: 'tailor', pos: [0.85, 0.25], intent: '溜进裁缝铺催妈妈早收摊', face: -0.72 },
+  ],
+  // 3 祝岚
+  [
+    { room: 'tailor', pos: [-0.95, -0.45], intent: '给阿棠加固围裙兜', face: 0.26 },
+    { room: 'post', pos: [0.98, 0.25], intent: '去照相馆问三岁旧合影', face: -0.26 },
+    { room: 'tailor', pos: [-0.95, -0.25], intent: '在裁缝铺等阿棠来喝酒酿', face: 0.72 },
+  ],
+  // 4 周野
+  [
+    { room: null, pos: [-0.28, -1.12], intent: '在渡口检票守暖黄灯', face: 0.08 },
+    { room: 'noodles', pos: [1.15, 0.35], intent: '溜进面馆看许知吃热面', face: -0.34 },
+    { room: null, pos: [-0.95, 1.28], intent: '给晚归的许知留十秒闸门', face: 0.72 },
+  ],
+  // 5 许知
+  [
+    { room: 'noodles', pos: [0.68, -0.32], intent: '在面馆等热面改第七稿', face: -0.26 },
+    { room: 'florist', pos: [-0.85, 0.32], intent: '去花信铺订小雏菊', face: 0.25 },
+    { room: null, pos: [0.95, 1.38], intent: '端热咖啡沿江陪周野吹风', face: -0.72 },
+  ],
+]
+
+const townSchedules = [
+  // 0 陈屿：摄影师，常驻拾光照相馆，出门去江岸广场与照相馆门口测光，约林夏回照相馆
+  [
+    { room: 'post', pos: [-1.08, -0.35], intent: '在暗房擦镜头核对底片', face: 0.26 },
+    { room: null, pos: [8.4, -2.6], intent: '在江岸广场拍桥灯与晚风', face: -0.22 },
+    { room: 'post', pos: [-0.88, -0.05], intent: '在照相馆等林夏看双人椅', face: 0.72 },
+  ],
+  // 1 林夏：插画生，在江岸广场速写大桥与灯火，去花信铺挑压花书签，再溜进照相馆找陈屿
+  [
+    { room: null, pos: [2.8, 1.2], intent: '在江岸广场速写大桥与灯火', face: -0.25 },
+    { room: 'florist', pos: [-0.85, 0.32], intent: '去花信铺挑压花书签', face: 0.28 },
+    { room: 'post', pos: [0.98, 0.18], intent: '去照相馆偷偷看那两把椅子', face: -0.72 },
+  ],
+  // 2 阿棠：花店学徒，守着花信铺的白山茶，抱花束在花店门前迎晚风，溜进裁缝铺催妈妈早收摊
+  [
+    { room: 'florist', pos: [1.12, -0.35], intent: '照看最里头的白山茶', face: -0.24 },
+    { room: null, pos: [-9.2, -2.2], intent: '抱花束在花信铺前迎晚风', face: 0.18 },
     { room: 'tailor', pos: [0.85, 0.25], intent: '溜进裁缝铺催妈妈早收摊', face: -0.72 },
   ],
   // 3 祝岚：裁缝，守在裁缝铺加固阿棠的围裙兜，去照相馆问旧合影，在店里等阿棠串门
@@ -144,19 +191,21 @@ const schedules = [
     { room: 'post', pos: [0.98, 0.25], intent: '去照相馆问三岁旧合影', face: -0.26 },
     { room: 'tailor', pos: [-0.95, -0.25], intent: '在裁缝铺等阿棠来喝酒酿', face: 0.72 },
   ],
-  // 4 周野：轮渡检票员，在渡口守暖黄灯，偷空溜进面馆看许知吃热面，在江边等她慢慢走
+  // 4 周野：轮渡检票员，在渡口长桥前守候末班船，溜进面馆看许知吃热面，在广场等她慢慢走
   [
-    { room: null, pos: [-0.28, -1.12], intent: '在渡口检票守暖黄灯', face: 0.08 },
+    { room: null, pos: [-1.4, -2.6], intent: '在渡口长桥守候暖黄灯', face: 0.08 },
     { room: 'noodles', pos: [1.15, 0.35], intent: '溜进面馆看许知吃热面', face: -0.34 },
-    { room: null, pos: [-0.95, 1.28], intent: '给晚归的许知留十秒闸门', face: 0.72 },
+    { room: null, pos: [-1.1, 2.1], intent: '在江岸广场等许知慢慢走', face: 0.72 },
   ],
-  // 5 许知：夜班编辑，靠窗在晚风面馆等热面改稿，去花信铺订小雏菊，再沿江陪周野吹风
+  // 5 许知：夜班编辑，靠窗在晚风面馆等热面改稿，去花信铺订小雏菊，再沿广场陪周野吹风
   [
     { room: 'noodles', pos: [0.68, -0.32], intent: '在面馆等热面改第七稿', face: -0.26 },
     { room: 'florist', pos: [-0.85, 0.32], intent: '去花信铺订小雏菊', face: 0.25 },
-    { room: null, pos: [0.95, 1.38], intent: '端热咖啡沿江陪周野吹风', face: -0.72 },
+    { room: null, pos: [0.9, 2.2], intent: '端热咖啡沿广场陪周野吹风', face: -0.72 },
   ],
 ]
+
+const activeSchedules = () => (isPaintedDistrict() ? paintedSchedules : townSchedules)
 
 // Safe floor coordinates inside any room when AI Agent or events send resident `i` there.
 const ROOM_SPOTS = {
@@ -167,6 +216,14 @@ const ROOM_SPOTS = {
     [7.45, 1.85],
     [-0.28, -1.12],
     [0.95, 1.38],
+  ],
+  townQuay: [
+    [8.4, -2.6],
+    [2.8, 1.2],
+    [-9.2, -2.2],
+    [15.6, -2.1],
+    [-1.4, -2.6],
+    [0.9, 2.2],
   ],
   noodles: [
     [0.85, 0.25],
@@ -203,7 +260,7 @@ const ROOM_SPOTS = {
 }
 
 export function roomTarget(room, i) {
-  const key = room || 'quay'
+  const key = room || (isPaintedDistrict() ? 'quay' : 'townQuay')
   return (ROOM_SPOTS[key] || ROOM_SPOTS.quay)[i] || [0, 0]
 }
 
@@ -212,16 +269,17 @@ export function makeTown(past = {}, letters = []) {
     ? past.duos.filter((d) => typeof d === 'string').slice(0, 12)
     : []
   const savedPeople = Array.isArray(past) ? past : Array.isArray(past?.people) ? past.people : []
+  const sched = activeSchedules()
   const world = {
     elapsed: 0,
     beat: 0,
-    news: '面馆开火了，末班船还在江上。',
+    news: '海风吹过花信铺，白船正慢慢靠岸。',
     since: 0,
     favor: null,
     done: [],
     duos: savedDuos,
     people: residents.map((r, i) => {
-      const slot = schedules[i][0],
+      const slot = sched[i][0],
         [x, z] = slot.pos,
         prev = savedPeople?.[i] || {}
       return {
@@ -373,12 +431,18 @@ export function walkTown(s, dt) {
           (waiting ? 4 : 0),
       ]
       n.plan = score.indexOf(Math.max(...score))
-      const slot = schedules[n.i][n.plan]
+      const slot = activeSchedules()[n.i][n.plan]
       // Rain in the workshop for Pair 0 draws Chen Yu & Lin Xia outside under their oil-paper umbrella!
       if (n.plan === 2 && n.wish === 0 && rainOutside && s.id === 0) {
         n.goalRoom = null
-        n.goalPos = n.i === 0 ? [3.45, 0.38] : [5.15, 0.28]
-        n.intent = n.i === 0 ? '撑油纸伞在江岸等林夏' : '在雨里找陈屿的伞'
+        n.goalPos = isPaintedDistrict()
+          ? n.i === 0
+            ? [3.45, 0.38]
+            : [5.15, 0.28]
+          : n.i === 0
+            ? [4.2, -1.6]
+            : [6.0, -1.6]
+        n.intent = n.i === 0 ? '撑油纸伞在镇口等林夏' : '在太阳雨里找陈屿的伞'
         n.face = n.i === 0 ? 0.9 : -0.9
       } else {
         n.goalRoom = slot.room
@@ -408,22 +472,36 @@ export function walkTown(s, dt) {
         const door = placeByKey[desiredRoom]
         n.target = door ? [door.ax, door.az] : [...n.goalPos]
       } else {
-        // Walk toward the shop's open front exit threshold before stepping onto the quay.
+        // Walk toward the shop's open front exit threshold before stepping onto the town avenue.
         n.target = [0, 1.82]
       }
     } else {
       n.target = n.goalPos
     }
 
-    const dx = n.target[0] - n.x,
-      dz = n.target[1] - n.z,
+    let stepTarget = n.target
+    if (!n.room && !isPaintedDistrict()) {
+      const wp = streetPath({ x: n.x, z: n.z }, { x: n.target[0], z: n.target[1] })[0]
+      if (wp) stepTarget = [wp.x, wp.z]
+    }
+    const dx = stepTarget[0] - n.x,
+      dz = stepTarget[1] - n.z,
       dist = Math.hypot(dx, dz)
-    const walkSpeed = (transiting ? 1.38 : 0.96) + n.i * 0.036
+    const goalDist = Math.hypot(n.target[0] - n.x, n.target[1] - n.z)
+    const walkSpeed = (transiting ? 1.55 : isPaintedDistrict() ? 0.96 : 1.32) + n.i * 0.036
     const amount = Math.min(dist, dt * walkSpeed)
-    n.walk = dist > 0.025 ? 1 : 0
+    n.walk = goalDist > 0.025 && dist > 0.01 ? 1 : 0
     if (n.walk) {
-      n.x += (amount * dx) / dist
-      n.z += (amount * dz) / dist
+      const nx = n.x + (amount * dx) / dist
+      const nz = n.z + (amount * dz) / dist
+      if (n.room || streetInside(nx, nz)) {
+        n.x = nx
+        n.z = nz
+      } else {
+        const safe = streetClamp(nx, nz)
+        n.x = safe.x
+        n.z = safe.z
+      }
       n.angle = Math.atan2(dx, dz)
     } else {
       const partner = w.people[n.friend]
@@ -435,7 +513,7 @@ export function walkTown(s, dt) {
       n.angle += diff * Math.min(1, dt * 5)
     }
 
-    if (transiting && dist < 0.24) {
+    if (transiting && goalDist < 0.28) {
       if (!n.room) {
         n.room = desiredRoom
         n.x = n.i % 2 ? 0.58 : -0.58
@@ -529,10 +607,11 @@ export function clearStreet(s, dt) {
       const roomKey = n.room || null
       const peers = w.people.filter((b) => b !== n && (b.room || null) === roomKey)
       const actors = inPlayerView ? [...peers, ...s.players] : peers
-      const minX = roomKey ? -3.35 : -9.31
-      const maxX = roomKey ? 3.35 : 9.31
-      const minZ = roomKey ? -1.35 : -1.46
-      const maxZ = roomKey ? 1.95 : 4.31
+      const painted = isPaintedDistrict()
+      const minX = roomKey ? -3.35 : painted ? -9.31 : -22.6
+      const maxX = roomKey ? 3.35 : painted ? 9.31 : 22.6
+      const minZ = roomKey ? -1.35 : painted ? -1.46 : -20.6
+      const maxZ = roomKey ? 1.95 : painted ? 4.31 : 9.8
       for (const b of actors) {
         const npc = b.key?.startsWith('npc')
         const dx = n.x - b.x,
@@ -544,7 +623,8 @@ export function clearStreet(s, dt) {
           let dir = Math.abs(dz) > 0.01 ? Math.sign(dz) : n.i > b.i ? 1 : -1
           if (b.z + dir * step < minZ || b.z + dir * step > maxZ) dir *= -1
           const goal = Math.max(minZ, Math.min(maxZ, b.z + dir * step))
-          n.z += (goal - n.z) * (npc ? 0.5 : 1)
+          const candZ = n.z + (goal - n.z) * (npc ? 0.5 : 1)
+          if (roomKey || streetInside(n.x, candZ)) n.z = candZ
           continue
         }
         const radius = roomKey ? (npc ? 0.95 : 1.12) : npc ? 1.17 : 1.38
@@ -553,10 +633,12 @@ export function clearStreet(s, dt) {
         const amount = (radius - d) * (npc ? 0.51 : 1)
         let side = Math.abs(dx) < 0.015 ? (n.i % 2 ? -1 : 1) : Math.sign(dx)
         if (!npc && Math.abs(b.x + side * radius) > maxX) side *= -1
-        const x = n.x + amount * side
-        const z = n.z + (amount * dz * (roomKey ? 0.22 : 0.09)) / Math.max(0.001, d)
-        n.x = Math.max(minX, Math.min(x, maxX))
-        n.z = Math.max(minZ, Math.min(z, maxZ))
+        const x = Math.max(minX, Math.min(n.x + amount * side, maxX))
+        const z = Math.max(minZ, Math.min(n.z + (amount * dz * (roomKey ? 0.22 : 0.09)) / Math.max(0.001, d), maxZ))
+        if (roomKey || streetInside(x, z)) {
+          n.x = x
+          n.z = z
+        }
       }
     }
   }
@@ -568,14 +650,22 @@ export function clearStreet(s, dt) {
       const step = Math.hypot(dx, dz),
         limit = dt * 2.55
       if (step > limit) {
-        n.x = n.prevX + (dx / step) * limit
-        n.z = n.prevZ + (dz / step) * limit
+        const cx = n.prevX + (dx / step) * limit
+        const cz = n.prevZ + (dz / step) * limit
+        if (n.room || streetInside(cx, cz)) {
+          n.x = cx
+          n.z = cz
+        }
       }
       n.walk = step > dt * 0.18 ? Math.min(1, step / dt) : 0
     }
     if (n.room && !shopInside(n.x, n.z)) {
       n.x = Math.max(-3.45, Math.min(3.45, n.x))
       n.z = Math.max(-1.45, Math.min(2.05, n.z))
+    } else if (!n.room && !streetInside(n.x, n.z)) {
+      const safe = streetClamp(n.x, n.z)
+      n.x = safe.x
+      n.z = safe.z
     }
     address(n)
   }
@@ -695,5 +785,7 @@ export function directions(s) {
     return '点星光处互动，或从下方回江边'
   }
   if (s.players.some((p) => p.held !== null && p.held < 4)) return '带木牌回阁楼，放入留声机'
-  return '点店招进店找街坊，或在江岸聊聊'
+  return isPaintedDistrict()
+    ? '漫步晚风江岸 · 点店招进店找街坊，或在江边聊聊'
+    : '漫步晚风镇 · 直接走进店门或长桥，走回愿望阁自动进屋'
 }

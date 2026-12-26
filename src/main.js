@@ -12,6 +12,7 @@ import {
   applyResidentDecision,
   isLocalAiAvailable,
 } from './agent.js'
+import { evaluateWishOutcome, getWishIntel, ensureClueStore } from './intel.js'
 import { T, group, box, ball, random, canvas, clamp, sin, cos, PI, TAU } from './craft.js'
 import { employee } from './cast.js'
 import { surface } from './render.js'
@@ -144,7 +145,7 @@ function sceneCamGoal() {
   const spanX = Math.abs(a.x - b.x)
   const spanZ = Math.abs(a.z - b.z)
   if (s.zone === 'town') {
-    if (outside.frame) return outside.frame(s.shop, camOrbit, mx, mz, spanX, view === 'scenery')
+    if (outside.frame) return outside.frame(s.shop, camOrbit, mx, mz, spanX, view === 'scenery', spanZ)
     if (s.shop) {
       return {
         x: clamp(mx * 0.2, -0.95, 0.95),
@@ -197,6 +198,12 @@ function applySceneCam(dt = 0) {
     camTrack.yaw += (g.yaw - camTrack.yaw) * k
   }
   e.view(camTrack.w, camTrack.y, camTrack.angle, camTrack.z, camTrack.x, camTrack.fov, camTrack.yaw)
+  // Keep crisp directional sunlight shadows centered around the active roaming camera focus!
+  const sx = s.zone === 'town' && !s.shop ? camTrack.x : 0
+  const sz = s.zone === 'town' && !s.shop ? camTrack.z : 0
+  e.key.position.set(sx - 12.5, 18.5, sz + 11.5)
+  e.key.target.position.set(sx, 0, sz)
+  e.key.target.updateMatrixWorld()
 }
 function layout() {
   const show = view === 'cast'
@@ -206,24 +213,26 @@ function layout() {
   cat.root.visible = !town
   stage.dataset.place = town ? s.shop || 'quay' : ''
   stage.classList.toggle('in-town', town)
-  $('room').setAttribute('aria-label', town ? (s.shop ? placeByKey[s.shop].title : '晚风镇，临江老街') : '愿望阁，江边的木质阁楼')
+  stage.classList.toggle('sunlit-town', town && !!outside.sunlit)
+  const streetName = outside.sunlit ? '晚风镇，晴日海滨小镇' : '晚风镇，临江老街'
+  $('room').setAttribute('aria-label', town ? (s.shop ? placeByKey[s.shop].title : streetName) : '愿望阁，江边的木质阁楼')
   e.scene.environmentIntensity = 0.34
   e.rim.color.set(0xcbe8ff)
   e.fill.intensity = 0.16
-  e.amb.color.set(show ? 0xfff6e8 : town ? 0xe4f4ff : 0xeef6ff)
-  e.amb.groundColor.set(show ? 0xd9b58a : town ? 0xd4ae7e : 0xc99666)
-  e.key.color.set(town ? 0xffecc4 : 0xffe9c2)
+  e.amb.color.set(show ? 0xfff6e8 : town ? 0xe4f5ff : 0xeef6ff)
+  e.amb.groundColor.set(show ? 0xd9b58a : town ? 0xc7bd94 : 0xc99666)
+  e.key.color.set(town ? 0xfff0cc : 0xffe9c2)
   e.rim.intensity = show ? 0.42 : town ? 0.56 : 0.46
   castFloor.visible = show
-  e.scene.background = new T.Color(show ? 0xede0c6 : town ? 0x112b4e : 0xe8d5ad)
+  e.scene.background = new T.Color(show ? 0xede0c6 : town ? (outside.sunlit ? 0x7bc4ee : 0x112b4e) : 0xe8d5ad)
   e.scene.fog = show ? null : town ? null : new T.Fog(0xefe0be, 38, 108)
   $('shade').style.opacity = show ? 0.12 : 0.88
-  e.amb.intensity = show ? 1.05 : town ? 0.98 : 0.96
+  e.amb.intensity = show ? 1.05 : town ? 1.08 : 0.96
   e.key.intensity = show ? 1.54 : town ? 1.72 : 1.58
   if (town) {
     outside.layout(s.shop)
     applySceneCam(0)
-    $('shade').style.opacity = outside.fixedFrame ? 0.42 : 0.38
+    $('shade').style.opacity = outside.fixedFrame ? 0.42 : outside.sunlit ? 0.24 : 0.38
   } else if (show) {
     e.view(7.45, 0.88, 12, 0, 0, 26, 0)
     cat.root.scale.setScalar(1.44)
@@ -362,18 +371,29 @@ function pop(x, y, z, label, tone = 'gold') {
 }
 // Pack name tags upward in projected screen space. Two residents crossing
 // the same paving stone keep their names legible without moving their feet.
-function labelLifts(people) {
+function labelLifts(people, nameCenters) {
   const ordered = [...people].sort((a, b) => b.z - a.z)
   const position = []
   const lifts = []
+  // Work in cqw, including the vertical axis. The name tag is centred about
+  // 4.3 cqw above the resident's torso (see .citizen .hint in lanes.css).
+  const offset = nameCenters ? 4.3 : 0
+  if (nameCenters && !s.shop) {
+    const [vx, vy, vz, width, height] = outside.anchors.vendor
+    const [x, y] = project(vx, vy, vz)
+    position.push({ x, top: y * 9 / 16, dx: width / 2 + 2.2, dy: height * 9 / 32 + 1.55 })
+  }
   for (const n of ordered) {
     const [x, y] = project(n.x, 0.87, n.z)
-    const base = y * 9 / 16
+    const base = y * 9 / 16 - offset
     let top = base
+    if (nameCenters) position.sort((a, b) => b.top - a.top)
     for (const other of position) {
-      if (Math.abs(x - other.x) < 4.42 && Math.abs(top - other.top) < 2.19) top = other.top - 2.19
+      const gap = other.dy ?? (nameCenters ? 2.44 : 2.19)
+      if (Math.abs(x - other.x) < (other.dx ?? 4.42) && Math.abs(top - other.top) < gap) top = other.top - gap
     }
     position.push({ x, top })
+    if (nameCenters) nameCenters.push([x, top * 16 / 9, 'name'])
     lifts[n.i] = (base - top).toFixed(2) + 'cqw'
   }
   return lifts
@@ -403,6 +423,16 @@ function updateHUD() {
     ['蜡', s.wax],
     ['印', s.sealed],
   ]
+  const resPreview = !town && s.phase === 'arrange' ? evaluateWishOutcome(s) : null
+  const wishIntelCount = !town && s.phase === 'arrange' && s.id != null ? getWishIntel(w, s.id).length : 0
+  const resonanceTag =
+    resPreview?.kind === 'perfect'
+      ? '　★ 心意共振'
+      : resPreview?.kind === 'mishap'
+        ? '　⚡ 乌龙彩蛋'
+        : wishIntelCount > 0
+          ? '　✦ 信息素 ' + wishIntelCount
+          : ''
   text(
     $('recipe'),
     town
@@ -410,7 +440,7 @@ function updateHUD() {
         ? '顺路 · ' + w.favor.title
         : w.done.length ? '已送达 ' + w.done.length + ' 件' : ''
       : s.phase === 'arrange'
-        ? items.map(([k, v]) => (v ? '✓ ' : '○ ') + k).join('　')
+        ? items.map(([k, v]) => (v ? '✓ ' : '○ ') + k).join('　') + resonanceTag
         : '',
   )
   const emblem = town && s.id === null && !carrier ? outside.icons[s.shop || 'quay'] : questIcons[id]
@@ -476,38 +506,84 @@ function updateHUD() {
   const goal = s.sealed ? recipients[s.id] : w.favor && holding ? w.favor.to : null
   const source = shops[w.favor?.source]
   const visiblePeople = w.people.filter((n) => (n.room || null) === (s.shop || null))
-  const lifts = town ? labelLifts(visiblePeople) : []
+  const quay = town && outside.compactQuay
   const centers = []
+  const lifts = town ? labelLifts(visiblePeople, quay ? centers : null) : []
+  const edgeSlots = { left: 0, right: 0, top: 0, bottom: 0 }
   for (const { a, b, citizen, town: street } of zones) {
     b.hidden = !active.includes(a) || (a.key === 'tag3' && !game.unlocked())
     if (b.hidden) continue
     if (street) {
+      let edgeDir = ''
       if (citizen) {
-        const [cx, cy] = project(a.x, 0.87, a.z)
-        if (outside.fixedFrame) place(b, cx, cy)
-        else {
-          const point = [clamp(cx, 5, 95), clamp(cy, 12, 86)]
-          place(b, ...point)
-          centers.push(point)
+        const [rawX, rawY] = project(a.x, 0.87, a.z)
+        const behind = screenVec.z > 1
+        const cx = behind ? 100 - rawX : rawX
+        const cy = behind ? 84 : rawY
+        if (outside.fixedFrame) {
+          b.classList.remove('edge-sign')
+          place(b, cx, cy)
+          centers.push([cx, cy])
+        } else {
+          const onScreen = !behind && cx >= 5 && cx <= 95 && cy >= 11 && cy <= 86
+          b.classList.toggle('edge-sign', !onScreen)
+          if (onScreen) {
+            const point = [clamp(cx, 5, 95), clamp(cy, 12, 86)]
+            place(b, ...point)
+            centers.push(point)
+          } else {
+            const side = cx < 50 ? 'left' : 'right'
+            edgeDir = side === 'left' ? '← ' : ' →'
+            const slot = edgeSlots[side]++
+            place(b, side === 'left' ? 7.5 : 92.5, clamp(24 + slot * 7.8, 18, 76))
+          }
         }
         b.style.setProperty('--lift', lifts[a.i] || '0cqw')
-        b.style.zIndex = String(Math.round(2 * (a.z + 2)))
-      } else if (!outside.fixedFrame) {
+        b.style.zIndex = String(Math.round(2 * (a.z + 25)))
+      } else if (outside.fixedFrame) {
+        b.classList.remove('edge-sign')
+        if (a.bounds) centers.push(a.bounds)
+      } else {
         const tl = outside.anchors?.[a.key] || townLayout[a.key]
         if (tl) {
-          const [tx, ty] = project(tl[0], tl[1], tl[2])
+          if (tl[5] != null) b.style.zIndex = String(tl[5])
+          const [rawX, rawY] = project(tl[0], tl[1], tl[2])
+          const behind = screenVec.z > 1
+          const tx = behind ? 100 - rawX : rawX
+          const ty = behind ? 84 : rawY
           const halfW = tl[3] * 0.5 + 1.2
           const halfH = tl[4] * 0.5 + 1.6
           const maxY = a.key === 'home' || a.key === 'leave' ? 85.4 : 100 - halfH
-          const point = [clamp(tx, halfW, 100 - halfW), clamp(ty, halfH, maxY)]
-          place(b, ...point)
-          centers.push(point)
-          b.style.width = tl[3] + '%'
-          b.style.height = tl[4] + '%'
+          const onScreen = !behind && tx >= 3 && tx <= 97 && ty >= 5 && ty <= 92
+          b.classList.toggle('edge-sign', !onScreen)
+          if (onScreen) {
+            const point = [clamp(tx, halfW, 100 - halfW), clamp(ty, halfH, maxY)]
+            place(b, ...point)
+            centers.push(point)
+            b.style.width = tl[3] + '%'
+            b.style.height = tl[4] + '%'
+          } else {
+            b.style.width = '11%'
+            b.style.height = '5.2%'
+            if (a.key === 'home' || ty > 88) {
+              edgeDir = '↓ '
+              const slot = edgeSlots.bottom++
+              place(b, clamp(50 + slot * 14, 24, 76), 84.5)
+            } else if (a.key === 'pier' || ty < 8) {
+              edgeDir = '↑ '
+              const slot = edgeSlots.top++
+              place(b, clamp(50 + slot * 14, 24, 76), 13.5)
+            } else {
+              const side = tx < 50 ? 'left' : 'right'
+              edgeDir = side === 'left' ? '← ' : ' →'
+              const slot = edgeSlots[side]++
+              place(b, side === 'left' ? 7.5 : 92.5, clamp(24 + slot * 7.8, 18, 76))
+            }
+          }
         }
       }
       const close = people.some((q) => (q === p || q.walk > 0 || q.held !== null) && nearby[q.i] === a)
-      b.classList.toggle('in-reach', close)
+      b.classList.toggle('in-reach', close && !edgeDir)
       const insideHere = a.entrance ? w.people.filter((n) => n.room === a.key) : []
       const goalInside = goal != null && insideHere.some((n) => n.i === goal)
       const leaveForGoal =
@@ -527,11 +603,12 @@ function updateHUD() {
           ['home', 'leave', 'pier'].includes(a.key) ||
           !!dest ||
           !!a.counter ||
+          !!edgeDir ||
           (!outside.fixedFrame && a.entrance && insideHere.length > 0),
       )
-      const label = a.entrance
+      const baseLabel = a.entrance
         ? goalInside
-          ? '找' + residents[goal].name + ' · 进店'
+          ? '找' + residents[goal].name + ' · 走进'
           : dest
             ? '进店取件'
             : insideHere.length
@@ -540,8 +617,9 @@ function updateHUD() {
         : a.counter
           ? game.hint(p, a)
           : a.title
+      const label = edgeDir === ' →' ? baseLabel + ' →' : edgeDir ? edgeDir + baseLabel : baseLabel
       text(b.lastChild, label)
-      if (a.counter) b.setAttribute('aria-label', label)
+      if (a.counter) b.setAttribute('aria-label', baseLabel)
       continue
     }
     const zl = zonesLayout[a.key]
@@ -637,16 +715,24 @@ function updateHUD() {
     const pct = readyWax ? clamp((11 - s.heating) / 8, 0, 1) * 100 : clamp(s.heating / 3, 0, 1) * 100
     waxMeter.lastChild.firstChild.style.width = pct + '%'
   }
-  for (const q of people) {
-    const j = q.i,
-      [x, y] = project(q.x, 2.181, q.z)
-    const { message, gauge } = bars[j]
+  // A lifted pin can meet the next target higher up the screen.
+  centers.sort((a, b) => b[1] - a[1])
+  const markers = people.map((q) => {
+    const [x, y] = project(q.x, 2.181, q.z)
     // A player talking beside a counter can stand directly below its button.
     // Keep both the marker and the fixture clickable at every camera angle.
     let pinY = Math.max(4, y)
-    for (const [cx, cy] of centers) {
-      if (Math.abs(cx - x) < 1.62 && Math.abs(cy - pinY) < 3.17) pinY = cy - 3.32
+    for (const [cx, cy, kind] of centers) {
+      if (kind === 'name') {
+        if (Math.abs(cx - x) < 3.19 && Math.abs(cy - pinY) < 4.3) pinY = cy - 4.6
+      } else if (Math.abs(cx - x) < 1.62 && Math.abs(cy - pinY) < 3.17) pinY = cy - 3.32
     }
+    return { x, y, pinY }
+  })
+  for (const q of people) {
+    const j = q.i
+    const { x, y, pinY } = markers[j]
+    const { message, gauge } = bars[j]
     place(pins[j], x, pinY)
     text(pins[j].lastChild, inventory(s, q.held))
     pins[j].classList.toggle('edge', x > 86)
@@ -666,10 +752,12 @@ function updateHUD() {
       const other = people[1 - j],
         crowded = Math.abs(other.x - q.x) < 2.13 && Math.abs(other.z - q.z) < 0.99
       const shift = crowded && j ? 5.86 : 0
+      const partner = markers[1 - j]
+      const above = quay ? Math.min(pinY, Math.abs(partner.x - x) < 8 ? partner.pinY : pinY) : y
       place(
         message,
         clamp(x, 10, 90),
-        y < 19 || (x < 19 && y < 21) ? y + 27 + shift : Math.max(5, y - 6.64 - shift),
+        above < 19 || (x < 19 && above < 21) ? y + 27 + shift : Math.max(5, above - 6.64 - shift),
       )
     } else text(message, '')
     gauge.hidden = !q.work
@@ -776,6 +864,8 @@ function updateTownBubble() {
   bubbleEl.hidden = false
   if (s.shop) {
     place(bubbleEl, clamp(bx, 13, 87), clamp(by - 2.4, 15, 52))
+  } else if (outside.smoothTransition) {
+    place(bubbleEl, clamp(bx, 12, 88), clamp(by - 5.4, 14, 54))
   } else {
     // Keep the clickable thought clear of the lettering, the bell and the
     // vending machine. The gap between the two eaves is the ferry's route.
@@ -928,6 +1018,20 @@ function cue(k, payload) {
   }
   if (k === 'pierBell' && payload?.boost) pop(payload.x, 1.9, payload.z, '轮渡 +8秒', 'sky')
   if (k === 'petals' && payload?.bless) pop(payload.x + 1.72, 1.55, payload.z, '信赖 +1', 'mint')
+  if (k === 'intel' && payload) {
+    sound('latch')
+    pop(payload.x, 2.05, payload.z, '✦ 捕获信息素 · ' + payload.short, 'gold')
+  }
+  if (k === 'resonance' && payload) {
+    sound('latch')
+    pop(
+      payload.x,
+      2.2,
+      payload.z,
+      payload.kind === 'perfect' ? '★ 信息素共振 · 隐藏结局!' : '⚡ 即将触发乌龙彩蛋!',
+      payload.kind === 'perfect' ? 'gold' : 'coral',
+    )
+  }
   if (k === 'streetSnap' && streetPrint) {
     flash()
     modal('print')
@@ -936,16 +1040,27 @@ function cue(k, payload) {
     camOrbit = 0
     if (payload?.shop !== 'post') streetPrint = null
     layout()
+    // Gentle camera dolly-in ease across doorways instead of a harsh static cut!
+    if (k === 'door' && !outside.fixedFrame) {
+      camTrack.w += payload?.entering ? 2.4 : 2.8
+      camTrack.z += payload?.entering ? 1.4 : -1.2
+    }
     held.clear()
     $('pops')?.replaceChildren()
     if (k === 'door') {
       const curtain = $('curtain')
       curtain.getAnimations().forEach((a) => a.cancel())
-      curtain.classList.toggle('threshold', !!payload || s.zone === 'town')
+      const smoothGlide = !!outside.smoothTransition || !!outside.sunlit
+      curtain.classList.toggle('sunlit', !!outside.sunlit)
+      curtain.classList.toggle('glide', smoothGlide && !outside.sunlit)
+      curtain.classList.toggle('threshold', !smoothGlide && (!!payload || s.zone === 'town'))
       curtain.hidden = false
-      curtain.animate([{ clipPath: 'inset(0)' }, { clipPath: 'inset(0 50%)' }], {
-        duration: 490,
-        easing: 'ease-in-out',
+      const frames = smoothGlide
+        ? [{ opacity: 0.76, clipPath: 'inset(0)' }, { opacity: 0, clipPath: 'inset(0)' }]
+        : [{ clipPath: 'inset(0)', opacity: 1 }, { clipPath: 'inset(0 50%)', opacity: 1 }]
+      curtain.animate(frames, {
+        duration: smoothGlide ? 340 : 490,
+        easing: 'ease-out',
       }).onfinish = () => (curtain.hidden = true)
     }
   }
@@ -1534,11 +1649,11 @@ document.addEventListener('keydown', (ev) => {
     return
   }
   if (k === 'BracketLeft') {
-    camOrbit = clamp(camOrbit - 0.08, -0.26, 0.26)
+    camOrbit = clamp(camOrbit - 0.1, -0.44, 0.44)
     return
   }
   if (k === 'BracketRight') {
-    camOrbit = clamp(camOrbit + 0.08, -0.26, 0.26)
+    camOrbit = clamp(camOrbit + 0.1, -0.44, 0.44)
     return
   }
   if (k === 'Digit0') {
@@ -1625,7 +1740,7 @@ stage.addEventListener('pointerdown', (ev) => {
 })
 addEventListener('pointermove', (ev) => {
   if (!dragOrbit) return
-  camOrbit = clamp(dragOrbit.start + (ev.clientX - dragOrbit.x) * 0.0014, -0.26, 0.26)
+  camOrbit = clamp(dragOrbit.start + (ev.clientX - dragOrbit.x) * 0.0018, -0.44, 0.44)
 })
 addEventListener('pointerup', () => {
   dragOrbit = null
@@ -1717,6 +1832,9 @@ window.render_game_to_text = () =>
     needle: s.needle,
     crank: s.power,
     effects: s.effects,
+    intelCount: ensureClueStore(s.world).length,
+    outcomePreview: s.phase === 'arrange' ? evaluateWishOutcome(s).kind : null,
+    lastOutcome: s.last?.outcome || null,
     pass: !!s.pass,
     passes: s.passes,
     mistakes: s.failed,

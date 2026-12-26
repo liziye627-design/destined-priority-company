@@ -1,4 +1,4 @@
-import { placeByKey, shopRooms, shopInside } from './district.js'
+import { placeByKey, shopRooms, shopInside, isPaintedDistrict } from './district.js'
 import {
   residents,
   recipients,
@@ -12,6 +12,7 @@ import {
   reactInShop,
 } from './town.js'
 import { stations, inside, actions, wishes } from './story.js'
+import { SHOP_DETAIL_INTEL, unlockIntelClue } from './intel.js'
 
 export function shiftState() {
   return {
@@ -50,6 +51,8 @@ export function shiftState() {
     highFives: 0,
     highFiveAt: -10,
     highFivePos: null,
+    doorLockUntil: 0,
+    doorWarnUntil: 0,
   }
 }
 export function inventory(s, id) {
@@ -95,31 +98,97 @@ export function runShift(s, { say, cue, halt, finish }) {
     if (entering && a.key === 'post') cue('exposeStreet')
     s.shop = entering ? door.key : null
     s.detailAt = -10
+    s.doorLockUntil = s.t + 0.72
+    const outStep = isPaintedDistrict() ? 0.48 : 1.02
     for (const p of s.players) {
       const side = p.i ? 1 : -1
       p.x = entering ? side * 2.12 : door.ax + side * 0.76
-      p.z = entering ? 1.28 : door.az + 0.48
-      p.angle = -side * 0.32
+      p.z = entering ? 1.24 : door.az + outStep
+      p.angle = entering ? Math.PI - side * 0.25 : -side * 0.24
       p.dash = 0
     }
     s.ttl = 0
-    cue('door', { shop: s.shop })
+    cue('door', { shop: s.shop, entering, doorway: door?.key })
   }
-  function change() {
-    if (s.pass || s.players.some((p) => p.work)) return say('等搭档放下手里的活再一起出发。')
-    if (s.countdown || s.heating || has(5)) return say('相机和热蜡不能放着不管，先收好再出门。')
-    if (s.zone === 'town' && has(7))
-      return say('先把手里的东西交给' + residents[w.favor.to].name + '，或放回原店。')
+  function change(silent = false) {
+    if (s.pass || s.players.some((p) => p.work)) {
+      if (!silent || s.t >= s.doorWarnUntil) {
+        s.doorWarnUntil = s.t + 2.2
+        say('等搭档放下手里的活再一起出发。')
+      }
+      return false
+    }
+    if (s.countdown || s.heating || has(5)) {
+      if (!silent || s.t >= s.doorWarnUntil) {
+        s.doorWarnUntil = s.t + 2.2
+        say('相机和热蜡不能放着不管，先收好再出门。')
+      }
+      return false
+    }
+    if (s.zone === 'town' && has(7)) {
+      if (!silent || s.t >= s.doorWarnUntil) {
+        s.doorWarnUntil = s.t + 2.2
+        say('先把手里的东西交给' + residents[w.favor.to].name + '，或放回原店。')
+      }
+      return false
+    }
     halt()
     s.zone = s.zone === 'town' ? 'room' : 'town'
+    s.doorLockUntil = s.t + 0.72
+    const painted = isPaintedDistrict()
     for (const p of s.players) {
-      p.x = (p.i ? 1 : -1) * (s.zone === 'town' ? 1.42 : 2.65)
-      p.z = s.zone === 'town' ? 3.82 : 3.25
-      p.angle = (p.i ? -1 : 1) * 0.39
+      const side = p.i ? 1 : -1
+      if (s.zone === 'town') {
+        p.x = side * (painted ? 1.42 : 1.48)
+        p.z = painted ? 3.82 : 8.15
+        p.angle = painted ? -side * 0.39 : Math.PI - side * 0.18
+      } else {
+        p.x = painted ? side * 2.65 : -3.85 + side * 1.15
+        p.z = painted ? 3.25 : -2.85
+        p.angle = painted ? -side * 0.39 : -side * 0.22
+      }
+      p.dash = 0
     }
-    cue('door')
+    cue('door', { zone: s.zone })
     if (s.zone === 'town') s.ttl = 0
     else say('回到愿望阁。', 2.2)
+    return true
+  }
+  // Seamless walk-through thresholds: simply walking across an open sunlit doorway
+  // enters or leaves the Wish Loft and every town shop with zero button press.
+  function checkDoorway(p, moveX, moveZ) {
+    if (s.t < s.doorLockUntil || p.work || s.pass) return false
+    if (s.zone === 'room') {
+      if (moveZ < -0.05 && Math.abs(p.x - -3.85) < 1.18 && p.z <= -4.68) {
+        return change(true)
+      }
+      return false
+    }
+    if (s.shop) {
+      if (moveZ > 0.05 && Math.abs(p.x) < 1.18 && p.z >= 2.08) {
+        const leave = shopRooms[s.shop]?.find((a) => a.key === 'leave')
+        if (leave) {
+          crossThreshold(leave)
+          return true
+        }
+      }
+      return false
+    }
+    const home = placeByKey.home
+    if (home && moveZ > 0.05 && Math.abs(p.x - home.x) < 1.45 && p.z >= (home.doorZ ?? 10.16)) {
+      return change(true)
+    }
+    if (moveZ < -0.05) {
+      for (const a of shops) {
+        if (!a.entrance) continue
+        const dzLimit = a.doorZ ?? -5.42
+        if (Math.abs(p.x - a.x) < 1.18 && p.z <= dzLimit && p.z >= dzLimit - 0.95) {
+          crossThreshold(a)
+          return true
+        }
+      }
+    }
+    return false
   }
   function answer(p, n, cmd) {
     if (
@@ -189,6 +258,14 @@ export function runShift(s, { say, cue, halt, finish }) {
         s.detailAt = s.t
         cue(k === 'phone' ? 'telephone' : 'paper')
         say(a.detail, 5)
+        const spec = SHOP_DETAIL_INTEL[k]
+        if (spec) {
+          const clue = unlockIntelClue(s, spec.npcId, spec.clueId)
+          if (clue) {
+            cue('intel', { clue, short: spec.short, wish: spec.wish, x: a.x, z: a.z })
+            cue('journal')
+          }
+        }
       } else if (k === 'vendor') {
         s.sodaAt = s.t
         cue('soda')
@@ -378,5 +455,5 @@ export function runShift(s, { say, cue, halt, finish }) {
       if (s.heating > 0 && s.heating < 3) s.heating = 2.95
     }
   }
-  return { list, walkable, change, answer, hint, use, tick, addScene }
+  return { list, walkable, change, checkDoorway, answer, hint, use, tick, addScene }
 }

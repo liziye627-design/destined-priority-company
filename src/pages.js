@@ -17,6 +17,7 @@ import {
   askResidentAgent,
   askDuoBanterAgent,
 } from './agent.js'
+import { endingCollectionSummary } from './intel.js'
 export { prologue } from './intro.js'
 
 const art = window.riverArt
@@ -89,17 +90,20 @@ export function journalPage(el, s, on) {
   const duoCount = (w.duos || []).length
   const allClues = getUnlockedClues(w)
   const unlockedClueCount = allClues.filter((c) => c.unlocked).length
+  const endings = endingCollectionSummary(w)
 
   el.innerHTML =
-    '<section class="notebook"><button class="close" data-close>×</button><div class="eyebrow">晚风镇　／　值班手帐　·　顺路心意 ' +
-    w.done.length +
-    '/6　·　双人剧场 ' +
-    duoCount +
-    '/3　·　心事线索 ' +
+    '<section class="notebook"><button class="close" data-close>×</button><div class="eyebrow">晚风镇　／　值班手帐　·　心意信息素 ' +
     unlockedClueCount +
     '/' +
     allClues.length +
-    '</div><h1>江岸上的六个人</h1><div class="faces">' +
+    '　·　结局图鉴 ' +
+    endings.count +
+    '/' +
+    endings.total +
+    '　·　双人剧场 ' +
+    duoCount +
+    '/3</div><h1>江岸上的六个人</h1><div class="faces">' +
     w.people
       .map((n) => {
         const st = castStyle[n.i]
@@ -129,7 +133,22 @@ export function journalPage(el, s, on) {
         )
       })
       .join('') +
-    '</div><div class="dossier-box"><p id="news"></p><div id="dossierAct"></div><div class="dossier-clues" id="dossierClues"></div></div><footer><span id="diaryGoal"></span><button data-visit></button></footer></section>'
+    '</div><div class="dossier-box"><p id="news"></p><div id="dossierAct"></div><div class="dossier-clues" id="dossierClues"></div></div><div class="ending-atlas"><b>✦ 结局图鉴</b>' +
+    endings.rows
+      .map(
+        (r) =>
+          '<div class="atlas-row"><span>' +
+          r.name +
+          '</span><i class="' +
+          (r.sincere ? 'on sincere' : '') +
+          '">♥ 真诚</i><i class="' +
+          (r.mishap ? 'on mishap' : '') +
+          '">⚡ 乌龙</i><i class="' +
+          (r.perfect ? 'on perfect' : '') +
+          '">★ 完美</i></div>',
+      )
+      .join('') +
+    '</div><footer><span id="diaryGoal"></span><button data-visit></button></footer></section>'
 
   const cards = [...el.querySelectorAll('[data-id]')]
   const renderDossier = (n) => {
@@ -177,8 +196,8 @@ export function journalPage(el, s, on) {
     b.querySelector('img').src = stickerOf(i)
     b.onclick = () => renderDossier(w.people[i])
   })
-  $('news').textContent = w.news + '　（点选上方任意居民，翻看羁绊、隐藏心事线索与造景秘籍）'
-  $('dossierClues').innerHTML = `<span class="clue-chip">✦ 已解锁心事线索 ${unlockedClueCount}/${allClues.length}</span><span class="clue-chip">✎ 在街上点居民「递小纸条」或「双人拌嘴」可挖出更多秘密</span>`
+  $('news').textContent = w.news + '　（探索店铺物件或找街坊聊聊可捕获「心意信息素」，带回阁楼造景解锁隐藏完美结局与双人 CG）'
+  $('dossierClues').innerHTML = `<span class="clue-chip">✦ 已捕获心意信息素 ${unlockedClueCount}/${allClues.length}</span><span class="clue-chip">✎ 面馆冰柜 / 花铺电话 / 照相馆取景框 / 裁缝门框与闲聊皆可获取</span>`
   $('diaryGoal').textContent = directions(s)
   const visit = el.querySelector('[data-visit]')
   visit.textContent = s.shop ? '回到店里　 ›' : s.zone === 'town' ? '回到街上　 ›' : '从圆窗去晚风镇　 ›'

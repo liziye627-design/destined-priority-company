@@ -9,6 +9,7 @@
 import { residents, favors, roomLabel } from './town.js'
 import { actions } from './story.js'
 import { castPersona, bondInfo } from './dialogue.js'
+import { ensureClueStore, unlockIntelClue } from './intel.js'
 
 const MOOD_TO_EXPR = { idle: 'idle', happy: 'happy', shy: 'shy', shock: 'shock', warm: 'happy', ask: 'idle' }
 const sessionHistory = new Map() // npcId -> [{ q, a }]
@@ -17,30 +18,7 @@ export function isLocalAiAvailable() {
   return typeof document !== 'undefined' && document.body?.dataset?.dialogue === 'local'
 }
 
-const CLUE_STORAGE_KEY = 'river.clues.v1'
-
-function loadSavedClues() {
-  try {
-    if (typeof localStorage === 'undefined') return []
-    const raw = JSON.parse(localStorage.getItem(CLUE_STORAGE_KEY))
-    return Array.isArray(raw) ? raw.filter((x) => typeof x === 'string').slice(0, 24) : []
-  } catch {
-    return []
-  }
-}
-
-function saveCluesToStorage(list) {
-  try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(CLUE_STORAGE_KEY, JSON.stringify(list))
-  } catch {}
-}
-
-export function ensureClueStore(world) {
-  if (!Array.isArray(world.clues)) {
-    world.clues = loadSavedClues()
-  }
-  return world.clues
-}
+export { ensureClueStore }
 
 export function getUnlockedClues(world, npcId = null) {
   const unlocked = new Set(ensureClueStore(world))
@@ -53,20 +31,7 @@ export function getUnlockedClues(world, npcId = null) {
 }
 
 export function unlockClue(s, npcId, clueId) {
-  const store = ensureClueStore(s.world)
-  const clue = castPersona[npcId]?.clues?.find((c) => c.id === clueId)
-  if (!clue || store.includes(clue.id)) return null
-  store.push(clue.id)
-  saveCluesToStorage(store)
-  const npc = s.world.people[npcId]
-  if (npc) {
-    npc.trust = Math.min(9, (npc.trust || 0) + 1)
-    if (npc.mem.at(-1) !== clue.text) {
-      npc.mem.push(clue.text)
-      if (npc.mem.length > 5) npc.mem.shift()
-    }
-  }
-  return clue
+  return unlockIntelClue(s, npcId, clueId)
 }
 
 export function matchClueByText(s, npcId, text) {
@@ -777,6 +742,24 @@ export function localLetterPostscript(r) {
   if (!r) return ''
   if (r.id === 3) {
     return '附言：愿每一个替别人点亮灯火的夜晚，你也能被温柔接住。—— 饭团踩章认证'
+  }
+  if (r.outcome === 'perfect') {
+    return (
+      [
+        '附言：怎么连第 47 页和彩虹合影都刚好撞在一起？你们阁楼是不是偷偷藏着读心术呀！',
+        '附言：妈妈一直嘀咕说花香来得太巧了——她特意给小红帽小蓝帽各留了一碗热桂花酒酿！',
+        '附言：那瓶没冰过的橘子汽水刚刚好。真奇怪，好像有人把我的心事提前悄悄记在了小本子上。',
+      ][r.id] || ''
+    )
+  }
+  if (r.outcome === 'mishap') {
+    return (
+      [
+        '附言：虽然差点在江风里表演平地摔，但这一场乌龙把我们四年的僵局一口气吹散啦，谢了！',
+        '附言：虽然藏花计划彻底败露，但妈妈笑得比任何时候都开心——下次大风别吹这么猛就好！',
+        '附言：全船乘客签名的“强制休假批条”我打算裱在工位上，这大概是史上最棒的一次乌龙！',
+      ][r.id] || ''
+    )
   }
   const bits = []
   if (r.duoSeal) bits.push('信封上那枚金色同心双印，我摸了好久舍不得拆')

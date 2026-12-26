@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createGame } from '../src/game.js'
 import { at } from '../src/story.js'
-import { shops, placeByKey, shopRooms, streetInside, shopInside, streetPath } from '../src/district.js'
+import { shops, placeByKey, shopRooms, streetInside, shopInside, streetPath, isPaintedDistrict } from '../src/district.js'
 
 const routes = [
   ['noodles', 'broth', 'fridge', 'servedAt'],
@@ -29,22 +29,24 @@ function click(g, key, i = 0) {
   const target = g.list().find((a) => a.key === key)
   assert.ok(target, 'available here: ' + key)
   g.walkTo(p, target)
-  for (let j = 0; j < 450 && p.route.length; j++) step(g, 1)
+  for (let j = 0; j < 780 && p.route.length; j++) step(g, 1)
   assert.equal(p.route.length, 0, 'arrived at ' + key)
   return target
 }
 
-test('the quay path stays on the pavement, steps and pier in both directions, even at their seams', () => {
+test('town paths stay walkable between shop entrances, alleys, waterfront steps and the pier', () => {
   const points = shops.map(({ ax, az }) => ({ x: ax, z: az }))
-  for (const x of [-9.83, -2.59, -0.79, 0, 0.79, 2.59, 9.83])
-    for (const z of [-5.46, -3.44, -3.16, -3.04, -1.55, -1.41, -1.29, 4.99])
+  const xs = isPaintedDistrict() ? [-9.83, -2.59, -0.79, 0, 0.79, 2.59, 9.83] : [-23, -17.2, -13.3, -9.4, -4, 0, 4, 9.4, 13.3, 17.2, 23]
+  const zs = isPaintedDistrict() ? [-5.46, -3.44, -3.16, -3.04, -1.55, -1.41, -1.29, 4.99] : [-21, -13.5, -11.1, -5.3, 0.5, 6.2, 10.1]
+  for (const x of xs)
+    for (const z of zs)
       if (streetInside(x, z)) points.push({ x, z })
   for (const start of points) {
     assert.ok(streetInside(start.x, start.z))
     for (const finish of points) {
       let from = start
       for (const to of streetPath(start, finish)) {
-        for (let t = 0; t < 1; t += 1 / 32)
+        for (let t = 0; t < 1; t += 1 / 128)
           assert.ok(streetInside(from.x + (to.x - from.x) * t, from.z + (to.z - from.z) * t))
         from = to
       }
@@ -52,13 +54,50 @@ test('the quay path stays on the pavement, steps and pier in both directions, ev
     }
   }
   const g = outside()
-  g.walkTo(g.players[0], null, { x: -32, z: -80 })
-  step(g, 420)
+  g.walkTo(g.players[0], null, { x: -48, z: -80 })
+  step(g, 620)
   assert.equal(g.players[0].route.length, 0)
   click(g, 'pier')
   assert.ok(g.state.pierBellAt > 0)
   click(g, 'vendor')
   assert.ok(g.state.sodaAt > 0)
+})
+
+test('walking straight through doorways seamlessly transitions without pressing any interact button', () => {
+  const g = createGame()
+  const [p0] = g.players
+  assert.equal(g.state.zone, 'room')
+  // Walk straight north through the Wish Loft archway without pressing E or Enter!
+  p0.x = -3.85
+  p0.z = -3.5
+  step(g, 60, [[0, -1]])
+  assert.equal(g.state.zone, 'town', 'walking through archway exits into Wind Town with zero button press')
+  assert.equal(g.state.shop, null)
+  // Continuing to hold W/Up right after stepping out must NOT bounce back inside!
+  step(g, 25, [[0, -1]])
+  assert.equal(g.state.zone, 'town')
+
+  // Wait out the brief doorway grace period, then walk straight north into Florist open doorway!
+  step(g, 50)
+  p0.x = placeByKey.florist.x
+  p0.z = placeByKey.florist.az + 0.45
+  step(g, 40, [[0, -1]])
+  assert.equal(g.state.shop, 'florist', 'walking across shop threshold enters shop with zero button press')
+
+  // Wait out grace period, then walk straight south out the shop front doorway back to Wind Town!
+  step(g, 50)
+  p0.x = 0
+  p0.z = 1.6
+  step(g, 45, [[0, 1]])
+  assert.equal(g.state.shop, null, 'walking out the open front doorway returns to town with zero button press')
+  assert.equal(g.state.zone, 'town')
+
+  // Wait out grace period, then walk straight south onto the Wish Loft porch archway to return inside!
+  step(g, 50)
+  p0.x = 0
+  p0.z = placeByKey.home.az - 0.45
+  step(g, 45, [[0, 1]])
+  assert.equal(g.state.zone, 'room', 'walking into Wish Loft porch returns to workshop with zero button press')
 })
 
 test('four shops have independent scenery, resident life, actions, floor limits and a shared exit for both interns', () => {
@@ -108,7 +147,7 @@ test('four shops have independent scenery, resident life, actions, floor limits 
     click(g, 'leave', 1 - i)
     assert.equal(g.state.shop, null)
     assert.equal(g.state.zone, 'town')
-    assert.ok(g.players.every((p) => Math.abs(p.x - door.ax) < 0.8 && !p.pending))
+    assert.ok(g.players.every((p) => Math.abs(p.x - door.ax) < 1.1 && !p.pending))
     assert.ok(!g.list().includes(target))
     g.walkTo(g.players[i], target)
     assert.equal(g.players[i].route.length, 0)

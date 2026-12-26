@@ -2,32 +2,32 @@
   {
     "key": "quay",
     "title": "临江老街",
-    "bytes": 18289124,
-    "nodes": 290,
-    "meshes": 198,
-    "triangles": 320610,
+    "bytes": 18813140,
+    "nodes": 294,
+    "meshes": 201,
+    "triangles": 329874,
     "colour": true,
-    "textures": 30,
+    "textures": 32,
     "metres": [
       54,
-      12.225,
-      24.88
+      12.228,
+      24.893
     ],
     "tracks": 4
   },
   {
     "key": "west",
     "title": "沿江路15号",
-    "bytes": 6354568,
+    "bytes": 6414756,
     "nodes": 115,
     "meshes": 81,
-    "triangles": 90064,
+    "triangles": 91852,
     "colour": true,
     "textures": 17,
     "metres": [
       8.761,
       11.039,
-      5.842
+      5.688
     ],
     "tracks": 3
   },
@@ -158,5 +158,21 @@
       56.738
     ],
     "tracks": 2
+  },
+  {
+    "key": "sky",
+    "title": "月夜天空",
+    "bytes": 305432,
+    "nodes": 5,
+    "meshes": 2,
+    "triangles": 4740,
+    "colour": true,
+    "textures": 1,
+    "metres": [
+      318,
+      318,
+      317.592
+    ],
+    "tracks": 0
   }
 ]

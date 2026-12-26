@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url'
 import { existsSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
+import { wishes } from '../src/story.js'
 const chrome =
   process.env.CHROME_PATH ||
   [
@@ -24,23 +25,53 @@ p.on('console', (m) => {
 p.on('pageerror', (m) => errors.push(m.message))
 p.setDefaultTimeout(12000)
 const painted = process.argv.includes('--painted')
-const captures = painted ? 'qa-captures/painted/' : 'qa-captures/'
-const url = pathToFileURL(resolve(painted ? 'dist/千禧江岸/index.html' : 'dist/index.html')).href
+const quay = process.argv.includes('--quay')
+const captures = painted ? 'qa-captures/painted/' : quay ? 'qa-captures/model/quest/' : 'qa-captures/'
+const url = pathToFileURL(resolve(painted ? 'dist/千禧江岸/index.html' : quay ? 'dist/江岸建模/index.html' : 'dist/index.html')).href
 const state = () => p.evaluate(() => JSON.parse(window.render_game_to_text()))
 const step = (ms = 1) => p.evaluate((ms) => window.advanceTime(ms), ms)
+// The three optional films are local assets. Fresh Git checkouts render
+// the same scenes and subtitles with the in-game paper theatre.
+const films = ['mirror', 'flower', 'moon'].map((name) => existsSync('media/' + name + '.mp4'))
+const checkPaperFrame = async () => {
+  assert.equal(await p.locator('#kling').isHidden(), true)
+  assert.equal(await p.locator('#paper').isVisible(), true)
+  const visibleColors = await p.locator('#paper').evaluate((paper) => {
+    const sample = document.createElement('canvas')
+    sample.width = 32
+    sample.height = 18
+    const ctx = sample.getContext('2d')
+    ctx.drawImage(paper, 0, 0, sample.width, sample.height)
+    const pixels = ctx.getImageData(0, 0, sample.width, sample.height).data
+    const colors = new Set()
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3] > 128) colors.add((pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2])
+    }
+    return colors.size
+  })
+  assert.ok(visibleColors > 12, 'paper theatre should render a non-empty scene')
+}
 const shot = async (name) => {
-  if ((await state()).phase === 'film' && (await state()).wish !== 3) {
+  const { phase, wish, elapsed } = await state()
+  if (phase === 'film' && wish !== 3) {
+    const line = wishes[wish].scenes.filter(([at]) => at <= elapsed).at(-1)[1]
+    assert.equal(await p.locator('#caption').textContent(), line, 'subtitle matches the scene clock')
+    assert.equal(await p.evaluate((id) => !!window.paperFilm[id], wish), films[wish], 'pack matches local media')
+  }
+  if (phase === 'film' && films[wish]) {
     await p.waitForFunction(
       () => !document.getElementById('kling').hidden && !document.getElementById('kling').seeking,
       null,
       { timeout: 20000 },
     )
-    const [{ elapsed }, vt] = await Promise.all([state(), p.locator('#kling').evaluate((v) => v.currentTime)])
+    const vt = await p.locator('#kling').evaluate((v) => v.currentTime)
     assert.ok(Math.abs(vt - elapsed) < 0.15, 'film and captions in sync')
     await p.waitForTimeout(80)
+  } else if (phase === 'film' && wish !== 3) {
+    await checkPaperFrame()
   }
   await p.screenshot({ path: captures + name + '.png' })
-  console.log(name, (await state()).phase)
+  console.log(name, phase, phase === 'film' ? (films[wish] ? 'video' : wish === 3 ? 'album' : 'paper') : '')
 }
 const key = (k) => p.keyboard.press(k)
 const down = (k) => p.keyboard.down(k),

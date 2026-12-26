@@ -529,7 +529,7 @@
 /* Exposed sunlit wood desk below torn sheet: Backlit Frosted Masking-Tape Title Reveal! */
 .wood-title-strip {
   position: absolute;
-  left: 16cqw;
+  left: 28cqw;
   top: 102.2cqw;
   display: flex;
   align-items: center;
@@ -2679,8 +2679,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  pointer-events: auto;
-  cursor: pointer;
+  pointer-events: none;
   animation: rise 0.3s ease-out;
 }
 .town-bubble::after {
@@ -2719,4 +2718,160 @@
   font-style: normal;
   white-space: nowrap;
   box-shadow: 0 0.12cqw 0.28cqw rgba(0, 0, 0, 0.35);
+}
+
+/* Optional Heart Intel (心意信息素) Craft Card, Multi-Ending Letter Banners & Journal Ending Atlas */
+.intel-card {
+  margin: 0.65cqw 0 0.85cqw;
+  padding: 0.62cqw 0.95cqw;
+  background: rgba(255, 248, 232, 0.88);
+  border: 0.13cqw dashed #b67e58;
+  border-radius: 0.55cqw;
+  text-align: left;
+}
+.intel-card.unlocked {
+  background: linear-gradient(135deg, rgba(255, 246, 219, 0.96), rgba(255, 238, 224, 0.92));
+  border-style: solid;
+  border-color: #c85240;
+  box-shadow: 0 0.2cqw 0.7cqw rgba(190, 74, 54, 0.14);
+}
+.intel-head {
+  font: 800 0.96cqw var(--ui);
+  color: #8f3224;
+  margin-bottom: 0.28cqw;
+}
+.intel-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.36cqw;
+  margin-bottom: 0.35cqw;
+}
+.intel-tags span {
+  padding: 0.14cqw 0.56cqw;
+  background: #241d22;
+  color: #ffefc4;
+  border-radius: 0.9cqw;
+  font: 700 0.78cqw var(--ui);
+}
+.intel-card p {
+  margin: 0.2cqw 0 0 !important;
+  font: 600 0.88cqw/1.48 var(--ui) !important;
+  color: #4f3529 !important;
+}
+
+.outcome-banner {
+  margin: 0.2cqw 0 0.55cqw;
+  padding: 0.34cqw 0.88cqw;
+  border-radius: 0.45cqw;
+  font: 800 0.98cqw/1.35 var(--ui);
+  display: inline-block;
+  letter-spacing: 0.04cqw;
+}
+.outcome-banner.outcome-perfect {
+  background: linear-gradient(90deg, #b8392e, #d4653b);
+  color: #fff8e2;
+  box-shadow: 0 0.18cqw 0.5cqw rgba(184, 57, 46, 0.32);
+}
+.outcome-banner.outcome-mishap {
+  background: linear-gradient(90deg, #e08d30, #d45d42);
+  color: #fffdf5;
+  box-shadow: 0 0.18cqw 0.5cqw rgba(212, 93, 66, 0.28);
+}
+
+.letter-cg {
+  margin: 0.25cqw auto 0.45cqw;
+  padding: 0.36cqw 0.36cqw 0.44cqw;
+  background: #fffdf7;
+  border: 0.14cqw solid #2a2125;
+  border-radius: 0.4cqw;
+  box-shadow: 0 0.35cqw 1cqw rgba(35, 22, 18, 0.22);
+  cursor: zoom-in;
+  max-width: 84%;
+}
+.letter-cg img {
+  display: block;
+  width: 100%;
+  max-height: 12.6cqw;
+  object-fit: cover;
+  border-radius: 0.22cqw;
+  margin: 0 !important;
+}
+.letter-cg figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.36cqw;
+  font: 700 0.82cqw var(--ui);
+  color: #7d3629;
+}
+.letter-cg figcaption span {
+  font-weight: 600;
+  color: #8c7060;
+  font-size: 0.74cqw;
+}
+
+.letter-tease {
+  margin: 0.42cqw 0 0.36cqw;
+  padding: 0.36cqw 0.72cqw;
+  background: rgba(242, 232, 208, 0.65);
+  border-radius: 0.42cqw;
+  font: 600 0.82cqw/1.45 var(--ui);
+  color: #6b4c39;
+}
+
+.ending-atlas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65cqw;
+  margin-top: 0.58cqw;
+  padding: 0.48cqw 0.82cqw;
+  background: rgba(255, 250, 238, 0.86);
+  border: 0.11cqw solid #cbb596;
+  border-radius: 0.55cqw;
+}
+.ending-atlas b {
+  font: 800 0.88cqw var(--ui);
+  color: #733428;
+  margin-right: 0.2cqw;
+}
+.atlas-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28cqw;
+  padding: 0.16cqw 0.46cqw;
+  background: rgba(244, 234, 212, 0.7);
+  border-radius: 0.42cqw;
+}
+.atlas-row span {
+  font: 700 0.8cqw var(--ui);
+  color: #3f2b22;
+  margin-right: 0.15cqw;
+}
+.atlas-row i {
+  font-style: normal;
+  padding: 0.08cqw 0.38cqw;
+  border-radius: 0.7cqw;
+  font: 700 0.72cqw var(--ui);
+  color: #9e8b7a;
+  background: rgba(160, 140, 120, 0.16);
+  border: 0.08cqw dashed rgba(140, 120, 100, 0.35);
+}
+.atlas-row i.on {
+  border-style: solid;
+}
+.atlas-row i.on.sincere {
+  background: #fdf1da;
+  border-color: #c28748;
+  color: #7c491d;
+}
+.atlas-row i.on.mishap {
+  background: #ffebd9;
+  border-color: #df7435;
+  color: #a64317;
+}
+.atlas-row i.on.perfect {
+  background: #b8392e;
+  border-color: #8f231a;
+  color: #fff7df;
 }

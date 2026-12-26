@@ -1,17 +1,17 @@
-import {T} from '../craft.js'
+import { T } from '../craft.js'
 
 // Optional real-time finishing pass for the 3D scenes. The saved models retain
 // their baked lighting and material colours independently of this pass.
 // One half-resolution buffer holds screen-space contact and soft highlights.
 // No screen or depth data from one room is reused in a different room.
-const vertexShader=`
+const vertexShader = `
  varying vec2 vUv;
  void main(){
   vUv=uv;
   gl_Position=vec4(position.xy,0.0,1.0);
  }
 `
-const gather=`
+const gather = `
  varying vec2 vUv;
  uniform sampler2D depthMap;
  uniform sampler2D frame;
@@ -51,7 +51,7 @@ const gather=`
   gl_FragColor=vec4(light/16.,contact);
  }
 `
-const composite=`
+const composite = `
  varying vec2 vUv;
  uniform sampler2D frame;
  uniform sampler2D scatter;
@@ -79,49 +79,65 @@ const composite=`
  }
 `
 
-export function presentation(gl){
- const depth=new T.DepthTexture(1,1,T.UnsignedIntType)
- const input=new T.WebGLRenderTarget(1,1,{
-  samples:Math.min(4,gl.capabilities.maxSamples),depthTexture:depth,
-  colorSpace:T.SRGBColorSpace
- })
- const half=new T.WebGLRenderTarget(1,1,{depthBuffer:false})
- const scene=new T.Scene()
- const camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
- const uniforms={
-  frame:{value:input.texture},depthMap:{value:depth},scatter:{value:half.texture},
-  invSize:{value:new T.Vector2()},lens:{value:new T.Vector2()},clip:{value:new T.Vector2()},room:{value:0}
- }
- const pass=(fragmentShader)=>new T.ShaderMaterial({
-  uniforms,vertexShader,fragmentShader,depthTest:false,depthWrite:false,toneMapped:false
- })
- const filter=pass(gather),grade=pass(composite)
- const quad=new T.Mesh(new T.PlaneGeometry(2,2),filter)
- quad.frustumCulled=false
- scene.add(quad)
- const size=new T.Vector2()
- return {
-  render(world,cam,indoors=false){
-   const previous=gl.getRenderTarget()
-   gl.getDrawingBufferSize(size)
-   input.setSize(size.x,size.y)
-   half.setSize(Math.ceil(size.x*.5),Math.ceil(size.y*.5))
-   uniforms.invSize.value.set(1/size.x,1/size.y)
-   uniforms.lens.value.set(1/cam.projectionMatrix.elements[0],1/cam.projectionMatrix.elements[5])
-   uniforms.clip.value.set(cam.near,cam.far)
-   uniforms.room.value=indoors?1:0
-   gl.setRenderTarget(input)
-   gl.render(world,cam)
-   quad.material=filter
-   gl.setRenderTarget(half)
-   gl.render(scene,camera)
-   quad.material=grade
-   gl.setRenderTarget(previous)
-   gl.render(scene,camera)
-  },
-  dispose(){
-   filter.dispose();grade.dispose();input.dispose();half.dispose();quad.geometry.dispose()
+export function presentation(gl) {
+  const depth = new T.DepthTexture(1, 1, T.UnsignedIntType)
+  const input = new T.WebGLRenderTarget(1, 1, {
+    samples: Math.min(4, gl.capabilities.maxSamples),
+    depthTexture: depth,
+    colorSpace: T.SRGBColorSpace,
+  })
+  const half = new T.WebGLRenderTarget(1, 1, { depthBuffer: false })
+  const scene = new T.Scene()
+  const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+  const uniforms = {
+    frame: { value: input.texture },
+    depthMap: { value: depth },
+    scatter: { value: half.texture },
+    invSize: { value: new T.Vector2() },
+    lens: { value: new T.Vector2() },
+    clip: { value: new T.Vector2() },
+    room: { value: 0 },
   }
- }
+  const pass = (fragmentShader) =>
+    new T.ShaderMaterial({
+      uniforms,
+      vertexShader,
+      fragmentShader,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    })
+  const filter = pass(gather),
+    grade = pass(composite)
+  const quad = new T.Mesh(new T.PlaneGeometry(2, 2), filter)
+  quad.frustumCulled = false
+  scene.add(quad)
+  const size = new T.Vector2()
+  return {
+    render(world, cam, indoors = false) {
+      const previous = gl.getRenderTarget()
+      gl.getDrawingBufferSize(size)
+      input.setSize(size.x, size.y)
+      half.setSize(Math.ceil(size.x * 0.5), Math.ceil(size.y * 0.5))
+      uniforms.invSize.value.set(1 / size.x, 1 / size.y)
+      uniforms.lens.value.set(1 / cam.projectionMatrix.elements[0], 1 / cam.projectionMatrix.elements[5])
+      uniforms.clip.value.set(cam.near, cam.far)
+      uniforms.room.value = indoors ? 1 : 0
+      gl.setRenderTarget(input)
+      gl.render(world, cam)
+      quad.material = filter
+      gl.setRenderTarget(half)
+      gl.render(scene, camera)
+      quad.material = grade
+      gl.setRenderTarget(previous)
+      gl.render(scene, camera)
+    },
+    dispose() {
+      filter.dispose()
+      grade.dispose()
+      input.dispose()
+      half.dispose()
+      quad.geometry.dispose()
+    },
+  }
 }
-

@@ -97,15 +97,15 @@ export function surface(element, alpha = false) {
   key.castShadow = true
   const sh = key.shadow
   sh.mapSize.set(2048, 2048)
-  Object.assign(sh.camera, { near: 0.5, far: 48, left: -16, right: 16, bottom: -14, top: 15 })
+  Object.assign(sh.camera, { near: 0.5, far: 74, left: -24, right: 24, bottom: -22, top: 24 })
   sh.bias = -0.00038
-  sh.normalBias = 0.018
+  sh.normalBias = 0.02
   sh.radius = 2.4
   const rim = new T.DirectionalLight(0xcbe8ff, 0.46)
   rim.position.set(6.5, 7, -6.5)
   const fill = new T.DirectionalLight(0xffdfb8, 0.16)
   fill.position.set(4.5, 3.6, 8)
-  scene.add(amb, key, rim, fill)
+  scene.add(amb, key, key.target, rim, fill)
   resize()
   // Resizing the WebGL drawing buffer clears it even when a modal has paused the game loop.
   addEventListener('resize', () => {

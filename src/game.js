@@ -1,7 +1,8 @@
-import { streetPath } from './district.js'
+import { streetPath, isPaintedDistrict } from './district.js'
 import { makeTown, observe, clearStreet } from './town.js'
 import { shiftState, runShift, orderHint } from './shift.js'
 import { at, pathTo, byKey, focusMark, wishes, actions, rainClearance } from './story.js'
+import { evaluateWishOutcome, recordEndingUnlocked } from './intel.js'
 
 export function createGame(letters = [], notify = () => {}, past = []) {
   const players = [0, 1].map((i) => ({
@@ -40,6 +41,7 @@ export function createGame(letters = [], notify = () => {}, past = []) {
     id: null,
     effects: [],
     last: null,
+    resonanceNotified: null,
   }
   const shift = runShift(state, { cue, say, halt, finish })
   const unlocked = () =>
@@ -197,6 +199,11 @@ export function createGame(letters = [], notify = () => {}, past = []) {
     cue('effect', k)
     say(wishes[state.id].replies[k], 4.25)
     shift.addScene(k)
+    const preview = evaluateWishOutcome(state)
+    if ((preview.kind === 'perfect' || preview.kind === 'mishap') && state.resonanceNotified !== preview.kind) {
+      state.resonanceNotified = preview.kind
+      cue('resonance', { kind: preview.kind, title: preview.title, x: byKey.desk.x, z: byKey.desk.z })
+    }
   }
   function check() {
     if (state.phase === 'tune' && state.needle && state.power === 1) {
@@ -220,8 +227,9 @@ export function createGame(letters = [], notify = () => {}, past = []) {
       (state.doubleSwaps > 0 ? 1 : 0) +
       (state.highFives > 0 ? 1 : 0) +
       (state.effects.includes('flower') ? 1 : 0)
+    const outcome = evaluateWishOutcome(state, { final: true })
     const stars =
-      state.id === 3
+      state.id === 3 || outcome.kind === 'perfect'
         ? 3
         : 1 +
           (onTime || state.effects.length >= 2 ? 1 : 0) +
@@ -240,6 +248,12 @@ export function createGame(letters = [], notify = () => {}, past = []) {
       hotPasses: state.hotPasses,
       doubleSwaps: state.doubleSwaps,
       highFives: state.highFives,
+      outcome: outcome.kind,
+      outcomeTitle: outcome.title,
+      outcomeStamp: outcome.stamp,
+      outcomeLetter: outcome.letter,
+      cg: outcome.cg,
+      intelUsed: outcome.intelNames || [],
 
       effects: [...state.effects],
       passes: state.passes,
@@ -248,13 +262,22 @@ export function createGame(letters = [], notify = () => {}, past = []) {
       photo: null,
     }
     if (state.id !== 3) {
+      recordEndingUnlocked(state.world, state.id, outcome.kind)
+      if (outcome.kind === 'perfect') {
+        const tag = 'pair' + state.id + ':perfect'
+        if (!state.world.duos.includes(tag)) state.world.duos.push(tag)
+      }
       observe(
         state,
-        record.late
-          ? '天亮时收到了迟来的那封信。'
-          : record.method === 'hand'
-            ? '实习生亲手把信交给了我。'
-            : '末班轮渡捎来了信。',
+        outcome.kind === 'perfect'
+          ? '心意信息素共振！' + outcome.title
+          : outcome.kind === 'mishap'
+            ? '意外的乌龙助攻：' + outcome.title
+            : record.late
+              ? '天亮时收到了迟来的那封信。'
+              : record.method === 'hand'
+                ? '实习生亲手把信交给了我。'
+                : '末班轮渡捎来了信。',
       )
       for (const n of state.world.people)
         if (n.wish === state.id) {
@@ -306,6 +329,7 @@ export function createGame(letters = [], notify = () => {}, past = []) {
       countdown: 0,
       pet: 0,
       ttl: 0,
+      resonanceNotified: null,
     })
     for (const p of players) {
       p.held = null
@@ -633,9 +657,13 @@ export function createGame(letters = [], notify = () => {}, past = []) {
         } else op.level = 1 - Math.abs(1 - ((op.age * actions[op.key].rate) % 2))
         continue
       }
-      const baseSpeed = state.zone === 'room' ? 4.85 : 3.94
+      const baseSpeed = state.zone === 'room' ? 4.85 : isPaintedDistrict() ? 3.94 : state.shop ? 4.25 : 5.65
       const speed = dt * baseSpeed * (p.dash > 0 ? 2.15 : 1) * (p.boost > 0 ? 1.32 : 1)
+      let intentX = 0,
+        intentZ = 0
       if (x || z) {
+        intentX = x
+        intentZ = z
         const scale = speed / Math.max(1, Math.hypot(x, z))
         if (p.dash > 0) {
           go(p, x * scale * 0.5, z * scale * 0.5, dt * 0.5)
@@ -644,6 +672,8 @@ export function createGame(letters = [], notify = () => {}, past = []) {
       } else if (p.route.length) {
         const v = p.route[0],
           d = at(p, v)
+        intentX = d > 0.001 ? (v.x - p.x) / d : 0
+        intentZ = d > 0.001 ? (v.z - p.z) / d : 0
         if (d < speed + 0.003) {
           p.x = v.x
           p.z = v.z
@@ -653,13 +683,17 @@ export function createGame(letters = [], notify = () => {}, past = []) {
           const s = p.pending
           p.pending = null
           act(p, s, true)
+          continue
         }
       } else if (p.dash > 0) {
         const fx = Math.sin(p.angle),
           fz = Math.cos(p.angle)
+        intentX = fx
+        intentZ = fz
         go(p, fx * speed * 0.5, fz * speed * 0.5, dt * 0.5)
         go(p, fx * speed * 0.5, fz * speed * 0.5, dt * 0.5)
       } else p.walk = Math.max(0, p.walk - dt * 11)
+      if ((intentX || intentZ) && !p.pending && shift.checkDoorway(p, intentX, intentZ)) return
     }
     // A hat extends well beyond the feet. Resolve keyboard movement without moving
     // a player operating a tool. Click paths remain free to cross a narrow aisle.

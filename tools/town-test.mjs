@@ -25,8 +25,9 @@ p.on('console', (m) => {
 p.on('pageerror', (m) => errors.push(m.message))
 p.setDefaultTimeout(12000)
 const painted = process.argv.includes('--painted')
-const captures = painted ? 'qa-captures/painted/' : 'qa-captures/'
-const url = pathToFileURL(resolve(painted ? 'dist/千禧江岸/index.html' : 'dist/index.html')).href
+const quay = process.argv.includes('--quay')
+const captures = painted ? 'qa-captures/painted/' : quay ? 'qa-captures/model/quest/' : 'qa-captures/'
+const url = pathToFileURL(resolve(painted ? 'dist/千禧江岸/index.html' : quay ? 'dist/江岸建模/index.html' : 'dist/index.html')).href
 const state = () => p.evaluate(() => JSON.parse(window.render_game_to_text()))
 const step = (ms = 1) => p.evaluate((ms) => window.advanceTime(ms), ms)
 const shot = async (name) => {

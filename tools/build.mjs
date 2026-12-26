@@ -34,18 +34,22 @@ function streamMovie(req, res, file) {
   stream.on('error', () => res.destroy())
   stream.pipe(res)
 }
-// Compile the two views separately. Both share the same controls, residents,
-// tasks and saves. Only the illustrated build needs the five painted plates.
-const paintedStreet = {
-  name: 'painted-street',
+// Default build uses `src/lanes.js` (the expansive 52m x 34m ultra-detailed 3D Wind Town
+// with zero-button walk-through doorways). `?quay` selects the compact original quay;
+// `?painted` selects the painted plate build.
+const streetPlugin = (variant) => ({
+  name: variant + '-street',
   setup(builder) {
-    builder.onResolve({ filter: /^\.\/lanes\.js$/ }, () => ({ path: resolve('src/painted-lanes.js') }))
+    builder.onResolve({ filter: /^\.\/lanes\.js$/ }, () => ({ path: resolve('src/' + variant + '-lanes.js') }))
   },
-}
-async function pack(offline = true, painted = false) {
+})
+async function pack(offline = true, variant = 'town') {
+  const painted = variant === 'painted'
+  const compact = variant === 'quay'
+  const pluginVariant = variant === 'town' ? '' : variant
   const result = await build({
     entryPoints: ['src/main.js'],
-    plugins: painted ? [paintedStreet] : [],
+    plugins: pluginVariant ? [streetPlugin(pluginVariant)] : [],
     bundle: true,
     format: 'iife',
     target: ['es2021'],
@@ -101,7 +105,7 @@ async function pack(offline = true, painted = false) {
     )
     .replace('</html>', () => '<!--\n' + read('node_modules/three/LICENSE') + '\n--></html>')
   if (offline) {
-    const dir = painted ? 'dist/千禧江岸' : 'dist'
+    const dir = painted ? 'dist/千禧江岸' : compact ? 'dist/江岸建模' : 'dist'
     fs.mkdirSync(dir, { recursive: true })
     fs.writeFileSync(dir + '/index.html', html)
     fs.writeFileSync(
@@ -113,11 +117,13 @@ async function pack(offline = true, painted = false) {
   }
   return html
 }
-if (!process.argv.includes('--painted')) {
-  await pack()
+const only = ['town', 'quay', 'painted'].find((v) => process.argv.includes('--' + v))
+if (!only || only === 'town') {
+  await pack(true, 'town')
   await buildGallery()
 }
-await pack(true, true)
+if (!only || only === 'quay') await pack(true, 'quay')
+if (!only || only === 'painted') await pack(true, 'painted')
 if (process.argv.includes('--serve')) {
   console.log(dialogue ? '本机模型可用' : '使用离线对白')
   const srv = createServer(async (req, res) => {
@@ -131,8 +137,8 @@ if (process.argv.includes('--serve')) {
       if (file && exists(file)) return streamMovie(req, res, file)
       if (req.url === '/resident') return dialogue ? await dialogue(req, res) : res.writeHead(204).end()
       if (req.url !== '/' && !req.url.startsWith('/?')) return res.writeHead(404).end()
-      const painted = new URL(req.url, 'http://localhost').searchParams.has('painted')
-      const data = await pack(false, painted)
+      const query = new URL(req.url, 'http://localhost').searchParams
+      const data = await pack(false, query.has('painted') ? 'painted' : query.has('quay') ? 'quay' : 'town')
       res.setHeader('Content-Type', 'text/html; charset=utf-8')
       res.setHeader('Cache-Control', 'no-store')
       res.end(dialogue ? data.replace('<body>', '<body data-dialogue="local">') : data)
