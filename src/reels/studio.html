@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晚风镇 · 分镜与配音试排</title>
+<!--STYLE-->
+<body>
+<header>
+  <b><svg viewBox="0 0 54 26" aria-hidden="true"><path d="M1 20Q14 15 27 20T53 20 M1 24Q14 19 27 24T53 24 M2 14H51 M4 14L10 6L16 14L22 6L28 14L34 6L40 14L46 6L52 14 M10 6H46M14 14v4M40 14v4"/></svg> 晚风镇</b>
+  <span>分镜与配音试排</span>
+  <small>原作　《命中注定有限公司》</small>
+</header>
+<main>
+  <aside>
+    <label for="search">片段目录 <output id="total"></output></label>
+    <input id="search" type="search" placeholder="场号、人物、台词">
+    <nav aria-label="分镜片段"></nav>
+  </aside>
+  <article>
+    <div id="heading"><span id="tag"></span><div><h1></h1><p id="meta"></p></div></div>
+    <section id="picture">
+      <div id="cast"></div><div id="glass"></div><div id="media"></div>
+      <span id="type"></span><span id="number"></span>
+      <div id="sub" aria-live="polite"></div>
+      <button id="central" aria-label="播放当前片段">▶</button>
+    </section>
+    <div id="transport">
+      <button id="play">▶ 播放</button>
+      <input type="range" id="seek" min="0" value="0" step=".01" aria-label="片段时间">
+      <output id="time"></output>
+      <button id="sound" aria-pressed="true">有声</button>
+    </div>
+    <div id="tip" role="status"></div>
+    <div id="tracks" hidden>
+      <div role="group" aria-label="开场片长">
+        <button data-length="15" aria-pressed="true">15 秒</button>
+        <button data-length="20" aria-pressed="false">20 秒</button>
+      </div>
+      <small>可灵原声　·　切换片长跟随同一句</small>
+    </div>
+    <section id="gate">
+      <div><h2>何时出现</h2><p id="when"></p></div>
+      <div><h2>交还给玩家</h2><p id="cut"></p></div>
+    </section>
+    <div id="branch"></div>
+    <details><summary>从目录到这场的一条走法</summary><p id="path"></p></details>
+    <details><summary>可灵 4.5 分镜提示词</summary><p id="notice"></p><pre id="prompt"></pre></details>
+  </article>
+  <section id="sheet">
+    <div role="group" id="tabs" aria-label="时间轴内容">
+      <button data-tab="shots" aria-pressed="true">分镜</button>
+      <button data-tab="lines" aria-pressed="false">对白</button>
+    </div>
+    <small id="hint">点时间或文字，从该处开始听</small>
+    <div id="cues"></div>
+    <footer>只排当前片段。备选走法单独试听，互斥镜头不会自动连播。空格暂停，左右键前后两秒。</footer>
+  </section>
+</main>
+<!--PLAYER-->
+</body></html>

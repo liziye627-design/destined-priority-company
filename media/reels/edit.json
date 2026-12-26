@@ -1,0 +1,93 @@
+{
+  "fps": 24,
+  "segments": [
+    {
+      "at": 0,
+      "until": 18,
+      "take": 1,
+      "start": 17,
+      "end": 35,
+      "action": "江面和台阶，林夏的声音先入"
+    },
+    {
+      "at": 18,
+      "until": 78,
+      "take": 2,
+      "start": 19,
+      "end": 79,
+      "action": "林夏举笔，陈屿挪了一步"
+    },
+    {
+      "at": 78,
+      "until": 117,
+      "take": 2,
+      "start": 79,
+      "end": 118,
+      "action": "陈屿忍笑"
+    },
+    {
+      "at": 117,
+      "until": 167,
+      "take": 2,
+      "start": 118,
+      "end": 168,
+      "action": "林夏停了一下才开口"
+    },
+    {
+      "at": 167,
+      "until": 318,
+      "take": 2,
+      "start": 168,
+      "end": 319,
+      "action": "相机留在画外，听见橱窗，她用速写本挡脸"
+    },
+    {
+      "at": 318,
+      "until": 389,
+      "take": 2,
+      "start": 319,
+      "end": 390,
+      "action": "陈屿回身招手"
+    },
+    {
+      "at": 389,
+      "until": 407,
+      "take": 1,
+      "start": 289,
+      "end": 307,
+      "action": "同学走进两人之间"
+    },
+    {
+      "at": 407,
+      "until": 416,
+      "take": 2,
+      "start": 407,
+      "end": 416,
+      "action": "她伸出手"
+    },
+    {
+      "at": 416,
+      "until": 429,
+      "take": 1,
+      "start": 307,
+      "end": 320,
+      "action": "她低头看向他的机套"
+    },
+    {
+      "at": 429,
+      "until": 462,
+      "take": 2,
+      "start": 424,
+      "end": 457,
+      "action": "肩带已经滑开"
+    },
+    {
+      "at": 462,
+      "until": 480,
+      "take": 2,
+      "start": 463,
+      "end": 481,
+      "action": "快门、江面"
+    }
+  ]
+}

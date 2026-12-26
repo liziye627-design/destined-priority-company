@@ -1,3 +1,4 @@
+import { isRaining } from './rain.js'
 import {
   T,
   group,
@@ -23,7 +24,6 @@ import {
   TAU,
   clamp,
 } from './craft.js'
-import { villager } from './street.js'
 import { shopView, streetscape, usePaintedDistrict } from './district.js'
 
 usePaintedDistrict()
@@ -224,7 +224,7 @@ function weather(g) {
   g.add(rain)
   const arch = rainbow(g)
   const shine = wetStones(g)
-  const umbrellas = [0xffc76a, 0x78cac4, 0xdf7560].map((color) => {
+  const makeUmbrella = (color) => {
     const a = group(g)
     cyl(a, 0x442920, 0, -0.571, 0, 0.018, 1.19, 0.018, 10)
     cyl(a, color, 0, 0.036, 0, 0.061, 0.29, 0.8, 14)
@@ -243,7 +243,8 @@ function weather(g) {
     ball(a, gold, 0, 0.195, 0, 0.047)
     a.rotation.x = -0.31
     return batch(a)
-  })
+  }
+  const umbrellas = [null, makeUmbrella(0x78cac4), makeUmbrella(0xdf7560)]
   const lamps = [
     [0.366, 0.349],
     [0.647, 0.384],
@@ -258,22 +259,25 @@ function weather(g) {
     lamps.forEach((lamp, i) => {
       lamp.material.opacity = (s.effects.includes('lamp') ? 0.36 : 0.089) + 0.028 * sin(t * 2.1 + i)
     })
-    rain.visible = s.effects.includes('rain')
-    shine(rain.visible, t)
-    if (rain.visible) {
+    const rainActive = isRaining(s)
+    rain.visible = rainActive
+    shine(rainActive, t)
+    if (rainActive) {
       for (let i = 0; i < paths.length / 6; i++) {
         const y = 9.55 - ((i * 3.71 + t * 6.8) % 10.7)
         const x = ((i * 19.97) % 24) - 13 + y * 0.155,
           z = ((i * 7.315) % 12) - 5.2
-        paths.set([x, y, z, x - 0.033, y - 0.205, z], 6 * i)
+        paths.set([x, y, z, x - 0.038, y - 0.24, z], 6 * i)
       }
       drops.attributes.position.needsUpdate = true
     }
-    umbrellas.forEach((a, i) => {
+    // The two leads now hold their own animated parasols in streetCast.
+    for (let i = 1; i < 3; i++) {
       const n = s.world.people[i * 2 + 1]
-      a.visible = !scenery && rain.visible && n.wish === s.id && !n.room
-      a.position.set(n.x + (n.x < 0 ? 0.43 : -0.43), 1.813, n.z - 0.28)
-    })
+      umbrellas[i].visible = !scenery && rainActive && n.wish === s.id && !n.room
+      umbrellas[i].scale.setScalar(1)
+      umbrellas[i].position.set(n.x + (n.x < 0 ? 0.43 : -0.43), 1.813, n.z - 0.28)
+    }
     const blown = s.effects.includes('wind') || s.t - s.petalsAt < 6.6
     petals.forEach((p, i) => {
       p.visible = blown
@@ -496,7 +500,7 @@ function shopLife(parent, name) {
   return (s, time) => {
     g.visible = name === s.shop
     if (!g.visible) return
-    pane(s.effects.includes('rain'), time)
+    pane(isRaining(s), time)
     lamp.material.opacity = 0.17 + 0.04 * sin(time * 1.8)
     wink.material.opacity = Math.max(0, 0.71 - (s.t - s.detailAt) * 0.54)
     update?.(s, time)
@@ -546,8 +550,6 @@ export function makeStreet(e) {
   floor.receiveShadow = true
   floor.rotation.x = -PI / 2
   floor.renderOrder = -2
-  const citizens = group(root)
-  const models = Array.from({ length: 6 }, (_, i) => villager(citizens, i))
   const sail = ferry(quay),
     sky = weather(quay),
     bottle = soda(quay)
@@ -579,10 +581,25 @@ export function makeStreet(e) {
     root,
     fixedFrame: true,
     icons: signets(),
-    layout(shop) {
+    layout(shop, closeUp) {
       const v = shop ? shopView : streetscape
       e.plateView(v)
-      e.scene.background = plates[shop || 'quay']
+      const plate = plates[shop || 'quay']
+      e.scene.background = plate
+      // Frame a pair above the subtitles. Crop the painting and orthographic
+      // frustum together so the feet and shadows stay on the same cobbles.
+      e.cam.clearViewOffset()
+      plate.repeat.set(1, 1)
+      plate.offset.set(0, 0)
+      if (closeUp) {
+        const size = closeUp.camW / v.width
+        const u = clamp(0.5 + closeUp.x / v.width - size * 0.5, 0, 1 - size)
+        const y = v.origin + closeUp.z * sin(rad(v)) / height(v)
+        const top = clamp(y - size * 0.665, 0, 1 - size)
+        plate.repeat.set(size, size)
+        plate.offset.set(u, 1 - top - size)
+        e.cam.setViewOffset(1, 1, u, top, size, size)
+      }
       inside.visible = !!shop
       quay.visible = !shop
       e.amb.color.set(shop ? 0xffefdc : 0xdae8ff)
@@ -596,14 +613,6 @@ export function makeStreet(e) {
       e.scene.environmentIntensity = shop ? 0.31 : 0.35
     },
     update(s, time, scenery = false) {
-      citizens.visible = !scenery
-      if (!scenery) {
-        const curRoom = s.shop || null
-        models.forEach((pose, i) => {
-          const n = s.world.people[i]
-          pose(n, s.t, (n.room || null) === curRoom)
-        })
-      }
       if (s.shop) rooms.forEach((room) => room(s, time))
       else {
         sail(s, time)

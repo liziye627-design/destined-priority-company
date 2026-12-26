@@ -89,25 +89,37 @@ function parseDecision(raw) {
   let roomKey = ''
   let intent = ''
   let thought = ''
+  const mapRoom = (val) => {
+    const low = String(val || '').toLowerCase()
+    if (VALID_ROOMS.has(low)) return low
+    if (/noodle|面馆/.test(low)) return 'noodles'
+    if (/florist|花信|花店/.test(low)) return 'florist'
+    if (/post|照相|暗房/.test(low)) return 'post'
+    if (/tailor|裁缝/.test(low)) return 'tailor'
+    if (/quay|江岸|渡口|广场|江边/.test(low)) return 'quay'
+    return ''
+  }
   for (const l of lines) {
-    const mRoom = /^ROOM\s*[:：]\s*([a-z]+)/i.exec(l)
+    const mRoom = /^ROOM\s*[:：]\s*(.+)$/i.exec(l)
     if (mRoom) {
-      const r = mRoom[1].toLowerCase()
-      if (VALID_ROOMS.has(r)) roomKey = r
+      const r = mapRoom(mRoom[1])
+      if (r) roomKey = r
       continue
     }
     const mIntent = /^INTENT\s*[:：]\s*(.+)$/i.exec(l)
     if (mIntent) {
-      intent = cleanText(mIntent[1], 16)
+      intent = cleanText(mIntent[1], 18)
       continue
     }
     const mThought = /^THOUGHT\s*[:：]\s*(.+)$/i.exec(l)
     if (mThought) {
-      thought = cleanText(mThought[1], 24)
+      thought = cleanText(mThought[1], 26)
       continue
     }
   }
-  if (!roomKey || !validChineseLine(intent, 18)) return null
+  if (!roomKey) roomKey = mapRoom(raw) || 'quay'
+  if (!validChineseLine(intent, 20) && validChineseLine(thought, 20)) intent = thought.slice(0, 14)
+  if (!roomKey || !validChineseLine(intent, 20)) return null
   return {
     room: roomKey === 'quay' ? null : roomKey,
     roomKey,
@@ -272,8 +284,8 @@ export function startDialogue() {
 
   const PS_INSTRUCTIONS = [
     '你是武汉江边晚风镇的一位居民，刚收到命中注定有限公司送来的信，要在回信末尾亲手补一句简短的「手写附言」。',
-    '只能提及本次实际发生过的画面或协作细节，温暖走心，不要编造其他物件。',
-    '只输出这一句中文附言，16到36个汉字，不加「附言：」前缀和引号。',
+    '只能提及本次实际发生过的画面、协作细节，或直接回应实习生悄悄塞进信封的亲笔小纸条，温暖俏皮走心，不要编造其他物件。',
+    '只输出这一句中文附言，16到40个汉字，不加「附言：」前缀和引号。',
   ].join('\n')
 
   const DECIDE_INSTRUCTIONS = [
@@ -379,6 +391,21 @@ export function startDialogue() {
         const recentA = typeof d.recentA === 'string' ? d.recentA.slice(0, 120) : ''
         const recentB = typeof d.recentB === 'string' ? d.recentB.slice(0, 120) : ''
 
+        const askDuoTurn = async (prompt, temperature) => {
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const raw = await askDaemon({
+              instructions: DUO_INSTRUCTIONS,
+              prompt,
+              temperature: attempt === 0 ? temperature : Math.max(0.45, temperature - 0.16),
+              maxTokens: 155,
+              timeoutMs: 12000,
+            })
+            const parsed = parseStructuredReply(raw)
+            if (parsed) return parsed
+          }
+          return null
+        }
+
         const promptA = [
           personaBrief(idA, topic),
           `你的搭档${npcB.name}就站在你对面。`,
@@ -388,14 +415,7 @@ export function startDialogue() {
         ]
           .filter(Boolean)
           .join('\n')
-        const rawA = await askDaemon({
-          instructions: DUO_INSTRUCTIONS,
-          prompt: promptA,
-          temperature: 0.72,
-          maxTokens: 120,
-          timeoutMs: 10000,
-        })
-        const parsedA = parseStructuredReply(rawA)
+        const parsedA = await askDuoTurn(promptA, 0.7)
         if (!parsedA) return send(200, { beats: [] })
 
         const promptB = [
@@ -409,14 +429,7 @@ export function startDialogue() {
         ]
           .filter(Boolean)
           .join('\n')
-        const rawB = await askDaemon({
-          instructions: DUO_INSTRUCTIONS,
-          prompt: promptB,
-          temperature: 0.74,
-          maxTokens: 120,
-          timeoutMs: 10000,
-        })
-        const parsedB = parseStructuredReply(rawB)
+        const parsedB = await askDuoTurn(promptB, 0.72)
         if (!parsedB) return send(200, { beats: [] })
 
         return send(200, {
@@ -474,22 +487,27 @@ export function startDialogue() {
       // ----- MODE 4: PERSONALIZED LETTER POSTSCRIPT -----
       if (mode === 'postscript') {
         const whoIdx = Number.isInteger(d?.i) && residents[d.i] ? d.i : 1
-        const facts = typeof d.facts === 'string' ? d.facts.slice(0, 220) : ''
+        const facts = typeof d.facts === 'string' ? d.facts.slice(0, 240) : ''
+        const playerNote = typeof d.playerNote === 'string' ? cleanText(d.playerNote, 26) : ''
         if (!facts) return send(400)
         const prompt = [
           personaBrief(whoIdx),
           `本次寄信实际发生的事实：${facts}`,
-          '请在回信末尾写一句16到36字的温暖手写附言。',
+          playerNote
+            ? `实习生封信前还偷偷往信封里塞了一张亲笔小纸条写着：「${playerNote}」。请务必在附言里直接读出并接住这句小纸条（可脸红、打趣或温暖回应）！`
+            : '请在回信末尾写一句16到38字的温暖手写附言。',
         ].join('\n')
         const raw = await askDaemon({
           instructions: PS_INSTRUCTIONS,
           prompt,
-          temperature: 0.52,
-          maxTokens: 90,
-          timeoutMs: 8500,
+          temperature: playerNote ? 0.62 : 0.52,
+          maxTokens: 100,
+          timeoutMs: 10500,
         })
-        const line = cleanText(raw, 46)
-        if (!validChineseLine(line, 46)) return send(200, { line: '' })
+        let line = cleanText(raw, 56)
+        const lastEnd = Math.max(line.lastIndexOf('。'), line.lastIndexOf('！'), line.lastIndexOf('？'), line.lastIndexOf('♪'), line.lastIndexOf('✿'))
+        if (lastEnd >= 10) line = line.slice(0, lastEnd + 1)
+        if (!validChineseLine(line, 56)) return send(200, { line: '' })
         return send(200, { line, source: 'local-ai' })
       }
 
@@ -515,9 +533,9 @@ export function startDialogue() {
         const raw = await askDaemon({
           instructions: DECIDE_INSTRUCTIONS,
           prompt,
-          temperature: 0.68,
-          maxTokens: 95,
-          timeoutMs: 9000,
+          temperature: 0.62,
+          maxTokens: 105,
+          timeoutMs: 12500,
         })
         const parsed = parseDecision(raw)
         if (!parsed) return send(200, { intent: '' })

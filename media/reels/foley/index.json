@@ -1,0 +1,156 @@
+{
+  "ferry": {
+    "title": "门口的轮渡",
+    "duration": 10.0,
+    "source": "kling-edit",
+    "kind": "scene",
+    "sha256": "afc2797c769601b789cfbaabca449f138e254fe528d9cd4f738135c89f007eda"
+  },
+  "fan": {
+    "title": "旧风扇",
+    "duration": 10.0,
+    "source": "kling-edit",
+    "kind": "scene",
+    "sha256": "3b52353b800b623ba2ebe1535fc908ff8c579a5e5e27edf3dfe71952d0379ebc"
+  },
+  "counter": {
+    "title": "面馆柜台",
+    "duration": 10.0,
+    "source": "kling-edit",
+    "kind": "scene",
+    "sha256": "dde01eb1c962670fdd184b4b84a3c436ecdc030fdcbe93d7f9663bc34d0a424b"
+  },
+  "boat": {
+    "title": "听筒里的船笛",
+    "duration": 3.68,
+    "source": "kling-edit",
+    "kind": "scene",
+    "sha256": "9f34ef01dcdcdde4050e21d812f6f11381a1950cc3002cfa97b40b368ad20f0d"
+  },
+  "bird": {
+    "title": "三下啄木声",
+    "duration": 3.9,
+    "source": "kling-edit",
+    "kind": "scene",
+    "sha256": "d6387dd1a910be2c51f67c3c62246d703c2e41798ac5f8a0fe8f595120f810c4"
+  },
+  "knock": {
+    "title": "暗房门外",
+    "duration": 2.3,
+    "source": "kling-edit",
+    "kind": "scene",
+    "sha256": "77b578067ff906f34d4b05e719f4cc117e532c08c20203c20d003927ea9bf48c"
+  },
+  "hinge": {
+    "title": "听筒那头的一声轻响",
+    "duration": 2.3,
+    "source": "kling-edit",
+    "kind": "scene",
+    "sha256": "0276bc3d335ec33d9d3a14764ef4cb8dd1362a31fc3fd7129ff01b1439420c38"
+  },
+  "fizz": {
+    "title": "两个瓶盖",
+    "duration": 2.3,
+    "source": "kling-edit",
+    "kind": "scene",
+    "sha256": "adb313f6a8ed0b90c08f8b587986e3519c7be98d45412832735656e21425c8bd"
+  },
+  "stool": {
+    "title": "窗边的矮凳和筷套",
+    "duration": 3.7,
+    "source": "kling-edit",
+    "kind": "scene",
+    "sha256": "37163a70570d147644df684703cdec611576ccfda4a33ad550bff3a4faa57389"
+  },
+  "return": {
+    "title": "同一张矮凳",
+    "duration": 3.7,
+    "source": "kling-edit",
+    "kind": "scene",
+    "sha256": "4642393b5d77a5573b998dc393efe5a11dec5b67d0bb2b1e167deb3fa2c49735"
+  },
+  "ring": {
+    "title": "座机铃声",
+    "duration": 2.9,
+    "source": "kling-edit",
+    "kind": "scene",
+    "sha256": "71bc2cb53273304478d90284922afd0bd8873361abf1dc0cdec8c36ce7bfd58b"
+  },
+  "snap": {
+    "title": "快门",
+    "duration": 0.65,
+    "source": "kling-edit",
+    "kind": "control",
+    "sha256": "1886eb884bc62c44be7bff22a5c94d0c9f7a1dccbfab1d91c4d9f5b16f639b77"
+  },
+  "tap": {
+    "title": "轻触",
+    "duration": 0.18,
+    "source": "kling-edit",
+    "kind": "control",
+    "sha256": "25a55f0487da18042be4d5853a00b70b061693e75070c6ece0bc85188f372852"
+  },
+  "latch": {
+    "title": "扣合",
+    "duration": 0.33,
+    "source": "kling-edit",
+    "kind": "control",
+    "sha256": "134fa31ec492e530735bea6f75efeef305e5758d7452754603242d3530872b04"
+  },
+  "step": {
+    "title": "脚步",
+    "duration": 0.31,
+    "source": "kling-edit",
+    "kind": "control",
+    "sha256": "e5a5a9b0e171d5fffaf8d223309c1f192c614f1e67aefaad7434636f64e1ed04"
+  },
+  "page": {
+    "title": "翻页",
+    "duration": 0.46,
+    "source": "kling-edit",
+    "kind": "control",
+    "sha256": "42df8b474d13e5446fd96e6b6731f21f369d4a994aef45041d0f152f4bb080b0"
+  },
+  "rush": {
+    "title": "风掠过",
+    "duration": 0.59,
+    "source": "kling-edit",
+    "kind": "control",
+    "sha256": "f17cb987132ef907f7dc05afcd77b9bf7f762c194f27da47f2ca5970fe4040a0"
+  },
+  "drop": {
+    "title": "落下",
+    "duration": 0.45,
+    "source": "kling-edit",
+    "kind": "control",
+    "sha256": "b98efdda05600f272f68b37fd3cbe84a33c3e564058652fb9b62ee13d244e5d8"
+  },
+  "spark": {
+    "title": "轻快的回应",
+    "duration": 0.59,
+    "source": "kling-edit",
+    "kind": "control",
+    "sha256": "08d830cc5aeadcf30e3e78e939e3eb7f13c1980c90fae07141158a900005cb86"
+  },
+  "metal": {
+    "title": "金属轻响",
+    "duration": 0.21,
+    "source": "kling-edit",
+    "kind": "control",
+    "sha256": "c05329b1437703a07d4926e47e4e4c24c939e4fb642f3e583d020424e4312dde"
+  },
+  "breeze": {
+    "title": "江边的风",
+    "duration": 1.37,
+    "source": "kling-edit",
+    "kind": "control",
+    "sha256": "554f13d6592e6c9ce3084f288fc92b5c161918756b3a9679f0fc226f9b37bf33"
+  },
+  "distant": {
+    "title": "远处的船",
+    "duration": 1.59,
+    "source": "kling-edit",
+    "kind": "control",
+    "sha256": "a7ea38e9a67519ea36f61bbc8d1e3cee73d424fce07de80ef383b139a3207c5a"
+  }
+}

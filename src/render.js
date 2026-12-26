@@ -34,7 +34,7 @@ function sunlitEnv(gl) {
   return rt.texture
 }
 
-export function surface(element, alpha = false) {
+export function surface(element, alpha = false, redraw) {
   const gl = new T.WebGLRenderer({
     canvas: element,
     alpha,
@@ -110,7 +110,8 @@ export function surface(element, alpha = false) {
   // Resizing the WebGL drawing buffer clears it even when a modal has paused the game loop.
   addEventListener('resize', () => {
     resize()
-    gl.render(scene, cam)
+    if (redraw) redraw()
+    else gl.render(scene, cam)
   })
   return {
     gl, scene, key, rim, amb, fill, view, plateView,

@@ -1,4 +1,7 @@
 import { canvas, random, TAU, cos, sin, PI, clamp } from './craft.js'
+import { liveLoveLine } from './love.js'
+import { shadowCast } from './residents/shadows.js'
+import { stageActor, stageImage, wishFrame } from './wish-art.js'
 
 const mix = (a, b, u) => a + (b - a) * u
 const ease = (x) => ((x = clamp(x, 0, 1)), x * x * (3 - 2 * x))
@@ -302,83 +305,21 @@ function makeScenery(season) {
   return c.canvas
 }
 
-function actress(c, x, y, s, t, draw, umbrella) {
-  c.save()
-  c.translate(x, y)
-  c.scale(s, Math.abs(s))
-  const col = '#994c46'
-  stroke(c, col, 25, [-34, -106], [-38, -18], [-24, 1])
-  stroke(c, col, 26, [17, -107], [33, -13], [64, -6])
-  shape(c, col, 'M-25 -237Q-78 -194 -58 -142L-111 -57Q-33 -33 99 -56Q72 -131 21 -164L24 -221L-2 -237Z')
-  c.save()
-  c.translate(-12, -220)
-  c.rotate(0.09 * sin(t * 2) + (draw ? 0.19 : 0))
-  shape(c, col, 'M-19 7L-23 -20Q-80 -54 -39 -103Q-3 -140 40 -99L46 -70L56 -55L45 -52Q41 -18 14 -28L12 12Z')
-  oval(c, col, -47, -85, 20, 23)
-  shape(
-    c,
-    col,
-    'M-52 -91Q-93 -103 -95 -52Q-96 -3 -114 -8Q-100 5 -79 -16Q-88 17 -100 22Q-49 14 -63 -43Q-66 -77 -42 -71Z',
-  )
-  stroke(c, '#ffe09b', 5, [-57, -98], [-63, -77])
-  c.restore()
-  const l = draw ? sin(t * 4) * 5 : 0
-  if (draw) {
-    stroke(c, col, 14, [-16, -202], [27, -161], [82, -174])
-    stroke(c, col, 6, [65, -151], [115, -225], [190, -210], [139, -136], [65, -151])
-    stroke(c, col, 6, [102 + l, -180], [62 + l, -222])
-    for (let i = 0; i < 7; i++) stroke(c, col, 4, [116 + i * 11, -231 + i * 2], [117 + i * 11, -218 + i * 2])
-    stroke(c, col, 15, [3, -204], [31, -151], [93 + l, -186])
-  } else {
-    stroke(c, col, 17, [4, -201], [31, -153 + 12 * sin(t)], [74, umbrella ? -187 : -149 + 17 * sin(t)])
-  }
-  c.restore()
-}
+// The historical drawing utility is still used by tools/resident-preview.
+const historicalActor = shadowCast({ oval, stroke, paint, shape })
+export const puppet = historicalActor
 
-function actor(c, x, y, s, t, camera = true) {
+function parasol(c, grip, s, angle = 0, color = '#f2b644') {
   c.save()
-  c.translate(x, y)
+  // Wind swings the canopy about the hand, even for a mirrored puppet.
+  c.translate(grip.x, grip.y)
+  c.rotate(angle)
   c.scale(s, Math.abs(s))
-  const col = '#4f6277'
-  if (camera) {
-    stroke(c, col, 30, [-46, -64], [-82, -9], [-11, -6])
-    stroke(c, col, 34, [-49, -63], [48, -98], [84, -12], [105, -11])
-    shape(c, col, 'M-48 -190Q-107 -162 -95 -49L-17 -48Q-1 -84 11 -151L-21 -182Z')
-  } else {
-    stroke(c, col, 31, [-17, -150], [-42, -11], [-8, -6])
-    stroke(c, col, 32, [26, -150], [32, -11], [67, -7])
-    shape(c, col, 'M-17 -240Q-63 -214 -53 -104L59 -108Q42 -183 28 -223L4 -241Z')
-  }
-  c.save()
-  c.translate(camera ? -18 : 0, camera ? -166 : -222)
-  c.rotate(0.06 * sin(t * 1.8) - 0.15)
-  shape(
-    c,
-    col,
-    'M-25 7L-30 -19Q-60 -32 -51 -81L-66 -73Q-64 -107 -23 -116L-28 -124Q27 -124 48 -97L61 -99L45 -74L57 -50L47 -46Q45 -21 18 -24L14 9Z',
-  )
-  c.restore()
-  if (camera) {
-    stroke(c, col, 20, [-49, -144], [-14, -100], [68, -154])
-    stroke(c, col, 15, [-13, -147], [12, -103], [103, -157])
-    stroke(c, col, 8, [96, -147], [124, 1])
-    stroke(c, col, 8, [96, -147], [72, 1])
-    paint(c, col, 49, -218, 88, 68)
-    paint(c, col, 73, -227, 32, 14)
-    paint(c, col, 139, -203, 16, 39)
-    stroke(c, '#ffdf9a', 3, [56, -211], [127, -211], [127, -158], [56, -158], [56, -211])
-  } else stroke(c, col, 19, [11, -206], [43, -163], [81, -179 + sin(t) * 12])
-  c.restore()
-}
-
-function parasol(c, x, y, s) {
-  c.save()
-  c.translate(x, y)
-  c.scale(s, Math.abs(s))
+  c.translate(0, -201)
   stroke(c, '#a56b44', 7, [0, -54], [0, 201])
   shape(
     c,
-    '#f2b644',
+    color,
     'M-227 30Q-133 -63 0 -67Q123 -72 227 30Q150 15 107 36Q64 20 0 39Q-64 20 -107 36Q-150 15 -227 30Z',
   )
   for (let j = -3; j <= 3; j++) stroke(c, '#fff2c2', 3, [0, -63], [j * 70, 28])
@@ -386,11 +327,93 @@ function parasol(c, x, y, s) {
 }
 
 const backgrounds = []
+
+function liveRainbow(c, t) {
+  c.save()
+  const cols = [
+    'rgba(242, 118, 102, 0.36)',
+    'rgba(248, 178, 92, 0.36)',
+    'rgba(255, 232, 122, 0.38)',
+    'rgba(148, 224, 166, 0.34)',
+    'rgba(128, 206, 242, 0.34)',
+    'rgba(176, 152, 236, 0.3)',
+  ]
+  const pulse = 0.88 + 0.12 * sin(t * 2.2)
+  c.globalAlpha = pulse
+  cols.forEach((col, idx) => {
+    c.beginPath()
+    c.arc(560, 560, 445 - idx * 14, PI * 1.07, PI * 1.93)
+    c.strokeStyle = col
+    c.lineWidth = 14
+    c.stroke()
+  })
+  c.restore()
+}
+
+function paperTag(c, x, y, text, bg, fg = '#fffdf4') {
+  c.save()
+  c.font = '800 22px "PingFang SC","Hiragino Sans GB",sans-serif'
+  const w = Math.max(150, c.measureText(text).width + 36)
+  c.translate(x, y)
+  c.rotate(-0.03)
+  c.fillStyle = 'rgba(42, 26, 22, 0.22)'
+  c.beginPath()
+  c.roundRect(-w / 2 + 4, -20 + 5, w, 42, 10)
+  c.fill()
+  c.fillStyle = bg
+  c.beginPath()
+  c.roundRect(-w / 2, -20, w, 42, 10)
+  c.fill()
+  c.strokeStyle = '#fff9ec'
+  c.lineWidth = 3
+  c.stroke()
+  c.fillStyle = fg
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  c.fillText(text, 0, 2)
+  c.restore()
+}
+
+function flyingSketchPage(c, x, y, rot, scale = 1) {
+  c.save()
+  c.translate(x, y)
+  c.rotate(rot)
+  c.scale(scale, scale)
+  paint(c, 'rgba(62, 42, 34, 0.2)', -32, -40, 68, 86)
+  paint(c, '#fffaf0', -36, -44, 68, 86)
+  stroke(c, '#c48f6e', 3, [-24, -22], [18, -22])
+  stroke(c, '#c48f6e', 3, [-24, -6], [14, -6])
+  oval(c, '#4f6277', -4, 16, 11, 13)
+  c.restore()
+}
+
 export function picture(
   c,
   t = 0,
-  { id = 0, playing = false, effects = [], ending = false, aim = null } = {},
+  {
+    id = 0,
+    playing = false,
+    effects = [],
+    ending = false,
+    aim = null,
+    activeWork = null,
+    outcomePreview = 'sincere',
+    linked = false,
+    loose = false,
+    camelliaWax = false,
+    clockHushed = false,
+    negativeAligned = false,
+    sealed = false,
+    sharedUmbrella = false,
+    rainHolder = null,
+  } = {},
 ) {
+  const modern = !!globalThis.window?.riverArt?.wishArt
+  if (playing && modern) return wishFrame(c, t, id)
+  const puppet = modern ? stageActor : historicalActor
+  const interactive = aim !== null || activeWork || loose || outcomePreview === 'mishap'
+    || sharedUmbrella || effects.includes('rain')
+  const painted = modern && stageImage(id, ending || effects.length > 0, interactive)
   const season =
     id === 2 || id === 3
       ? 5
@@ -399,31 +422,125 @@ export function picture(
         : playing && t >= 5 && t < 12
           ? Math.min(4, Math.floor((t - 5) / 1.75) + 1)
           : 0
-  if (!backgrounds[season]) backgrounds[season] = makeScenery(season)
+  if (!painted && !backgrounds[season]) backgrounds[season] = makeScenery(season)
   c.save()
   c.scale(c.canvas.width / 1120, c.canvas.height / 630)
-  c.drawImage(backgrounds[season], 0, 0)
+  c.drawImage(painted || backgrounds[season], 0, 0, 1120, 630)
   const rain = effects.includes('rain'),
     wind = effects.includes('wind'),
     photo = effects.includes('photo'),
     light = effects.includes('lamp'),
     flower = effects.includes('flower')
+  const liveMishap = !playing && outcomePreview === 'mishap'
+  const livePerfect = !playing && outcomePreview === 'perfect'
+
+  // Live rainbow arch across the shadow-puppet sky when rain + lamp unite!
+  if (!playing && (linked || (rain && light))) {
+    liveRainbow(c, t)
+  }
+
+  // Live serene moonlight halo when Wish 2 hushes the ferry clock!
+  if (!playing && clockHushed) {
+    oval(c, 'rgba(255, 240, 178, 0.24)', 886, 132, 102)
+    shape(c, '#ffe794', 'M915 74 A58 58 0 1 0 924 182 A48 48 0 0 1 915 74')
+    paperTag(c, 886, 224, '☾ 船会等你', '#395570')
+  }
+
+  // Live golden resonance spotlight behind the couple when Hidden Perfect Ending aligns!
+  if (livePerfect) {
+    const rad = 250 + 18 * sin(t * 2.6)
+    const g = c.createRadialGradient(560, 385, 28, 560, 385, rad)
+    g.addColorStop(0, 'rgba(255, 244, 186, 0.56)')
+    g.addColorStop(0.6, 'rgba(255, 212, 146, 0.22)')
+    g.addColorStop(1, 'rgba(255, 212, 146, 0)')
+    c.fillStyle = g
+    c.fillRect(240, 80, 640, 520)
+  }
+
+  // Preserve who is meeting on the small screen during the three
+  // shadow minigames. The workers' keepsake uses the familiar first pair.
+  const left = id === 1 ? 2 : id === 2 ? 5 : 1
+  const right = id === 1 ? 3 : id === 2 ? 4 : 0
   if (aim !== null) {
     const dist = 82 + Math.abs(aim - 0.53) * 539
     const lx = 560 - dist,
       rx = 560 + dist
-    actress(c, lx, 590, 1.026, t, false, false)
-    actor(c, rx, 590, -1.026, t, false)
-    const clear = aim >= 0.44 && aim <= 0.62
+    puppet(c, left, lx, 590, 1.026, t)
+    puppet(c, right, rx, 590, -1.026, t)
+    const duoAssist = !!activeWork?.duo
+    const clear = duoAssist ? aim >= 0.36 && aim <= 0.7 : aim >= 0.44 && aim <= 0.62
     for (const x of [lx, rx]) {
       oval(c, clear ? '#ffe88e' : '#e06e4d', x, 142, 31, 36)
       oval(c, '#fffbe0', x, 149, 15, 24)
       stroke(c, '#8c5a3c', 4, [x, 179], [x, 202])
     }
+    if (clear) {
+      oval(c, 'rgba(255, 240, 168, 0.42)', 560, 390, 130, 155)
+      shape(c, '#e45b4f', 'M560 250 c5 -10 18 -10 21 0 c3 -10 16 -10 21 0 c3 13 -21 26 -21 26 s-24 -13 -21 -26 z')
+    }
+    if (duoAssist) paperTag(c, 560, 82, '✦ 双人合推影子 · 稳!', '#c4553d')
+  } else if (!playing && activeWork?.key === 'rain') {
+    // Live Two-Umbrellas -> Shared-Umbrella story transition right on the shadow screen!
+    const lv = activeWork.level
+    const sweet = lv >= 0.38 && lv <= 0.69
+    const storm = lv > 0.69
+    if (!sweet && !storm) {
+      // Stage 1: TWO separate umbrellas apart in light drizzle
+      const gripL = puppet(c, left, 372, 586, 0.96, t, 'shade')
+      const gripR = puppet(c, right, 748, 588, -0.96, t, 'shade')
+      parasol(c, gripL, 0.92, -0.06)
+      if (gripR) parasol(c, gripR, 0.9, 0.08)
+    } else {
+      // Stage 2: Merged shoulder-to-shoulder under ONE glowing shared oil-paper umbrella!
+      const grip = puppet(c, left, 476, 586, 0.96, t, 'shade')
+      puppet(c, right, 622, 588, -0.96, t)
+      parasol(c, grip, 1.06, (lv - 0.53) * 0.92 + (storm ? 0.16 * sin(t * 22) : 0))
+      if (sweet) {
+        oval(c, 'rgba(255, 238, 166, 0.34)', 552, 410, 145, 165)
+        shape(c, '#e45b4f', 'M540 288 c4 -8 14 -8 16 0 c2 -8 12 -8 16 0 c2 10 -16 20 -16 20 s-18 -10 -16 -20 z')
+      }
+    }
+    const dropCount = Math.floor(28 + lv * 155)
+    for (let j = 0; j < dropCount; j++) {
+      const x = (j * 89 + t * (storm ? 220 : 80)) % 1120
+      const y = (j * 131 + t * (280 + lv * 360)) % 640
+      stroke(c, storm ? '#d6ecffdd' : '#ffffffcc', storm ? 3.2 : 2.2, [x, y], [x - (storm ? 14 : 4), y + (storm ? 30 : 20)])
+    }
+    paperTag(c, 560, 86, sweet ? '✦ 两把伞合为同一把伞！松手！' : storm ? '⛈ 风雨太大，伞要吹翻啦！' : '☂ 两把伞慢慢靠近中…', sweet ? '#4e9678' : storm ? '#cf5242' : '#4f7fa8')
+  } else if (!playing && activeWork?.key === 'wind') {
+    // Live Wind Paper-Plane trajectory preview right on the shadow screen!
+    const lv = activeWork.level
+    const sweet = lv >= 0.61 && lv <= 0.88
+    const wild = lv > 0.88
+    puppet(c, left, 340, 586, 0.95, t)
+    puppet(c, right, 780, 588, -0.95, t)
+    // Dashed tailwind arc
+    c.save()
+    c.setLineDash([14, 12])
+    c.strokeStyle = sweet ? '#ffe88a' : wild ? '#f2785c' : 'rgba(255,250,235,0.62)'
+    c.lineWidth = sweet ? 6 : 4
+    c.beginPath()
+    c.moveTo(210, 360)
+    c.quadraticCurveTo(560, 120 - (lv - 0.5) * 90, 910, 320)
+    c.stroke()
+    c.restore()
+    const px = 210 + lv * 700
+    const py = 350 - sin(lv * PI) * 210 + (wild ? sin(t * 24) * 32 : 0)
+    c.save()
+    c.translate(px, py)
+    c.rotate(wild ? t * 9 : -0.35 + lv * 0.52)
+    shape(c, '#fffdf4', 'M-58 -32 L64 0 L-48 16 L-24 0 Z')
+    shape(c, sweet ? '#f4b84a' : '#e69f82', 'M-24 0 L64 0 L-26 19 Z')
+    c.restore()
+    paperTag(c, 560, 86, sweet ? '✦ 顺风好角度！放飞！' : wild ? '🌪 风太大吹偏啦！' : '✈ 蓄风中…', sweet ? '#d48d2a' : wild ? '#cf5242' : '#587e88')
+  } else if (painted && !interactive) {
+    // The two characters already share the frame. Preserve the live feedback
+    // from the pair's station choices without putting two more faces over it.
+    if (camelliaWax && id === 1) paperTag(c, 560, 88, '✿ 山茶花香入蜡锅！', '#5f9a6e')
   } else if (id === 0) {
     if (playing && t < 5) {
-      actor(c, 315, 589, 1.15, t)
-      actress(c, 812, 584, -1.17, t, false, false)
+      puppet(c, 0, 315, 589, 1.15, t, 'camera')
+      puppet(c, 1, 812, 584, -1.17, t)
     } else if (playing && t < 12) {
       c.save()
       c.translate(573, 325)
@@ -431,10 +548,10 @@ export function picture(
       paint(c, '#8c695a44', -238, -248, 502, 525)
       paint(c, '#fffaf0', -253, -267, 506, 533)
       c.drawImage(backgrounds[season], 290, 72, 490, 500, -225, -237, 450, 450)
-      actress(c, 0, 210, 1.26, t, false, false)
+      puppet(c, 1, 0, 210, 1.21, t)
       c.restore()
     } else if (playing) {
-      actress(c, 254, 586, 1.03, t, true)
+      puppet(c, 1, 254, 586, 1.03, t, 'sketch')
       const u = ease((t - 12) / 1.65)
       c.save()
       c.translate(mix(1290, 781, u), 294)
@@ -442,33 +559,89 @@ export function picture(
       paint(c, '#9a7a6a55', -210, -218, 440, 467)
       paint(c, '#fff5df', -216, -228, 428, 467)
       for (let j = 0; j < 10; j++) stroke(c, '#a88469', 8, [-230, -197 + 45 * j], [-194, -197 + 45 * j])
-      actor(c, -23, 160, 1, t)
+      puppet(c, 0, -23, 160, 1, t, 'camera')
       c.restore()
+    } else if (liveMishap || loose) {
+      // Live Comedic Mishap #0: Wind sends Lin Xia's sketchpad flying while Chen Yu dives after it!
+      puppet(c, 1, 325 + sin(t * 5) * 14, 586, 0.96, t * 1.9)
+      c.save()
+      c.translate(650 + sin(t * 6.4) * 38, 594)
+      c.rotate(-0.18 + 0.08 * sin(t * 8))
+      puppet(c, 0, 0, 0, -0.96, t * 2.2)
+      c.restore()
+      for (let k = 0; k < 3; k++) {
+        const u = (t * 0.42 + k * 0.31) % 1
+        flyingSketchPage(c, 260 + u * 640, 290 - sin(u * PI) * 155 + k * 28, t * 3.8 + k * 2.1, 0.9 - k * 0.12)
+      }
+      paperTag(c, 560, 88, '⚡ 乌龙直播 · 速写本起飞啦！', '#d45d42')
     } else {
-      const together = ending || effects.length > 0
-      actress(c, together ? 461 : 299, 584, 0.96, t, !together, rain)
-      actor(c, together ? 647 : 776, 588, together ? -0.96 : 0.99, t, !together)
-      if (rain) parasol(c, 535, 217, 0.98)
+      const underOne = rain || sharedUmbrella
+      const together = ending || effects.length > 0 || negativeAligned || sharedUmbrella
+      const lean = livePerfect || sharedUmbrella ? 42 : 0
+      const blue = rainHolder === 0 && underOne
+      const lin = puppet(c, 1, together ? 468 + lean : 299, 584, 0.96, t, !together ? 'sketch' : underOne && !blue ? 'shade' : 'open')
+      const chen = puppet(c, 0, together ? 640 - lean : 776, 588, together ? -0.96 : 0.99, t, blue ? 'shade' : together ? 'open' : 'camera')
+      const grip = blue ? chen : lin
+      if (grip && underOne) {
+        parasol(c, grip, sharedUmbrella ? 1.06 : 0.98, sharedUmbrella ? (blue ? -0.08 : 0.08) : 0, blue ? '#427bb2' : '#f2b644')
+      }
+      if (sharedUmbrella && !livePerfect) {
+        paperTag(c, 560, 88, '☔ 同一把伞下面 · 肩并肩避雨 ♥', '#b84b3e')
+      }
     }
   } else if (id === 1) {
-    actress(c, 282, 588, 0.93, t, false)
-    actress(c, 838, 588, -1.05, t, false, rain)
-    if (rain) parasol(c, 752, 190, 0.822)
-    for (let j = 0; j < 7; j++) {
-      const s = playing ? ease((t - j * 0.37) * 0.82) : 1
-      const x = 541 + sin(j * 5.4) * 115,
-        y = 202 + cos(j * 5.4) * 81
-      stroke(c, '#6ea474', 7, [550, 574], [mix(550, x, s), mix(574, y, s)])
-      if (s > 0)
-        for (let k = 0; k < 6; k++)
-          oval(c, '#fffef4', x + cos((k * PI) / 3) * 25 * s, y + sin((k * PI) / 3) * 25 * s, 21 * s, 24 * s)
-      oval(c, '#f4b94c', x, y, 15 * s)
+    if (liveMishap) {
+      // Live Comedic Mishap #1: Gust blows camellia fragrance straight into Mom's tailor shop!
+      puppet(c, 2, 290 + sin(t * 6) * 18, 588, 0.93, t * 2.1, 'flower')
+      const grip = puppet(c, 3, 818, 588, -1.05, t * 1.5, rain ? 'shade' : 'sew')
+      if (grip) parasol(c, grip, 0.94)
+      // Swirling white camellia scent cloud blowing straight to Mom!
+      for (let k = 0; k < 14; k++) {
+        const u = (t * 0.55 + k * 0.075) % 1
+        const px = 290 + u * 540
+        const py = 340 + sin(u * TAU * 1.5 + k) * 66
+        oval(c, '#fffef4', px, py, 14, 9, t * 4 + k)
+      }
+      paperTag(c, 560, 88, '⚡ 乌龙直播 · 藏花计划当场露馅！', '#d45d42')
+    } else {
+      const close = livePerfect ? 58 : 0
+      puppet(c, 2, 282 + close, 588, 0.93, t, 'flower')
+      const grip = puppet(c, 3, 838 - close, 588, -1.05, t, rain ? 'shade' : 'sew')
+      if (grip) parasol(c, grip, 0.94)
+      for (let j = 0; j < 7; j++) {
+        const s = playing ? ease((t - j * 0.37) * 0.82) : 1
+        const x = 541 + sin(j * 5.4) * 115,
+          y = 202 + cos(j * 5.4) * 81
+        stroke(c, '#6ea474', 7, [550, 574], [mix(550, x, s), mix(574, y, s)])
+        if (s > 0)
+          for (let k = 0; k < 6; k++)
+            oval(c, '#fffef4', x + cos((k * PI) / 3) * 25 * s, y + sin((k * PI) / 3) * 25 * s, 21 * s, 24 * s)
+        oval(c, '#f4b94c', x, y, 15 * s)
+      }
+      if (camelliaWax) paperTag(c, 560, 88, '✿ 山茶花香入蜡锅！', '#5f9a6e')
     }
   } else {
-    actress(c, 419, 594, 0.97, t, true)
-    for (let j = 0; j < 11; j++)
-      oval(c, '#fff3c6', 272 + j * 71, 110 + 84 * sin(j * 7.3), 3 + 2 * cos(t * 3 + j))
-    if (rain) parasol(c, 483, 188, 1)
+    if (liveMishap) {
+      // Live Comedic Mishap #2: Manuscript pages scatter across the pier while ferry passengers wave!
+      puppet(c, 5, 420 + sin(t * 5.5) * 16, 594, 0.97, t * 2)
+      puppet(c, 4, 718, 594, -0.95, t * 2.1, 'ticket')
+      for (let k = 0; k < 5; k++) {
+        const u = (t * 0.38 + k * 0.21) % 1
+        flyingSketchPage(c, 180 + u * 780, 220 + sin(u * PI * 2 + k) * 95, t * 4 + k, 0.72)
+      }
+      // Ferry whistle steam puffs
+      for (let k = 0; k < 3; k++) {
+        const u = (t * 0.9 + k * 0.33) % 1
+        oval(c, 'rgba(255, 250, 232, ' + (0.65 * (1 - u)).toFixed(2) + ')', 880 + k * 28, 220 - u * 90, 16 + u * 24, 12 + u * 16)
+      }
+      paperTag(c, 560, 88, '⚡ 乌龙直播 · 全船帮她批摸鱼假！', '#d45d42')
+    } else {
+      const grip = puppet(c, 5, livePerfect ? 465 : 419, 594, 0.97, t, rain ? 'shade' : 'cup')
+      if (livePerfect) puppet(c, 4, 676, 594, -0.95, t, 'ticket')
+      for (let j = 0; j < 11; j++)
+        oval(c, '#fff3c6', 272 + j * 71, 110 + 84 * sin(j * 7.3), 3 + 2 * cos(t * 3 + j))
+      if (grip) parasol(c, grip, 1)
+    }
   }
   if (wind || season === 1 || season === 3) {
     for (let i = 0; i < 26; i++) {
@@ -499,11 +672,15 @@ export function picture(
       if (rain) stroke(c, '#ffffffcc', 2.4, [x, y], [x - 4, y + 21])
       else oval(c, '#fffefaef', x, y, 3 + (j % 4))
     }
-  if (photo) {
-    stroke(c, '#fffdf2', 5, [66, 117], [66, 62], [125, 62])
-    stroke(c, '#fffdf2', 5, [1057, 511], [1057, 568], [998, 568])
-    stroke(c, '#fffdf2', 5, [1057, 117], [1057, 62], [998, 62])
-    stroke(c, '#fffdf2', 5, [66, 511], [66, 568], [125, 568])
+  if (photo || negativeAligned) {
+    const fc = negativeAligned ? '#ffe48a' : '#fffdf2'
+    stroke(c, fc, 5, [66, 117], [66, 62], [125, 62])
+    stroke(c, fc, 5, [1057, 511], [1057, 568], [998, 568])
+    stroke(c, fc, 5, [1057, 117], [1057, 62], [998, 62])
+    stroke(c, fc, 5, [66, 511], [66, 568], [125, 568])
+    if (negativeAligned && !playing) {
+      paperTag(c, 224, 92, '🎞 第36格 · 倒影对齐', '#b8392e')
+    }
   }
   if (light) {
     for (let i = 0; i < 6; i++) {
@@ -536,6 +713,41 @@ export function picture(
       const py = 590 - u * 480
       oval(c, i % 2 ? '#ffe99c' : '#ffc2c8', px, py, 9, 5, t * 2 + i)
     }
+  }
+  if (livePerfect) {
+    // Floating golden hearts & resonance banner on the live shadow-puppet screen!
+    for (let k = 0; k < 5; k++) {
+      const u = (t * 0.24 + k * 0.21) % 1
+      const hx = 430 + k * 66 + sin(t * 2.4 + k) * 18
+      const hy = 380 - u * 230
+      c.save()
+      c.translate(hx, hy)
+      c.scale(0.55 + 0.2 * sin(t * 3 + k), 0.55 + 0.2 * sin(t * 3 + k))
+      shape(c, '#f26d5b', 'M0 0 c5 -10 18 -10 21 0 c3 -10 16 -10 21 0 c3 13 -21 26 -21 26 s-24 -13 -21 -26 z')
+      c.restore()
+    }
+    paperTag(c, 560, 88, '★ 心意共振 · 隐藏结局已就绪!', '#b8392e')
+  }
+  if (!playing && !activeWork && aim === null && (effects.length > 0 || sealed)) {
+    const line = liveLoveLine(id, effects)
+    const banner = sealed ? '♥ 「我爱你」已封缄 · ' + line : '译「我爱你」｜ ' + line
+    c.save()
+    c.font = '800 30px "Songti SC","Kaiti SC","PingFang SC",serif'
+    const bw = Math.min(1040, Math.max(480, c.measureText(banner).width + 72))
+    const bx = 560 - bw / 2
+    const by = 540
+    c.fillStyle = sealed ? 'rgba(182, 54, 42, 0.94)' : 'rgba(255, 250, 238, 0.95)'
+    c.beginPath()
+    c.roundRect(bx, by, bw, 62, 31)
+    c.fill()
+    c.strokeStyle = sealed ? '#ffe5a8' : '#d67862'
+    c.lineWidth = 4
+    c.stroke()
+    c.fillStyle = sealed ? '#fff8e6' : '#63261d'
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.fillText(banner, 560, by + 32)
+    c.restore()
   }
   if (playing && id === 0 && t >= 5 && t < 12)
     paint(c, 'rgba(255,250,232,' + (1 - ease(((t - 5) % 1.75) / 0.25)) + ')', 0, 0, 1120, 630)

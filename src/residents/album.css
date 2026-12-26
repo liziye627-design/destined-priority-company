@@ -1,0 +1,220 @@
+/* Eye lines meet across the gutter. Use the independent scale property so
+   the existing CSS emotion animations keep their own transform. */
+.side-right .talk-figure .sticker-img,
+.duo-actor.right .sticker-img,
+.op-sticker.s-center img,
+.faces button:nth-child(even) .face-card img,
+.folio-figure.right img {
+  scale: -1 1;
+}
+.stage-solo .talk-figure {
+  bottom: 0;
+  height: 50cqw;
+}
+.talk-figure .sticker-img,
+.duo-actor .sticker-img {
+  filter: drop-shadow(0 0 0.09cqw #ffebbf) drop-shadow(0 0.52cqw 0.88cqw #11091080);
+}
+.faces button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.faces small {
+  text-wrap: balance;
+  line-height: 1.3;
+  min-height: 2.6em;
+}
+.faces .face-card {
+  background:
+    radial-gradient(circle, #76513b22 0.057cqw, transparent 0.063cqw) 0 0/0.4cqw 0.4cqw,
+    linear-gradient(150deg, #fffaeb 8%, color-mix(in srgb, var(--accent) 33%, #f4dfbb));
+}
+.faces .face-card img {
+  height: 98%;
+  width: 100%;
+  flex-shrink: 0;
+  filter: drop-shadow(0.21cqw 0.16cqw 0.2cqw #532d1624);
+}
+.faces button.selected .face-card { outline: 0.13cqw solid var(--accent); }
+#dossierAct {
+  display: flex;
+  align-items: center;
+  gap: 0.52cqw;
+}
+.to-folio,
+.folio-link {
+  color: #803c2c;
+  border: 0.11cqw solid #a46b48;
+  padding: 0.46cqw 0.85cqw;
+  font: 700 1cqw var(--ui);
+  background: #fff8e8;
+  border-radius: 0.36cqw;
+  white-space: nowrap;
+}
+.to-folio {
+  position: absolute;
+  top: 2.3cqw;
+  left: 3cqw;
+  font-size: 1.19cqw;
+  box-shadow: 0.14cqw 0.22cqw #77412530;
+}
+.to-folio:hover, .folio-link:hover {
+  background: #823723;
+  color: #fff4d5;
+}
+
+.resident-spread {
+  --left-tint: #5389a5;
+  --right-tint: #db7454;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 39% 91% at -5% 48%, color-mix(in srgb, var(--left-tint) 34%, transparent), transparent),
+    radial-gradient(ellipse 39% 91% at 105% 48%, color-mix(in srgb, var(--right-tint) 35%, transparent), transparent);
+}
+.resident-spread[data-spread="2"] { --left-tint: #79a559; --right-tint: #a9658e; }
+.resident-spread[data-spread="3"] { --left-tint: #5892b2; --right-tint: #df9938; }
+.resident-spread::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, #82532426 0.04cqw, transparent 0.063cqw) 0 0/0.43cqw 0.43cqw;
+  mask-image: linear-gradient(90deg, black, transparent 41% 59%, black);
+}
+.resident-spread header {
+  position: absolute;
+  top: 2.3cqw;
+  left: 3cqw;
+  display: flex;
+  gap: 1cqw;
+  align-items: center;
+}
+.resident-spread header b { font: 800 1.6cqw var(--print); letter-spacing: 0.19cqw; }
+.resident-spread header i {
+  padding: 0.15cqw 0.33cqw;
+  color: #9c3d23;
+  border: 0.1cqw solid currentColor;
+  border-radius: 0.2cqw;
+  font: 800 0.9cqw var(--print);
+  transform: rotate(-5deg);
+}
+.resident-spread nav {
+  position: absolute;
+  display: flex;
+  top: 1.76cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 0.55cqw;
+  padding: 0.24cqw;
+  border-bottom: 0.09cqw solid #96725270;
+}
+.resident-spread nav button {
+  color: #77533e;
+  background: transparent;
+  border-radius: 0.25cqw;
+  font: 700 1.13cqw/1.55 var(--ui);
+  padding: 0.33cqw 1.12cqw;
+}
+.resident-spread nav button:hover { background: #ffffff85; }
+.resident-spread nav button[aria-pressed="true"] {
+  color: #fff8e2;
+  background: #84442d;
+}
+.resident-spread h1 {
+  position: absolute;
+  top: 5.96cqw;
+  width: 100%;
+  margin: 0;
+  color: #4b3121;
+  text-align: center;
+  letter-spacing: 0.23cqw;
+  font: 800 2.62cqw/1.23 var(--script);
+}
+.resident-spread h1::before,
+.resident-spread h1::after {
+  content: "✦";
+  display: inline-block;
+  vertical-align: middle;
+  font-size: 1.13cqw;
+  color: #ba7943;
+  margin: 0 1.38cqw;
+}
+.folio-figure {
+  position: absolute;
+  margin: 0;
+  bottom: 0;
+  width: 30cqw;
+  height: 47.5cqw;
+  pointer-events: none;
+}
+.folio-figure.left { left: -1.55cqw; }
+.folio-figure.right { right: -1.55cqw; }
+.folio-figure img {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0.25cqw 0 0.24cqw #66341928);
+}
+.folio-figure figcaption {
+  position: absolute;
+  top: 0;
+  left: 4.55cqw;
+  color: var(--dye);
+  border-left: 0.27cqw solid var(--dye);
+  padding-left: 1.06cqw;
+}
+.folio-figure.right figcaption {
+  left: auto;
+  right: 4.55cqw;
+  padding-left: 0;
+  padding-right: 1.06cqw;
+  border-left: 0;
+  border-right: 0.27cqw solid var(--dye);
+  text-align: right;
+}
+.folio-figure strong {
+  display: block;
+  letter-spacing: 0.16cqw;
+  font: 800 2.75cqw/1.25 var(--print);
+}
+.folio-figure small { font: 700 1.08cqw/1.8 var(--ui); }
+.folio-line {
+  position: absolute;
+  top: 43.18cqw;
+  width: 23.5cqw;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.folio-line.left { left: 37.85%; }
+.folio-line.right { left: 62.15%; }
+.folio-line b {
+  color: var(--dye);
+  font: 800 1.43cqw/1.55 var(--script);
+  letter-spacing: 0.1cqw;
+}
+.folio-line em { display: none; font: inherit; }
+.resident-spread:has([data-do="hold"][aria-pressed="true"]) .folio-line em { display: inline; }
+.folio-line span {
+  display: block;
+  font: 600 1.02cqw/1.62 var(--ui);
+  color: #533523;
+}
+.resident-spread .castbar {
+  transform: translateX(-50%);
+  left: 50%;
+  gap: 0.51cqw;
+  bottom: 2.36cqw;
+}
+.resident-spread .castbar button {
+  padding: 0.52cqw 0.89cqw;
+  font-size: 1.1cqw;
+}
+.resident-spread .castbar button[aria-pressed="true"] {
+  background: #71412c;
+  border-color: #533523;
+  color: #fff2cd;
+}

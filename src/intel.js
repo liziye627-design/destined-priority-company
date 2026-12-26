@@ -226,6 +226,14 @@ export function endingCollectionSummary(world) {
   return { count, total: 9, rows }
 }
 
+export function hasShopAssistForWish(world, wishId) {
+  const a = world?.assists || {}
+  if (wishId === 0) return !!a.post
+  if (wishId === 1) return !!(a.florist || a.tailor)
+  if (wishId === 2) return !!a.noodles
+  return false
+}
+
 // Live preview while arranging effects in the Wish Attic, OR final resolution on delivery!
 export function evaluateWishOutcome(s, { final = false } = {}) {
   const id = s.id
@@ -237,11 +245,13 @@ export function evaluateWishOutcome(s, { final = false } = {}) {
       letter: '',
       cg: '',
       intelCount: 0,
+      shopAssist: false,
     }
   }
   const meta = WISH_OUTCOMES[id]
   const intel = getWishIntel(s.world, id)
   const intelCount = intel.length
+  const shopAssist = hasShopAssistForWish(s.world, id)
   const fx = new Set(s.effects || [])
   const has = (k) => fx.has(k)
   const late = final ? s.remaining === 0 : s.remaining === 0
@@ -249,21 +259,33 @@ export function evaluateWishOutcome(s, { final = false } = {}) {
 
   let kind = 'sincere'
   if (id === 0) {
-    if (intelCount >= 1 && has('rain') && has('photo') && (has('lamp') || s.duoSeal || method === 'hand')) {
+    if (
+      (intelCount >= 1 || shopAssist || s.negativeAligned) &&
+      ((has('rain') && has('photo') && (has('lamp') || s.duoSeal || method === 'hand' || s.negativeAligned || shopAssist)) ||
+        (s.negativeAligned && (has('rain') || has('lamp'))))
+    ) {
       kind = 'perfect'
-    } else if (has('wind') && !has('rain') && !has('photo')) {
+    } else if (has('wind') && !has('rain') && !has('photo') && !s.negativeAligned) {
       kind = 'mishap'
     }
   } else if (id === 1) {
-    if (intelCount >= 1 && has('flower') && (has('lamp') || has('photo'))) {
+    if (
+      (intelCount >= 1 || shopAssist || s.camelliaWax) &&
+      has('flower') &&
+      (has('lamp') || has('photo') || s.camelliaWax || shopAssist)
+    ) {
       kind = 'perfect'
-    } else if (has('wind') && !has('flower') && (has('rain') || s.rescued)) {
+    } else if (has('wind') && !has('flower') && !s.camelliaWax && (has('rain') || s.rescued)) {
       kind = 'mishap'
     }
   } else if (id === 2) {
-    if (intelCount >= 1 && has('lamp') && (has('photo') || has('flower') || late)) {
+    if (
+      (intelCount >= 1 || shopAssist || s.clockHushed) &&
+      has('lamp') &&
+      (has('photo') || has('flower') || late || s.clockHushed || shopAssist)
+    ) {
       kind = 'perfect'
-    } else if (has('wind') && has('rain') && !has('lamp')) {
+    } else if (has('wind') && has('rain') && !has('lamp') && !s.clockHushed) {
       kind = 'mishap'
     }
   }
@@ -276,6 +298,7 @@ export function evaluateWishOutcome(s, { final = false } = {}) {
     letter: branch.letter || '',
     cg: kind === 'perfect' ? meta.cg : '',
     intelCount,
+    shopAssist,
     intelNames: intel.map((c) => c.title),
   }
 }

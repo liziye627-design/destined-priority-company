@@ -1,0 +1,57 @@
+{
+  "model": "kling-video-v4_5_preview",
+  "tool": "image_to_video",
+  "localEdits": {
+    "selected": "A01short",
+    "master": "差一点·15秒·480p.mp4",
+    "program": "media/reels/screenings.json",
+    "additionalScenes": ["A03", "A05", "A13", "B26a", "P09a"],
+    "description": "五场本地制作，A03、A05 和 B26a 使用开场原声回忆，A13 与 P09a 为无对白动作戏。未新增可灵任务。"
+  },
+  "references": [
+    "media/people/0.webp",
+    "media/people/1.webp"
+  ],
+  "tasks": [
+    {
+      "scene": "A01",
+      "attempt": 1,
+      "prompt": "A01.json",
+      "generationId": "Aboa6CnQrn1el-gv_fPv76r2Ca0cjp1Cesu5Wn-8hSD1cTboGrNJ7bB6Su-V3zNiFe9NNA-2",
+      "workIndex": 0,
+      "status": "COMPLETED",
+      "contentType": "video",
+      "creditsConsumed": 60,
+      "seconds": 15,
+      "frameSize": "848×480",
+      "fps": 24,
+      "referenceVideoSeconds": 0,
+      "canUpscaleFinal": true,
+      "expireTip": "样片可在14天内生成正片，请在2027年01月09日20:25前操作。",
+      "sha256": "79182ca4f4ced694c358a1b7e930a75a8c6e38ce74b331c0438a443d7947de17",
+      "cleanSha256": "57be2b9022e7b570436283a639952b4844b9617f53049875820b880d025f7908",
+      "firstSceneFrame": 17,
+      "review": "少了「你又学我」，林夏的「别贴」晚于陈屿招手，相机朝向有误。仅作审片。"
+    },
+    {
+      "scene": "A01",
+      "attempt": 2,
+      "prompt": "A01-take2.json",
+      "generationId": "AapiQLwvGlDiSjFW9_BmzM3C-dyvuOFgDEsc74DerbvsTXL6DxmjaFCQckQtEfB1Cj_escwA",
+      "workIndex": 0,
+      "status": "COMPLETED",
+      "contentType": "video",
+      "creditsConsumed": 80,
+      "seconds": 20,
+      "frameSize": "848×480",
+      "fps": 24,
+      "referenceVideoSeconds": 0,
+      "canUpscaleFinal": true,
+      "expireTip": "样片可在14天内生成正片，请在2027年01月09日20:43前操作。",
+      "sha256": "8ee9d59588e15a2dd98eb99e3e4276f051f7c9bef9b5b19e4ea4b7da3478094e",
+      "cleanSha256": "e3e563ec56f2e7392383588926540d12eae6dcfa6bb9eb2892bf2697ddda316e",
+      "firstSceneFrame": 1,
+      "review": "六句顺序正确，能听见快门。开头去掉一帧参考板。画外同学的「窗」音偏「框」，片尾只拍到同学靠近，手指形态和小指设定有出入。"
+    }
+  ]
+}

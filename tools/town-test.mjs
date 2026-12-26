@@ -4,6 +4,7 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
 import { playLanes } from './lanes-test.mjs'
+import { scenes } from '../src/intro-script.js'
 const chrome =
   process.env.CHROME_PATH ||
   [
@@ -61,15 +62,16 @@ const choice = async (id) => p.locator('[data-option="' + id + '"]').click()
 const wait = () => p.waitForTimeout(420)
 try {
   await p.goto((process.env.TOWN_URL || url) + '?manual')
-  await step(4400)
-  await wait()
-  await shot('21-intro')
-  await step(6200)
-  await p.waitForTimeout(900)
-  await shot('21b-intro-mid')
-  await step(5800)
-  await p.waitForTimeout(900)
-  await shot('21c-intro-op')
+  let introClock = 0
+  for (const [id, name] of [['title', '21-intro'], ['tickets', '21b-intro-mid'], ['hired', '21c-intro-op']]) {
+    const index = scenes.findIndex(s => s.id === id)
+    const time = Math.round(scenes.slice(0, index + 1).reduce((t, s) => t + s.seconds, 0) * 1000) - 900
+    await step(time - introClock)
+    introClock = time
+    await p.waitForTimeout(1100)
+    assert.equal(await p.locator('#intro').getAttribute('data-shot'), id)
+    await shot(name)
+  }
   assert.equal(await p.locator('#intro').getAttribute('data-act'), '2')
   await p.locator('#introNext').click()
   await step(300)
@@ -214,7 +216,14 @@ try {
   assert.deepEqual(errors, [])
   console.log('PASS: intro, diary, town, favor, pickup, pass, delivery, return and remembered across reload')
   if (!process.env.TOWN_URL) {
-    await playLanes(p)
+    // This route tests first visits. A file:// page can see clues earned in
+    // the conversation above, turning the tripod into a repeat-visit event.
+    const firstVisit = await b.newPage({ viewport: p.viewportSize() })
+    firstVisit.on('pageerror', (e) => errors.push(e.message))
+    firstVisit.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
+    firstVisit.setDefaultTimeout(12000)
+    await playLanes(firstVisit)
+    await firstVisit.close()
     assert.deepEqual(errors, [])
   }
 } catch (err) {

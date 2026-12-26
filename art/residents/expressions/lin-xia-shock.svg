@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="chibi-svg" viewBox="0 0 100 94" aria-hidden="true">
+    <defs>
+      <filter id="cb-1-shock" x="-20%" y="-20%" width="140%" height="140%">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="2.8" result="thick"/>
+        <feGaussianBlur in="thick" stdDeviation="1.2" result="soft"/>
+        <feComponentTransfer in="soft" result="dil"><feFuncA type="linear" slope="6" intercept="-0.45"/></feComponentTransfer>
+        <feFlood flood-color="#fcf9f1" result="white"/>
+        <feComposite in="white" in2="dil" operator="in" result="outline"/>
+        <feDropShadow in="outline" dx="1" dy="1" stdDeviation="1" flood-color="#1a1216" flood-opacity="0.26" result="edge"/>
+        <feMerge><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <g filter="url(#cb-1-shock)" stroke="#241918" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#7e4130" d="M45 20C29 1 8 17 12 40Q15 58 6 62Q11 66 19 61L15 69Q29 67 31 43Z"/>
+    <path fill="#fff0ce" d="M31 80Q33 67 50 68T69 80L50 85Z"/>
+    <path stroke="#c8563f" stroke-width="3" d="M34 77L50 82L66 77" fill="none"/>
+    <path fill="#80412c" d="M21 63C11 48 17 13 50 14Q91 15 78 65Z"/>
+    <g fill="#ffe0c6"><circle cx="22" cy="54" r="6"/><circle cx="78" cy="54" r="6"/></g>
+    <path d="M21 47C21 29 34 20 50 20S79 29 79 47Q79 76 50 77Q21 76 21 47Z" fill="#ffe0c6"/>
+    <g stroke="none">
+      <circle cx="37" cy="53" r="5.2" fill="#fff" stroke="#241918" stroke-width="2.5"/>
+      <circle cx="37" cy="53" r="2.1" fill="#241918"/>
+      <circle cx="63" cy="53" r="5.2" fill="#fff" stroke="#241918" stroke-width="2.5"/>
+      <circle cx="63" cy="53" r="2.1" fill="#241918"/>
+      <path d="M32 43 Q37 39 42 43 M58 43 Q63 39 68 43" fill="none" stroke="#241918" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="50" cy="66" rx="4.2" ry="5" fill="#e58c7e" stroke="#241918" stroke-width="2.3"/></g>
+    <path fill="#924c31" d="M23 66Q13 51 20 35Q25 13 53 15Q87 16 79 58L83 64Q74 63 73 46L70 36L62 41L60 32Q58 40 52 44L47 32Q43 41 36 43L37 34Q33 42 26 43Q21 51 23 66"/>
+    <path fill="#ef4a35" d="M29 19Q12 7 10 19L13 30Q19 33 30 25Q38 32 47 25L47 11Q39 8 29 19Z"/>
+    <path d="M23 24Q15 31 7 35L10 40Q18 39 26 25" fill="#ff6749"/>
+    <circle cx="29" cy="22" r="5" fill="#ff7552" stroke-width="2.2"/>
+    <path d="M26 30L34 36" stroke="#ff8562" stroke-width="3.6"/></g>
+  </svg>

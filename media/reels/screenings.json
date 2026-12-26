@@ -1,0 +1,82 @@
+{
+  "film": "晚风镇·六场连映·84秒·480p.mp4",
+  "frames": 2016,
+  "duration": 84,
+  "frameSize": "848x480",
+  "rate": 24,
+  "sha256": "9414e5679543c4390cfbc58a33c859c3298d53a29d4b18a57270d47ca40e1d00",
+  "program": [
+    {
+      "id": "A01",
+      "name": "差一点",
+      "file": "差一点·15秒·480p.mp4",
+      "at": 0,
+      "duration": 15,
+      "frames": 360,
+      "audioSha256": "c5265fafcfd1fd88dfcb0a2875041835a0ada276cd6cf6b33ec74e7c2f703a0d",
+      "masterSha256": "8e11e0a3df2efd722f68361442bc5fdae0dc28eb46b56e8c9c0ac7366bbf119d",
+      "embeddedSha256": "0b805fcb031fd6bd11cce6ba23fd13988f3fa4541398b8d84713b058ac371d8e",
+      "compilationCorrelation": 0.999996
+    },
+    {
+      "id": "A03",
+      "name": "一个很小的「们」",
+      "file": "一个很小的「们」·15秒·480p.mp4",
+      "at": 15,
+      "duration": 15,
+      "frames": 360,
+      "audioSha256": "ac8835c90eb3587b9e3be483ee0dafd34a17094432e5132a720a4d1008521e24",
+      "masterSha256": "6b07b8a1d63162a15961ddb6eb862d4c96718d4360dd74f1d9e95dd46cb1e15f",
+      "embeddedSha256": "5e40b3b6681df123eb4fc12bf66dc5231d47fdb07bf3f6118dd1660dc0ca881f",
+      "compilationCorrelation": 0.999971
+    },
+    {
+      "id": "A05",
+      "name": "唱针再退一圈",
+      "file": "唱针再退一圈·15秒·480p.mp4",
+      "at": 30,
+      "duration": 15,
+      "frames": 360,
+      "audioSha256": "614dec994dbc7aec5a22f1b8b2d387b42f134ad469e3c1dae7bdcca4bf1514be",
+      "masterSha256": "568180c487f9255b1036271712cc6e8a73bc306eb831c2cf84f8c66b3cfd7b82",
+      "embeddedSha256": "90ead499db2ad964a0c4a5241ab51b64d36dc5f46841f5ec78fd8b5ceaf5399e",
+      "compilationCorrelation": 0.999984
+    },
+    {
+      "id": "A13",
+      "name": "清晨的两个口袋",
+      "file": "清晨的两个口袋·12秒·480p.mp4",
+      "at": 45,
+      "duration": 12,
+      "frames": 288,
+      "audioSha256": "4a2eb1d6a4d03697f40a11aa507e4aed20abe16da435529ad7f703bde9edd8a1",
+      "masterSha256": "b055000970c35ee96097b17287effbc351f4013bd9b009e6aef3710ca5e48e42",
+      "embeddedSha256": "fa04003fd85d390e74e12198b60e7983a1d17cd16df49caeac6a990d46615ffc",
+      "compilationCorrelation": 0.999975
+    },
+    {
+      "id": "B26a",
+      "name": "差不多这么大",
+      "file": "差不多这么大·15秒·480p.mp4",
+      "at": 57,
+      "duration": 15,
+      "frames": 360,
+      "audioSha256": "b9db9be7830425cacabbcc6b1eb4d80196c62f6e4b32e2f8c100a3476ce300c1",
+      "masterSha256": "aa8d2f15417a361af09e67234dbcd0e951614fea90234567ec64bd21ca6070e1",
+      "embeddedSha256": "daeb6dee4c225df513964334b686154a96f37e331a004de33a0836a66cb1709b",
+      "compilationCorrelation": 0.999982
+    },
+    {
+      "id": "P09a",
+      "name": "两朵一起开",
+      "file": "两朵一起开·12秒·480p.mp4",
+      "at": 72,
+      "duration": 12,
+      "frames": 288,
+      "audioSha256": "d4a4eacab8fe7d61dc5a50a16939d65be920952445f274577c5afd80380cd982",
+      "masterSha256": "1c6b35373869d9847a43142a14ceb84a7629a569c599f1ff20007cc286588f35",
+      "embeddedSha256": "1c6b35373869d9847a43142a14ceb84a7629a569c599f1ff20007cc286588f35",
+      "compilationCorrelation": 0.999907
+    }
+  ]
+}

@@ -656,7 +656,7 @@ export function employee(parent, id) {
     ground.scale.x = 1.54 - 0.14 * step - 0.18 * dash
   }
   pose(0.8, 0, false, false)
-  return { root, pose, hand }
+  return { root, pose, hand, arms }
 }
 
 // Plump needle-felted ginger tabby cat perched proudly on a twine-tied mail bundle with an upright striped tail!

@@ -1,3 +1,4 @@
+import { canShare, isRaining, rainPlan } from './rain.js'
 import {
   address,
   placeByKey,
@@ -143,7 +144,7 @@ const paintedSchedules = [
   // 2 阿棠
   [
     { room: 'florist', pos: [1.12, -0.35], intent: '照看最里头的白山茶', face: -0.24 },
-    { room: null, pos: [-4.95, 0.48], intent: '抱花束在江口迎晚风', face: 0.18 },
+    { room: null, pos: [-4.95, 1.56], intent: '抱花束在江口迎晚风', face: 0.18 },
     { room: 'tailor', pos: [0.85, 0.25], intent: '溜进裁缝铺催妈妈早收摊', face: -0.72 },
   ],
   // 3 祝岚
@@ -212,7 +213,7 @@ const ROOM_SPOTS = {
   quay: [
     [4.75, 0.52],
     [2.48, -0.42],
-    [-4.95, 0.48],
+    [-4.95, 1.56],
     [7.45, 1.85],
     [-0.28, -1.12],
     [0.95, 1.38],
@@ -265,9 +266,13 @@ export function roomTarget(room, i) {
 }
 
 export function makeTown(past = {}, letters = []) {
+  const ids = values => favors.filter(f => Array.isArray(values) && values.includes(f.i)).map(f => f.i)
+  const done = ids(past?.tasks?.done)
+  const favor = favors.find(f => f.i === past?.tasks?.favor && !done.includes(f.i)) || null
   const savedDuos = Array.isArray(past?.duos)
     ? past.duos.filter((d) => typeof d === 'string').slice(0, 12)
     : []
+  const savedAssists = past?.assists && typeof past.assists === 'object' ? past.assists : {}
   const savedPeople = Array.isArray(past) ? past : Array.isArray(past?.people) ? past.people : []
   const sched = activeSchedules()
   const world = {
@@ -275,9 +280,19 @@ export function makeTown(past = {}, letters = []) {
     beat: 0,
     news: '海风吹过花信铺，白船正慢慢靠岸。',
     since: 0,
-    favor: null,
-    done: [],
+    favor,
+    done,
+    history: [...new Set([...ids(past?.tasks?.history), ...done])],
+    parcel: favor && [0, 1].includes(past?.tasks?.parcel) ? past.tasks.parcel : null,
+    tracked: typeof past?.tasks?.tracked === 'string' && /^(wish\/[0-3]|favor\/[0-5]|ferry\/(light|tea|photo))$/.test(past.tasks.tracked)
+      ? past.tasks.tracked : '',
     duos: savedDuos,
+    assists: {
+      noodles: !!savedAssists.noodles,
+      florist: !!savedAssists.florist,
+      post: !!savedAssists.post,
+      tailor: !!savedAssists.tailor,
+    },
     people: residents.map((r, i) => {
       const slot = sched[i][0],
         [x, z] = slot.pos,
@@ -304,6 +319,8 @@ export function makeTown(past = {}, letters = []) {
         aiGoal: null,
         reaction: '',
         reactionUntil: -10,
+        emote: null,
+        scurryUntil: -10,
         met: -1,
         meetings: 0,
         askStep: 0,
@@ -320,7 +337,63 @@ export function makeTown(past = {}, letters = []) {
 export const journal = (w) => ({
   people: w.people.map(({ trust, mem }) => ({ trust, mem })),
   duos: [...(w.duos || [])],
+  assists: { ...(w.assists || {}) },
+  tasks: {
+    favor: w.favor?.i ?? null, parcel: w.parcel, done: [...w.done], history: [...w.history], tracked: w.tracked,
+    voyage: w.voyage && { ...w.voyage, stamps: [...w.voyage.stamps] },
+  },
 })
+
+// AI & interaction mood directly drives 3D villager physical reactions:
+// - shy: blushes & scurries shyly away to the far side of the room/street
+// - shock: startled vertical hop & spin
+// - happy / warm: cheerful bounce & faces partner/player
+export function react3DMood(s, npcId, mood, label = '') {
+  const n = s?.world?.people?.[npcId]
+  if (!n || !['shy', 'shock', 'happy', 'warm'].includes(mood)) return false
+  const defaults = {
+    shy: '😳 脸红躲开啦…',
+    shock: '⚡ 吓了一跳!',
+    happy: '♪ 开心转圈!',
+    warm: '♡ 心里暖暖的',
+  }
+  n.emote = {
+    kind: mood,
+    at: s.t,
+    until: s.t + 5.6,
+    label: label || defaults[mood],
+  }
+  n.pauseUntil = Math.min(n.pauseUntil || 0, s.t)
+  const p = s.players?.[0]
+  if (mood === 'shy') {
+    n.scurryUntil = s.t + 2.6
+    if (n.room) {
+      const awayX = p && n.x >= p.x ? 2.45 : -2.45
+      const awayZ = p && n.z >= p.z ? 0.85 : -0.78
+      n.goalRoom = n.room
+      n.goalPos = [awayX, awayZ]
+      n.target = [awayX, awayZ]
+    } else {
+      const dx = p ? n.x - p.x : 1
+      const dz = p ? n.z - p.z : 0
+      const len = Math.hypot(dx, dz) || 1
+      const safe = streetClamp(n.x + (dx / len) * 2.4, n.z + (dz / len) * 1.4)
+      n.goalRoom = null
+      n.goalPos = [safe.x, safe.z]
+      n.target = [safe.x, safe.z]
+    }
+  } else if (mood === 'happy' || mood === 'warm') {
+    const partner = s.world.people[n.friend]
+    if (partner && (partner.room || null) === (n.room || null)) {
+      n.angle = Math.atan2(partner.x - n.x, partner.z - n.z)
+      n.face = n.angle
+    } else if (p) {
+      n.angle = Math.atan2(p.x - n.x, p.z - n.z)
+      n.face = n.angle
+    }
+  }
+  return true
+}
 export function recordDuo(s, pairId, tag, detail) {
   const w = s.world
   const a = w.people[pairId * 2],
@@ -398,11 +471,12 @@ export function walkTown(s, dt) {
   w.elapsed += dt
   const beat = Math.floor(w.elapsed / 13)
   const meeting = (n) => s.id === n.wish && s.effects.length > 0
-  const rainOutside = s.effects.includes('rain')
+  const rainOutside = isRaining(s)
   if (w.beat !== beat || w.replan) {
     w.beat = beat
     w.replan = false
     for (const n of w.people) {
+      if (rainPlan(s, n)) continue
       const f = w.favor
       // Keep the opening beat (t < 13s) faithful to each resident's home room unless
       // a workshop effect, favor, or autonomous AI decision actively calls them away.
@@ -432,18 +506,39 @@ export function walkTown(s, dt) {
       ]
       n.plan = score.indexOf(Math.max(...score))
       const slot = activeSchedules()[n.i][n.plan]
-      // Rain in the workshop for Pair 0 draws Chen Yu & Lin Xia outside under their oil-paper umbrella!
-      if (n.plan === 2 && n.wish === 0 && rainOutside && s.id === 0) {
+      // Permanent post-delivery Wind Town evolution: couples who have spoken 「我爱你」
+      // stay together in their signature spots (Pier, Florist warm lamp, Riverside Plaza)!
+      const postLoveTogether =
+        n.completed > 0 && !involved && !waiting && (s.phase === 'pick' || routine >= 1)
+      if (postLoveTogether) {
+        const painted = isPaintedDistrict()
+        const spots = painted
+          ? [
+              [-0.44, -0.92, '并肩在渡口灯下看江水 · 已说出「我爱你」', 0.42],
+              [0.44, -0.92, '靠在陈屿肩边画晚风 · 约好下周六见', -0.42],
+              [-5.15, 0.35, '挽着妈妈在花信铺前收摊 · 闻白山茶香', 0.38],
+              [-4.25, 0.35, '衣领别着女儿送的白山茶 · 笑眼弯弯', -0.38],
+              [-0.45, 1.35, '陪许知在江岸慢走 · 渡口长灯常亮', 0.36],
+              [0.45, 1.35, '慢悠悠喝常温橘子汽水 · 不赶末班船啦', -0.36],
+            ]
+          : [
+              [-0.46, -15.55, '并肩在渡口长桥看江灯 · 已说出「我爱你」', 0.46],
+              [0.46, -15.55, '靠在陈屿肩边画晚风 · 约好下周六见', -0.46],
+              [-9.88, -3.25, '挽着妈妈在花信铺前收摊 · 闻白山茶香', 0.42],
+              [-8.92, -3.25, '衣领别着女儿送的白山茶 · 笑眼弯弯', -0.42],
+              [-0.48, 0.78, '陪许知在江岸慢走 · 渡口长灯常亮', 0.4],
+              [0.48, 0.78, '慢悠悠喝常温橘子汽水 · 不赶末班船啦', -0.4],
+            ]
+        const [gx, gz, intent, face] = spots[n.i]
         n.goalRoom = null
-        n.goalPos = isPaintedDistrict()
-          ? n.i === 0
-            ? [3.45, 0.38]
-            : [5.15, 0.28]
-          : n.i === 0
-            ? [4.2, -1.6]
-            : [6.0, -1.6]
-        n.intent = n.i === 0 ? '撑油纸伞在镇口等林夏' : '在太阳雨里找陈屿的伞'
-        n.face = n.i === 0 ? 0.9 : -0.9
+        n.goalPos = [gx, gz]
+        n.intent = intent
+        n.face = face
+      } else if (n.wish === 0 && rainOutside && n.plan === 2 && s.id === 0) {
+        n.goalRoom = null
+        n.goalPos = isPaintedDistrict() ? (n.i ? [5.45, 0.34] : [3.25, 0.38]) : (n.i ? [6.25, -1.55] : [3.85, -1.55])
+        n.intent = '各自撑着一把伞走在雨里'
+        n.face = n.i ? -0.85 : 0.85
       } else {
         n.goalRoom = slot.room
         n.goalPos = [...slot.pos]
@@ -488,7 +583,8 @@ export function walkTown(s, dt) {
       dz = stepTarget[1] - n.z,
       dist = Math.hypot(dx, dz)
     const goalDist = Math.hypot(n.target[0] - n.x, n.target[1] - n.z)
-    const walkSpeed = (transiting ? 1.55 : isPaintedDistrict() ? 0.96 : 1.32) + n.i * 0.036
+    const scurrying = s.t < (n.scurryUntil || -10) || (s.rainMeet && n.i < 2 && !canShare(s))
+    const walkSpeed = (scurrying ? 2.45 : transiting ? 1.55 : isPaintedDistrict() ? 0.96 : 1.32) + n.i * 0.036
     const amount = Math.min(dist, dt * walkSpeed)
     n.walk = goalDist > 0.025 && dist > 0.01 ? 1 : 0
     if (n.walk) {
@@ -627,7 +723,8 @@ export function clearStreet(s, dt) {
           if (roomKey || streetInside(n.x, candZ)) n.z = candZ
           continue
         }
-        const radius = roomKey ? (npc ? 0.95 : 1.12) : npc ? 1.17 : 1.38
+        const sharingUmbrella = canShare(s) && npc && n.wish === 0 && b.wish === 0
+        const radius = sharingUmbrella ? 0.66 : roomKey ? (npc ? 0.95 : 1.12) : npc ? 1.17 : 1.38
         const d = Math.hypot(dx, dz * (roomKey ? 0.55 : 0.26))
         if (d >= radius) continue
         const amount = (radius - d) * (npc ? 0.51 : 1)
@@ -684,7 +781,7 @@ export function conversation(s, n, p) {
     !s.players.some((q) => q.held === n.wish) &&
     !s.pass
   )
-    choices.push(['collect', '接下心愿 · 带「' + ['油纸伞', '白山茶', '月亮'][n.wish] + '」回阁楼'])
+    choices.push(['collect', '接下扭蛋 · 带「' + ['油纸伞', '白山茶', '月亮'][n.wish] + '」回阁楼'])
   if (canFinish) choices.push(['deliver', '把盖好印的信亲手交给' + n.name])
   if (canGive) choices.push(['give', '递上' + active.item + ' · ' + residents[active.i].name + '托我来的'])
   if (!active && !w.done.includes(n.i)) choices.push(['accept', '帮忙 · ' + req.title])
@@ -714,13 +811,14 @@ export function respond(s, n, cmd) {
   let line
   if (cmd === 'collect') {
     line = [
-      '替我把这块伞牌带回去吧。她明天就走了，我还想再陪她五分钟。',
-      '替我带上这块花牌吧。我想让妈妈也收一次花。',
-      '替我把这枚月亮交给留声机吧。我想听听自己的声音。',
+      '帮我把扭蛋里的小伞带回去吧。她明天就走了，我还想再陪她五分钟。',
+      '这颗扭蛋里，是妈妈喜欢的白山茶。我想让妈妈也收一次花。',
+      '替我把装着月亮的扭蛋交给留声机吧。我想听听自己的声音。',
     ][n.wish]
-    remember(n, '我亲手把愿望牌交给了实习生。', 1)
+    remember(n, '我亲手把心愿扭蛋交给了实习生。', 1)
   } else if (cmd === 'accept' && !f && !w.done.includes(n.i)) {
     w.favor = favors[n.i]
+    w.tracked = 'favor/' + n.i
     line = w.favor.ask
     remember(n, '实习生答应帮我送' + w.favor.item + '。', 1)
   } else if (cmd === 'give' && f && f.to === n.i) {
@@ -728,9 +826,14 @@ export function respond(s, n, cmd) {
     remember(n, line, 2)
     remember(w.people[f.i], n.name + '已经收到我托人捎去的' + f.item + '。', 1)
     w.done.push(f.i)
+    if (!w.history.includes(f.i)) w.history.push(f.i)
+    w.parcel = null
+    if (w.tracked === 'favor/' + f.i) w.tracked = ''
     w.favor = null
     if (s.remaining > 0) s.remaining += 15
   } else if (cmd === 'cancel' && f?.i === n.i) {
+    w.parcel = null
+    if (w.tracked === 'favor/' + f.i) w.tracked = ''
     w.favor = null
     line = '没关系，我自己送去。路滑，你们也慢一点走。'
     remember(n, '这次我会亲自送。')
@@ -784,7 +887,7 @@ export function directions(s) {
     if (here.length) return '和' + here.map((n) => n.name).join('、') + '聊聊，或点星光处互动'
     return '点星光处互动，或从下方回江边'
   }
-  if (s.players.some((p) => p.held !== null && p.held < 4)) return '带木牌回阁楼，放入留声机'
+  if (s.players.some((p) => p.held !== null && p.held < 4)) return '带扭蛋回阁楼，放入留声机'
   return isPaintedDistrict()
     ? '漫步晚风江岸 · 点店招进店找街坊，或在江边聊聊'
     : '漫步晚风镇 · 直接走进店门或长桥，走回愿望阁自动进屋'

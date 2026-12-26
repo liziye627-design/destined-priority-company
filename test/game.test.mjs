@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { journal, conversation, favors, recordDuo } from '../src/town.js'
 import { createGame } from '../src/game.js'
 import { stations, byKey, focusMark, at, inside, actions, rainClearance } from '../src/story.js'
+import { streetInside } from '../src/district.js'
+import { liveLoveLine, craftedLoveLines, CONFESSION_SCENES, confessionScene, saveLove0520, escapeHtml } from '../src/love.js'
 
 function advance(g, seconds) {
   for (let i = 0; i < Math.round(seconds * 60); i++) g.tick(1 / 60)
@@ -36,8 +38,16 @@ function seal(g) {
   use(g, 'desk')
   assert.ok(g.state.sealed)
 }
+function drawWish(g, id, i = 0) {
+  use(g, 'dispenser', i)
+  assert.equal(g.state.capsule?.stage, 'ready')
+  if (g.turnCapsule(id)) {
+    g.revealCapsule()
+    g.takeCapsule()
+  } else g.leaveCapsule()
+}
 function listen(g, id) {
-  use(g, 'tag' + id)
+  drawWish(g, id)
   assert.equal(g.players[0].held, id)
   use(g, 'crank')
   tune(g, 'needle')
@@ -67,15 +77,125 @@ test('every pair of stations connects without walking through furniture', () => 
       assert.ok(at(p, b) < b.r, a.key + ' to ' + b.key)
     }
 })
-test('one copy per plaque, including simultaneous interactions and a mid-air swap', () => {
+test('the shared dispenser only commits a wish at the record player', () => {
   const g = createGame()
-  use(g, 'tag0')
-  use(g, 'tag0', 1)
+  const [red, blue] = g.players
+  walk(g, 'dispenser', 1)
+  use(g, 'dispenser')
+  const frozen = g.state.world.elapsed
+  g.act(blue)
+  assert.equal(g.state.capsule.player, 0)
+  assert.equal(g.turnCapsule(3), false)
+  assert.ok(g.turnCapsule())
+  assert.equal(g.turnCapsule(1), false)
+  g.takeCapsule(true)
+  assert.equal(red.held, null)
+  advance(g, 1)
+  assert.equal(g.state.capsule.stage, 'spin')
+  g.leaveCapsule()
+  advance(g, 3)
+  assert.equal(g.state.capsule, null)
+  assert.equal(red.held, null)
+  g.act(blue, byKey.dispenser)
+  assert.equal(g.state.capsule.player, 1)
+  for (const id of [0, 1, 2, 0]) {
+    g.turnCapsule()
+    advance(g, 3)
+    assert.equal(g.state.capsule.stage, 'open')
+    assert.equal(g.state.capsule.id, id)
+  }
+  assert.ok(Math.abs(g.state.world.elapsed - frozen - 3) < 1e-6)
+  assert.equal(g.state.remaining, null)
+  assert.deepEqual(g.state.delivered, [])
+  g.takeCapsule(true)
+  assert.equal(blue.held, 0)
+  assert.equal(blue.pending, byKey.crank)
+  assert.equal(g.state.phase, 'pick')
+  assert.equal(g.state.remaining, null)
+  advance(g, 3.5)
+  assert.equal(g.state.phase, 'tune')
+  assert.equal(g.state.id, 0)
+  assert.ok(g.state.remaining <= 105 && g.state.remaining > 102)
+  assert.equal(blue.held, null)
+  assert.equal(g.near(blue), byKey.crank)
+  assert.equal(g.state.letters.length, 0)
+})
+test('passing on the way to work cancels the slot request, including a two-capsule swap', () => {
+  for (const other of [null, 2]) {
+    const g = createGame()
+    const [red, blue] = g.players
+    if (other !== null) drawWish(g, other, 1)
+    use(g, 'dispenser')
+    g.turnCapsule(0)
+    g.revealCapsule()
+    g.takeCapsule(true)
+    assert.equal(red.pending, byKey.needle)
+    advance(g, 0.3)
+    g.pass(blue)
+    advance(g, 4)
+    assert.equal(g.state.phase, 'pick')
+    assert.equal(g.state.remaining, null)
+    assert.equal(red.pending, null)
+    assert.equal(red.route.length, 0)
+    assert.deepEqual([red.held, blue.held], [other, 0])
+    use(g, 'crank', 1)
+    assert.equal(g.state.id, 0)
+  }
+})
+test('returning a capsule, interrupting the walk and restarting do not stamp a delivery', () => {
+  const g = createGame()
+  const p = g.players[0]
+  use(g, 'dispenser')
+  g.turnCapsule(1)
+  g.revealCapsule()
+  g.takeCapsule(true)
+  g.tick(1 / 60, [[0, 1]])
+  advance(g, 4)
+  assert.equal(p.held, 1)
+  assert.equal(p.pending, null)
+  g.act(p)
+  assert.equal(p.held, null)
+  assert.deepEqual(g.availableCapsules(), [0, 1, 2])
+  g.act(p)
+  g.turnCapsule()
+  g.restart()
+  advance(g, 4)
+  assert.equal(g.state.capsule, null)
+  assert.equal(g.state.remaining, null)
+  assert.deepEqual(g.state.delivered, [])
+})
+test('old unlocks and stamps survive a twelve-letter album rollover', () => {
+  const old = createGame([{ id: 0, no: 42, opened: true }])
+  assert.ok(old.unlocked())
+  use(old, 'dispenser')
+  old.turnCapsule()
+  assert.equal(old.state.capsule.id, 3)
+  old.leaveCapsule()
+  const letters = Array.from({ length: 12 }, (_, i) => ({ id: i === 11 ? 1 : 0, no: 12 - i }))
+  const g = createGame(letters)
+  use(g, 'dispenser')
+  g.turnCapsule()
+  assert.equal(g.state.capsule.id, 2)
+  g.leaveCapsule()
+  open(g, 0)
+  tune(g, 'rain')
+  seal(g)
+  use(g, 'crank')
+  assert.equal(letters.length, 12)
+  assert.ok(letters.every((r) => r.id === 0))
+  const restored = createGame(JSON.parse(JSON.stringify(letters)))
+  assert.deepEqual(restored.state.delivered, [0, 1])
+  assert.equal(restored.unlocked(), false)
+})
+test('one copy per capsule, including simultaneous interactions and a mid-air swap', () => {
+  const g = createGame()
+  drawWish(g, 0)
+  drawWish(g, 0, 1)
   assert.equal(g.players[1].held, null)
-  use(g, 'tag2', 1)
+  drawWish(g, 2, 1)
   g.pass(g.players[0])
   g.pass(g.players[1])
-  g.act(g.players[0], byKey.tag0)
+  g.act(g.players[0], byKey.dispenser)
   assert.deepEqual(
     g.players.map((p) => p.held),
     [null, null],
@@ -95,7 +215,7 @@ test('one copy per plaque, including simultaneous interactions and a mid-air swa
 })
 test('solo crank stays wound after releasing, bad needle timing is recoverable', () => {
   const g = createGame()
-  use(g, 'tag1')
+  drawWish(g, 1)
   use(g, 'crank')
   const p = use(g, 'crank')
   advance(g, 0.56)
@@ -113,10 +233,10 @@ test('solo crank stays wound after releasing, bad needle timing is recoverable',
   tune(g, 'needle')
   assert.equal(g.state.phase, 'film')
 })
-test('three distinct wishes unlock the blank tag, including after reload', () => {
+test('three distinct wishes unlock the starlight capsule, including after reload', () => {
   const g = createGame()
   assert.equal(g.unlocked(), false)
-  use(g, 'tag3')
+  drawWish(g, 3)
   assert.equal(g.players[0].held, null)
   for (const id of [1, 1, 2, 0]) {
     open(g, id)
@@ -165,7 +285,7 @@ test('restarting during a throw or an operation resets transient state only', ()
   seal(g)
   use(g, 'crank')
   g.advance()
-  use(g, 'tag0')
+  drawWish(g, 0)
   g.pass(g.players[0])
   g.restart()
   assert.equal(g.state.pass, null)
@@ -174,7 +294,7 @@ test('restarting during a throw or an operation resets transient state only', ()
     g.players.map((p) => p.held),
     [null, null],
   )
-  use(g, 'tag1')
+  drawWish(g, 1)
   use(g, 'needle')
   use(g, 'crank')
   advance(g, 1)
@@ -584,4 +704,41 @@ test('dash, high-five, cross-island hot-pass, double-swap, duo seal and town pie
   assert.equal(g.state.last.duoSeal, true)
   assert.equal(g.state.last.stars, 3)
   assert.equal(g.state.last.highFives, 1)
+})
+
+test('love translation arc, 3D confession staging, 0520 sanitization and post-delivery town permanence', () => {
+  assert.match(liveLoveLine(0, ['rain']), /偏三寸/)
+  assert.match(liveLoveLine(1, ['flower']), /衣领/)
+  assert.match(liveLoveLine(2, ['lamp']), /末班船/)
+  const lines = craftedLoveLines({ id: 0, effects: ['rain', 'photo'], duoSeal: true, method: 'hand' })
+  assert.equal(lines.length, 4)
+
+  // Every 3D confession scene has an explicit 「我爱你」 and 「我也爱你」 beat on walkable 3D ground.
+  assert.equal(CONFESSION_SCENES.length, 3)
+  for (const { wish } of CONFESSION_SCENES) {
+    const sc = confessionScene(wish)
+    assert.ok(sc.beats.some((b) => b.emphasis && b.text.includes('我爱你')))
+    assert.ok(sc.beats.some((b) => b.emphasis && b.text.includes('我也爱你')))
+    for (const offset of [sc.stage.spread, sc.stage.closeSpread]) {
+      assert.ok(streetInside(sc.stage.x - offset, sc.stage.z), sc.title + ' left')
+      assert.ok(streetInside(sc.stage.x + offset, sc.stage.z), sc.title + ' right')
+    }
+  }
+
+  // XSS-safe escaping and 0520 note trimming
+  const note = saveLove0520({ to: '<b>你</b>', from: '红帽', line: '往左一点\n晚风分你一半' })
+  assert.equal(note.line, '往左一点 晚风分你一半')
+  assert.equal(escapeHtml(note.to), '&lt;b&gt;你&lt;/b&gt;')
+
+  // Delivered couple (Wish 0) permanently gathers at the Pier in Wind Town on walkable stones.
+  const g = createGame([{ id: 0, no: 1, effects: ['rain', 'photo'], stamps: [0] }])
+  assert.equal(g.state.world.people[0].completed, 1)
+  assert.equal(g.state.world.people[1].completed, 1)
+  advance(g, 14)
+  for (const id of [0, 1]) {
+    const n = g.state.world.people[id]
+    assert.equal(n.goalRoom, null)
+    assert.ok(streetInside(n.goalPos[0], n.goalPos[1]), 'post-delivery spot must stay walkable')
+    assert.match(n.intent, /我爱你|下周六/)
+  }
 })

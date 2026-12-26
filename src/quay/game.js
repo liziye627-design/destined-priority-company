@@ -1,3 +1,4 @@
+import { isRaining } from '../rain.js'
 import { T, glow, clamp } from '../craft.js'
 import { collection } from './sets.js'
 import { presentation } from './presentation.js'
@@ -67,7 +68,7 @@ function windowRain(parent) {
   lines.frustumCulled = false
   parent.add(lines)
   return (s, t) => {
-    lines.visible = s.effects.includes('rain')
+    lines.visible = isRaining(s)
     if (!lines.visible) return
     for (let i = 0; i < 132; i++) {
       const x = ((i * 7.312) % 12) - 6,

@@ -1,12 +1,22 @@
 import { T, PI, TAU } from '../src/craft.js'
 import { employee, riceball } from '../src/cast.js'
+import { residentDoll } from '../src/residents/index.js'
+import { profiles } from '../src/residents/profiles.js'
 import { surface } from '../src/render.js'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
-const { scene, gl, cam, view, key, amb, render } = surface(document.querySelector('canvas'), true)
-const cast = [employee(scene, 0), employee(scene, 1), riceball(scene)]
-const names = ['red', 'blue', 'riceball']
+const canvas = document.querySelector('canvas')
+const street = canvas.hasAttribute('data-residents')
+const { scene, gl, view, key, amb, render, rim, fill } = surface(canvas, true)
+const cast = street
+  ? profiles.map((profile, i) => residentDoll(scene, i))
+  : [employee(scene, 0), employee(scene, 1), riceball(scene)]
+const names = street ? profiles.map((p) => p.slug) : ['red', 'blue', 'riceball']
+if (street) {
+  fill.intensity = 0.34
+  rim.intensity = 0.81
+}
 gl.setPixelRatio(1)
 gl.setSize(1024, 1024, false)
 amb.intensity = 1.05
@@ -16,13 +26,18 @@ key.shadow.camera.updateProjectionMatrix()
 gl.setClearColor(0, 0)
 cast.forEach(({ root }, i) => {
   root.name = names[i]
+  if (street) root.scale.setScalar(profiles[i].height)
   let k = 0
   root.traverse((o) => {
     if (o.isGroup && !o.name) o.name = 'joint_' + k++
     if (o.isMesh && o.material.isMeshBasicMaterial && o.material.transparent) o.visible = false
   })
 })
-function animate(actor, i, style, u) {
+function animate(actor, i, style, u, duration) {
+  if (street) {
+    actor.perform(1.12 + u * duration, style, Math.sin(PI * u) ** 2, TAU * u)
+    return
+  }
   const t = 1.4 + u * ({ walk: 0.68, wind: 1.46, purr: 2.3, hold: 2.6, smile: 1.8 }[style] || 4.1)
   if (i === 2) actor.pose(t, style === 'purr' ? 1 : 0)
   else
@@ -47,7 +62,18 @@ function motion(actor, i, style, duration) {
   for (let j = 0; j <= steps; j++) {
     const u = j / steps
     times.push(u * duration)
-    animate(actor, i, style, u)
+    animate(actor, i, style, u, duration)
+    // Crossfade only the secondary motion (breath, bangs, blink) at the seam.
+    // The second sample has the same stride and gesture, one cycle earlier.
+    if (street && u > 0.8) {
+      const end = channels.map(ch => ch.o[ch.property].clone())
+      animate(actor, i, style, u - 1, duration)
+      const mix = 1 - T.MathUtils.smoothstep(u, 0.8, 1)
+      channels.forEach(({ o, property }, k) => {
+        if (property === 'quaternion') o.quaternion.slerp(end[k], mix)
+        else o[property].lerp(end[k], mix)
+      })
+    }
     for (const ch of channels) ch.values.push(ch.o[ch.property].toArray())
   }
   for (const { o, property, values } of channels) {
@@ -63,8 +89,9 @@ window.castFile = async (i) => {
   const a = cast[i]
   a.root.visible = true
   a.root.rotation.set(0, 0, 0)
-  const actions =
-    i === 2
+  const actions = street
+    ? [['idle', 4.1], ['walk', 0.9], [profiles[i].action, 2.83], ['smile', 1.8], ['shy', 2.6], ['shock', 1.3]]
+    : i === 2
       ? [
           ['nap', 4],
           ['purr', 2.3],
@@ -77,12 +104,12 @@ window.castFile = async (i) => {
           ['smile', 1.8],
         ]
   const animations = actions.map(([name, d]) => motion(a, i, name, d))
-  animate(a, i, 'idle', 0)
+  animate(a, i, 'idle', 0, 4.1)
   const copy = a.root.clone()
   const skipped = []
   copy.traverse((o) => {
     if (!o.visible || o.isLineSegments) skipped.push(o)
-    if (o.isMesh && !o.isLineSegments) {
+    if (!street && o.isMesh && !o.isLineSegments) {
       o.material = o.material.clone()
       // glTF clips color factors to 1. Fibre shells are retained in the PNGs.
       for (const c of ['r', 'g', 'b']) o.material.color[c] = Math.min(1, o.material.color[c])
@@ -93,8 +120,15 @@ window.castFile = async (i) => {
   const loaded = await new GLTFLoader().parseAsync(file, '')
   const mixer = new T.AnimationMixer(loaded.scene)
   for (const clip of loaded.animations) {
+    if (street) {
+      if (!clip.validate() || clip.tracks.length === 0) throw new Error('Invalid ' + clip.name)
+      for (const track of clip.tracks) {
+        const joint = T.PropertyBinding.parseTrackName(track.name).nodeName
+        if (!loaded.scene.getObjectByName(joint)) throw new Error('Missing joint ' + joint)
+      }
+    }
     mixer.clipAction(clip).play()
-    mixer.update(0.24)
+    mixer.update(clip.duration / 2)
     mixer.stopAllAction()
   }
   const size = new T.Box3().setFromObject(loaded.scene).getSize(new T.Vector3()).toArray()
@@ -108,15 +142,23 @@ window.castFile = async (i) => {
     buf,
     size,
     slot: !!loaded.scene.getObjectByName('wish_socket'),
+    fitted: ['Hand_R', 'Hand_L', 'Leg_R', 'Leg_L', 'Head', 'Keepsake']
+      .every((name) => loaded.scene.getObjectByName(name)),
     animations: loaded.animations.map((x) => x.name),
   }
 }
 window.castPng = (i, dir) => {
   cast.forEach((a, j) => (a.root.visible = i === j))
   const a = cast[i]
-  animate(a, i, 'idle', 0)
-  a.root.rotation.y = dir === 'front' ? (i === 2 ? -0.28 : 0) : dir === 'side' ? PI / 2 : PI
-  view(i === 2 ? 1.56 : 2.38, i === 2 ? 0.42 : 0.99, 12, 0, i === 2 && dir === 'front' ? -0.06 : 0, 26, 0, 1)
+  if (street) {
+    a.pose(1.12, 0, dir === 'gesture' ? 1 : 0)
+    a.root.rotation.y = { front: 0, side: PI / 2, back: PI, gesture: (i % 2 ? -1 : 1) * 0.21 }[dir]
+    view(2.48, 0.979, 8, 0, 0, 23, 0, 1)
+  } else {
+    animate(a, i, 'idle', 0)
+    a.root.rotation.y = dir === 'front' ? (i === 2 ? -0.28 : 0) : dir === 'side' ? PI / 2 : PI
+    view(i === 2 ? 1.56 : 2.38, i === 2 ? 0.42 : 0.99, 12, 0, i === 2 && dir === 'front' ? -0.06 : 0, 26, 0, 1)
+  }
   render()
   return gl.domElement.toDataURL('image/png')
 }

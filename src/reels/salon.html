@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>晚风镇 · 沿江小剧场</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.6 'PingFang SC','Microsoft Yahei',sans-serif;color:#273d54;background:#f7f1e6;--ink:#283b58;--red:#ad5039;--line:#d9ccba;--paper:#fffbf1;--serif:'Songti SC','STSong',serif}
+body{margin:0;background:radial-gradient(70% 72% at 87% 0,#ffe3b29c,transparent),linear-gradient(129deg,#faf6ed,#f2ebdd);min-height:100vh}
+body:before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(105deg,#98784705 0 1px,transparent 1px 5px);pointer-events:none}
+main{width:min(92%,1320px);margin:auto;padding:clamp(1.6rem,5vh,4rem) 0 1.4rem;position:relative}
+header,footer,.stamp,button,article>div:first-child{display:flex;align-items:center}
+header{justify-content:space-between;padding-bottom:1rem;border-bottom:1px solid var(--line);margin-bottom:clamp(1rem,3.7vh,2.8rem)}
+h1,h2,p{margin:0}
+h1,h2{font-family:var(--serif);line-height:1.3}
+h1{font-size:clamp(1.5rem,2.65vw,2.4rem);letter-spacing:.04em;color:var(--ink)}
+h2{font-size:clamp(1.38rem,2vw,1.95rem);letter-spacing:.04em}
+h1 span{font-weight:400}
+.stamp{flex-direction:column;align-items:end;color:var(--red);letter-spacing:.13em;font-weight:500;font-size:13px}
+.stamp svg{margin-bottom:3px}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(288px,28%);gap:clamp(1.2rem,3vw,3rem);align-items:start}
+figure{position:relative;margin:0;padding:9px;background:var(--paper);box-shadow:0 10px 29px #3824431b,0 2px 6px #663d261a;border-radius:4px}
+video{display:block;background:#171f33;aspect-ratio:16/9;width:100%;object-fit:contain;border-radius:2px}
+button{border:none;background:none;font:inherit;color:inherit;cursor:pointer;line-height:1.45}
+button:focus-visible,video:focus-visible{outline:3px solid #ce6d44;outline-offset:4px}
+button:hover{color:var(--red)}
+#start{justify-content:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-52%);width:76px;height:76px;border:1px solid #fff9;background:#1b2137b5;backdrop-filter:blur(8px);border-radius:100%;color:white;box-shadow:0 2px 16px #0c143b4a}
+#start:hover{background:#903f2dde}
+#start[hidden]{display:none}
+#start svg{margin-left:6px}
+article{padding:1.55rem .5rem .4rem}
+article>div:first-child{gap:1rem}
+#id{font:italic 1.22rem Georgia;letter-spacing:.045em;color:var(--red)}
+#when{margin:.62rem 0 .28rem;font-size:1rem}
+#sound{font-size:.87rem;color:#6b6461}
+.view-actions{display:flex;gap:1.3rem;align-items:center;margin-top:.65rem}
+.view-actions button{font-size:.86rem;line-height:1.9;gap:.4rem;padding:0;color:#91462f}
+.view-actions button:hover{text-decoration:underline;text-underline-offset:4px}
+#route{padding:.72rem 1rem;margin-top:.35rem;font-size:.92rem;border-left:2px solid #d49876;background:#fffbf388}
+#route[hidden]{display:none}
+#route ol{margin:.33rem 0;padding-left:1.4rem;columns:2;column-gap:2.2rem}
+#route li{padding-left:.23rem;margin:.15rem 0;break-inside:avoid}
+#route li::marker{font:italic .92rem Georgia;color:#994c36}
+#route>p{color:#805745;font-size:.85rem}
+.samples{display:flex;gap:8px;align-items:center;margin:1.1rem 0 .25rem;font-size:.86rem;color:#685b51}
+.samples>span{padding-right:.3rem}
+.samples button{padding:.23rem .76rem;border-radius:20px;border:1px solid #cdbb9e;color:#634336;gap:.4em;background:#fffaf084}
+.samples button:before{content:"▶";font-size:.69em}
+.samples button[aria-pressed=true]{color:white;background:#96472f;border-color:#96472f}
+.samples button[aria-pressed=true]:before{content:"■"}
+.samples button:hover{box-shadow:0 1px 6px #7a4b1d28}
+.samples[hidden],.series[hidden]{display:none}
+.series{display:flex;background:#e8dfd2;padding:4px;border-radius:9px;margin-bottom:1.05rem;gap:4px}
+.series button{flex:1;justify-content:center;font-size:.95rem;letter-spacing:.04em;padding:.48rem .2rem;border-radius:6px;color:#66544f}
+.series button[aria-pressed=true]{background:var(--paper);color:#923f2a;box-shadow:0 1px 5px #74532b21;font-weight:600}
+#id.wish{font:600 1rem var(--serif)}
+nav{display:grid;gap:9px}
+nav>div{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 5px .2rem}
+nav>div strong{font:600 1.27rem var(--serif);letter-spacing:.05em}
+nav>div span, small{font:14px Georgia;letter-spacing:.05em;color:#7a6960}
+nav button{border:1px solid transparent;border-radius:6px;width:100%;padding:10px 10px 10px 8px;gap:13px;text-align:left}
+nav button:hover{background:#fffbef91}
+nav button[aria-current=true]{border-color:#e5c6a9;background:#fffcf3;box-shadow:0 2px 6px #79432409;color:#903e2c}
+nav img{width:37%;aspect-ratio:16/9;object-fit:cover;border-radius:2px}
+nav b{display:block;font-size:clamp(.95rem,1.15vw,1.07rem);line-height:1.4;margin-bottom:.37rem;font-weight:600}
+nav small{font-size:13px}
+aside p{margin:1.33rem .25rem 0;padding:1.2rem 0;border-top:1px solid var(--line);color:#746457;font-size:.83rem}
+footer{border-top:1px solid var(--line);margin-top:2.1rem;justify-content:space-between;padding-top:1.05rem;color:#807468;font-size:.8rem;letter-spacing:.04em}
+@media (max-width:900px){
+  main{width:94%}section{grid-template-columns:1fr}nav{grid-template-columns:1fr 1fr;gap:3px}nav>div{grid-column:1/-1}
+  aside p{margin-top:.9rem;padding:.8rem 0}footer{margin-top:1rem}
+}
+@media(max-width:600px){
+  #route ol{columns:1}
+  main{width:91%;padding-top:20px}header{padding-bottom:.7rem;margin-bottom:1.1rem}.stamp{font-size:10px;letter-spacing:.01em}.stamp svg{width:84px}figure{padding:5px}
+  nav button{padding:6px;gap:8px}nav img{width:31%}nav b{font-size:.92rem;margin:0 0 4px}nav small{font-size:12px}
+  article{padding:1rem 0 .6rem}#when{font-size:.9rem}#sound{font-size:.8rem}#start{width:52px;height:52px}#start svg{width:22px}
+  nav{grid-template-columns:1fr}aside p,footer span:first-child{display:none}footer{justify-content:center}
+  .samples{font-size:.78rem;gap:5px;margin-top:.82rem;flex-wrap:wrap}
+  .samples button{padding:.42rem .6rem}
+}
+</style>
+<main>
+<header>
+  <h1>晚风镇<span> · 沿江小剧场</span></h1>
+  <div class="stamp">
+    <svg aria-hidden="true" viewBox="0 0 108 19" width="108" fill="none" stroke="currentColor" stroke-width="1.6">
+     <path d="M1 12h106M9 12Q26 -6 54 9Q79 -6 99 12M20 12v6m34-9v9m33-6v6M15 6l5 6 7-10 7 10 7-8 7 8 6-3 5 3 7-8 7 8 7-10 7 10 6-6"/>
+    </svg>武汉 · 千禧年的夏天
+  </div>
+</header>
+<section>
+<div>
+ <figure>
+  <video id="film" playsinline preload="metadata" controls aria-label="晚风镇小剧场连映" poster="<!--HERO-->" src="<!--MOVIE-->"></video>
+  <button id="start" aria-label="开始连映"><svg width="30" height="34" viewBox="0 0 30 34" fill="currentColor"><path d="M1 1L28 17L1 33Z"/></svg></button>
+ </figure>
+ <article aria-live="polite">
+  <div><span id="id"></span><h2></h2></div>
+  <p id="when"></p><p id="sound"></p>
+  <div class="view-actions">
+   <button id="again">↺　重看本场</button>
+   <button id="how" aria-controls="route" aria-expanded="false">查看完整走法　⌄</button>
+  </div>
+  <div id="route" hidden><p>从剧场目录出发，以下是一条能走通的路线。</p><ol></ol></div>
+ </article>
+ <div role="group" class="samples" aria-label="分别试听江边原声"><span>听开场原声</span></div>
+</div>
+<aside>
+ <div class="series" role="group" aria-label="选择合辑" hidden>
+  <button aria-pressed="true">沿江六场</button><button aria-pressed="false">三封心愿</button>
+ </div>
+ <nav aria-label="场次"><div><strong>连映场次</strong><span id="length"></span></div></nav>
+ <p>点场次从这里开始。空格暂停，左右键换场，M 切换静音。这里可以连看，不改变游戏进度。</p>
+</aside>
+</section>
+<footer><span>命中注定有限公司　／　愿望阁放映簿</span><span>可灵原声与原片音效剪辑 · ImageGen 原画 · 原创动画与剪辑</span></footer>
+</main>
+<script>
+const main=/*INDEX*/[]
+const wishes=/*WISHES*/[]
+const find=(x)=>document.querySelector(x)
+const film=find('#film')
+const sources=[film.getAttribute('src'),'<!--WISH-REEL-->']
+const programs=[main,wishes]
+const switches=Array.from(document.querySelectorAll('.series button'))
+const hero=film.poster
+let films=[],buttons=[],index=-1,series=-1
+const preview=new Audio()
+const cast=/*CAST*/[]
+let current=null
+function stopSample(){
+  preview.pause()
+  if(current)current.setAttribute('aria-pressed','false')
+  current=null
+}
+preview.onended=preview.onerror=stopSample
+for(const {name,src} of cast){
+  const b=document.createElement('button')
+  b.textContent=name==='同学'?'女同学':name
+  b.setAttribute('aria-pressed','false')
+  b.onclick=()=>{
+    const active=current===b
+    stopSample()
+    if(active)return
+    film.pause()
+    current=b
+    b.setAttribute('aria-pressed','true')
+    preview.src=src
+    preview.muted=film.muted
+    preview.volume=film.volume
+    preview.play().catch(e=>{if(e.name!=='AbortError')stopSample()})
+  }
+  find('.samples').append(b)
+}
+film.onvolumechange=()=>{preview.volume=film.volume;preview.muted=film.muted}
+const pad=n=>String(n).padStart(2,'0')
+function listing(x,i){
+  const b=document.createElement('button')
+  b.innerHTML='<img alt=""><span><b></b><small></small></span>'
+  b.querySelector('img').src=x.cover
+  b.querySelector('b').textContent=x.name
+  b.querySelector('small').textContent=(x.label||(x.id==='P09a'?'番外':x.id))+'　·　'+x.duration+' 秒'
+  b.onclick=()=>select(i)
+  find('nav').append(b)
+  return b
+}
+function program(next,i=0){
+  if(!programs[next]?.[i])return
+  stopSample()
+  film.pause()
+  if(series!==next){
+    const change=series!==-1||next!==0
+    series=next
+    films=programs[next]
+    const total=films.reduce((sum,f)=>sum+f.duration,0)
+    find('#length').textContent=films.length+' 场　/　'+pad(Math.floor(total/60))+':'+pad(total%60)
+    switches.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===next)))
+    find('.samples').hidden=!!next
+    find('#id').classList.toggle('wish',!!next)
+    find('#route p').textContent=next?'从主游戏的愿望阁出发，唱针和摇柄谁先完成都可以。':'从剧场目录出发，以下是一条能走通的路线。'
+    buttons.forEach(b=>b.remove())
+    buttons=films.map(listing)
+    if(change)film.src=sources[next]
+  }
+  index=-1
+  show(i)
+  film.poster=next===0&&i===0?hero:films[i].cover
+  film.currentTime=films[i].at
+  find('#start').hidden=false
+}
+function expand(open) {
+  if(open){film.pause();stopSample()}
+  find('#how').setAttribute('aria-expanded', String(open))
+  find('#how').textContent=open?'收起走法　⌃':'查看完整走法　⌄'
+  find('#route').hidden=!open
+}
+function show(i){
+  if(i===index)return
+  index=i
+  const x=films[i]
+  buttons.forEach((b,k)=>b.setAttribute('aria-current',k===i))
+  find('#id').textContent=x.label||x.id
+  find('h2').textContent=x.name
+  find('#when').textContent=x.when
+  find('#sound').textContent=x.sound
+  expand(false)
+  find('#route ol').replaceChildren(...x.route.map(step=>{
+    const li=document.createElement('li')
+    li.textContent=step
+    return li
+  }))
+}
+function play(){
+  stopSample()
+  film.play().catch(e=>{if(e.name!=='AbortError')find('#start').hidden=false})
+}
+function select(i){
+  if(i<0||i>=films.length)return
+  if(buttons.includes(document.activeElement))buttons[i].focus({preventScroll:true})
+  show(i)
+  film.currentTime=films[i].at
+  if(film.getBoundingClientRect().top<0)film.scrollIntoView({block:'center',behavior:'instant'})
+  play()
+}
+function toggle(){if(film.paused)play();else film.pause()}
+film.onplay=()=>{stopSample();expand(false);find('#start').hidden=true}
+film.onended=()=>find('#start').hidden=false
+film.ontimeupdate=film.onseeked=()=>{
+  let i=0
+  while(i+1<films.length&&film.currentTime>=films[i+1].at)i++
+  show(i)
+}
+find('#start').onclick=toggle
+find('#again').onclick=()=>select(index)
+find('#how').onclick=()=>expand(find('#route').hidden)
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey||e.repeat||e.target===film)return
+  if(e.code==='Space' && e.target.closest?.('.view-actions,.series'))return
+  if(e.code==='Space'&&current)stopSample()
+  else if(e.code==='Space')toggle()
+  else if(e.code==='KeyM')film.muted=!film.muted
+  else if(e.code==='ArrowRight')select(index+1)
+  else if(e.code==='ArrowLeft')select(index-1)
+  else return
+  e.preventDefault()
+})
+function cueFromLink(){
+  for(const [n,rows] of programs.entries()){
+    const requested=rows.findIndex(x=>'#'+x.id===location.hash)
+    if(requested>=0)return program(n,requested)
+  }
+  program(0)
+}
+find('.series').hidden=!wishes.length
+switches.forEach((b,n)=>b.onclick=()=>{
+  if(n===series)return
+  program(n)
+  if(film.getBoundingClientRect().top<0)film.scrollIntoView({block:'center',behavior:'instant'})
+})
+cueFromLink()
+window.addEventListener('hashchange',cueFromLink)
+</script></html>

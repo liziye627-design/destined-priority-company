@@ -274,7 +274,7 @@ export const colleagues = [
     role: '心愿收件员 · 冲刺先锋',
     badge: '双辫与白山茶',
     accent: '#d95d4c',
-    bio: '总是最先冲去取木牌和热蜡的行动派实习生。帽檐别着阿棠送的小山茶，左手冲刺撞上搭档还会默契击掌加速！',
+    bio: '总是最先冲去取扭蛋和热蜡的行动派实习生。帽檐别着阿棠送的小山茶，左手冲刺撞上搭档还会默契击掌加速！',
     specialty: '擅长：WASD 疾走 · 左 Shift 冲刺 · Q 越岛远抛热蜡',
     quips: [
       '「热蜡还有 9 秒就凝了——接稳啦蓝帽，我要越岛远抛咯！」',
@@ -646,7 +646,7 @@ export function giftSkit(favorIndex) {
 // Expressive parenthetical ribbon labels matching Reference #1's comic-journal style.
 export function ribbonLabel(s, n, cmd, rawLabel, askStep = 0) {
   const beat = soloBeats[n.i]
-  if (cmd === 'collect') return '（接过愿望牌！带「' + ['油纸伞', '白山茶', '月亮'][n.wish] + '」回阁楼）'
+  if (cmd === 'collect') return '（接过心愿扭蛋！带「' + ['油纸伞', '白山茶', '月亮'][n.wish] + '」回阁楼）'
   if (cmd === 'deliver') return '（递出盖好红蜡的信，看' + n.name + '亲手拆开！）'
   if (cmd === 'give') {
     const f = s.world.favor

@@ -1,0 +1,143 @@
+{
+  "source": "kling-native",
+  "film": "A01-15-480.mp4",
+  "sha256": "0b805fcb031fd6bd11cce6ba23fd13988f3fa4541398b8d84713b058ac371d8e",
+  "reference": "差一点·15秒·480p.mp4",
+  "audioSha256": "c5265fafcfd1fd88dfcb0a2875041835a0ada276cd6cf6b33ec74e7c2f703a0d",
+  "samples": {
+    "林夏": {
+      "file": "林夏.mp3",
+      "sha256": "e7e3bd5a00ca2ce159bd17bd69213aa5972ebec6480fb72c87cd815da5666c00",
+      "ranges": [
+        [
+          0.045,
+          2.415
+        ],
+        [
+          3.395,
+          5.205
+        ],
+        [
+          7.985,
+          9.155
+        ]
+      ],
+      "duration": 5.35,
+      "usableAsReference": true
+    },
+    "陈屿": {
+      "file": "陈屿.mp3",
+      "sha256": "91827c230f241b6226fdc39bd305a11b2f7ce97b4eda435a209c6c2006fff260",
+      "ranges": [
+        [
+          2.16,
+          3.395
+        ],
+        [
+          8.97,
+          12.82
+        ]
+      ],
+      "duration": 5.085,
+      "usableAsReference": true
+    },
+    "同学": {
+      "file": "同学.mp3",
+      "sha256": "aea49e0a763898f897c347e8ab88ef76aac94dd32bf832c7bafec1c60c3beb5f",
+      "ranges": [
+        [
+          5.205,
+          7.985
+        ]
+      ],
+      "duration": 2.78,
+      "usableAsReference": false
+    }
+  },
+  "lines": [
+    {
+      "file": "A01-2.mp3",
+      "sha256": "9134f1c42ca4c1206d0862004365990b6769b1c8862b5b635463cd6912207190",
+      "ranges": [
+        [
+          0.045,
+          2.415
+        ]
+      ],
+      "duration": 2.37,
+      "cue": "A01-2",
+      "speaker": "林夏",
+      "text": "陈屿，往左一点。嗯，别动。"
+    },
+    {
+      "file": "A01-3.mp3",
+      "sha256": "275f19bae55ab78673f101a62e6a68c375ffcab26430c9f0efc9028adf40b07c",
+      "ranges": [
+        [
+          2.415,
+          3.395
+        ]
+      ],
+      "duration": 0.98,
+      "cue": "A01-3",
+      "speaker": "陈屿",
+      "text": "你又学我。"
+    },
+    {
+      "file": "A01-4.mp3",
+      "sha256": "4e939513569f92b25154efe13b16f7238a8752dc68d0d2d9b6bec2c3c66e84e8",
+      "ranges": [
+        [
+          3.395,
+          5.205
+        ]
+      ],
+      "duration": 1.81,
+      "cue": "A01-4",
+      "speaker": "林夏",
+      "text": "我想跟你拍一张。"
+    },
+    {
+      "file": "A01-6.mp3",
+      "sha256": "aea49e0a763898f897c347e8ab88ef76aac94dd32bf832c7bafec1c60c3beb5f",
+      "ranges": [
+        [
+          5.205,
+          7.985
+        ]
+      ],
+      "duration": 2.78,
+      "cue": "A01-6",
+      "speaker": "同学",
+      "text": "这张好！洗出来我给贴班里的橱窗去。"
+    },
+    {
+      "file": "A01-7.mp3",
+      "sha256": "4a1ff75eef3feb6939b3e0bb28e5639c66250768fc95964b0a1b5feadbc409dc",
+      "ranges": [
+        [
+          7.985,
+          9.155
+        ]
+      ],
+      "duration": 1.17,
+      "cue": "A01-7",
+      "speaker": "林夏",
+      "text": "别贴！"
+    },
+    {
+      "file": "A01-9.mp3",
+      "sha256": "2e9ee7343b775e4bf232c720903440e251386b3f73ae87dbf88d91f10bc56f8a",
+      "ranges": [
+        [
+          9.46,
+          12.295
+        ]
+      ],
+      "duration": 2.835,
+      "cue": "A01-9",
+      "speaker": "陈屿",
+      "text": "还没走的都来！再拍一张大的！"
+    }
+  ]
+}

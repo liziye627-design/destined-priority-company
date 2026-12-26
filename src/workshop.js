@@ -31,7 +31,8 @@ import {
 } from './craft.js'
 import { byKey } from './story.js'
 import { riceball, blossom } from './cast.js'
-import { plaque, riverNight, picture } from './paper.js'
+import { riverNight, picture } from './paper.js'
+import { postalMachine, pocketCapsule } from './felt.js'
 
 const rand = random(7100)
 // Warm sunlit pastel storybook diorama palette (butter-cream stucco, honey oak, sage mint, coral accents).
@@ -57,29 +58,12 @@ const coral = clay(0xe05d4e),
   skyBlue = clay(0x70b4d4),
   lampCore = new T.MeshBasicMaterial({ color: 0xffea9e })
 
-const mats = []
-
 function tassel(p, x, y, z, h, col = coral) {
   cyl(p, col, x, y - h * 0.5, z, 0.013, h, 0.013, 6)
   ball(p, cream, x, y - h, z, 0.045, 0.047, 0.045, 10)
   ball(p, gold, x, y - h - 0.068, z, 0.052, 0.06, 0.052, 10)
   cyl(p, col, x, y - h - 0.21, z, 0.048, 0.21, 0.078, 10)
   cyl(p, cream, x, y - h - 0.132, z, 0.058, 0.034, 0.058, 10)
-}
-
-export function tag(p, id, size = 1) {
-  const root = group(p)
-  root.scale.setScalar(size)
-  box(root, oak, 0, 0, 0, 0.64, 0.815, 0.106, 0.056)
-  box(root, cream, 0, 0, 0.045, 0.608, 0.77, 0.068, 0.036)
-  if (id < 3) {
-    const t = (mats[id] ??= map(plaque(id)))
-    panel(root, t, 0, -0.022, 0.085, 0.562, 0.66)
-  }
-  ball(root, caramel, 0, 0.304, 0.084, 0.035, 0.033, 0.015, 12)
-  ring(root, coral, 0, 0.436, 0, 0.115, 0.022).scale.set(0.58, 1, 1)
-  tassel(root, 0, -0.398, 0, 0.024, [coral, sage, skyBlue, apricot][id % 4])
-  return batch(root)
 }
 
 // Sunlit storybook miniature greenhouse / glass garden lantern (replaces dark red lantern).
@@ -453,48 +437,36 @@ function theater(g) {
   }
 }
 
-// Wish plaque display stand inspired by Reference #1 middle's cream & sage scalloped canvas awning booth!
-function plaqueRack(g) {
-  const p = group(g, -8.35, 0, -5.22)
-  p.rotation.y = 0.115
-  box(p, birch, 0, 1.428, 0, 3.82, 2.721, 0.28, 0.08)
-  // Woven rattan lower back & sunlit birch slats upper back.
-  box(p, wicker, 0, 0.72, 0.146, 3.56, 1.04, 0.03, 0.015)
-  for (let j = -6; j <= 6; j++)
-    box(p, j % 2 ? birch : cream, j * 0.272, 1.92, 0.15, 0.258, 1.34, 0.018)
-  for (const s of [-1, 1]) {
-    box(p, sage, s * 1.84, 1.485, 0.108, 0.172, 3.01, 0.35, 0.045)
-    box(p, oak, s * 1.84, 0.118, 0, 0.365, 0.23, 0.865, 0.055)
-    ball(p, butter, s * 1.84, 3.03, 0.12, 0.12)
+function postOffice(g, live) {
+  const shelf = group(g, byKey.dispenser.x, 0, -5.245)
+  shelf.rotation.y = 0.16
+  box(shelf, sageDark, 0, 0.258, 0, 3.96, 0.516, 1.68, 0.098)
+  box(shelf, birch, 0, 0.524, 0, 4.13, 0.147, 1.83, 0.062)
+  box(shelf, cream, 0, 0.608, 0, 4.05, 0.04, 1.775, 0.019)
+  for (const side of [-1, 1]) {
+    const x = side * 1.525
+    vase(shelf, x, 0.614, -0.33, 0.79, side > 0 ? mint : terracotta)
+    books(shelf, x, 0.644, 0.4, side > 0 ? 2 : 1)
+    ball(shelf, gold, x, 0.25, 0.844, 0.088)
   }
-  for (const y of [0.239, 1.243, 2.618]) {
-    box(p, oak, 0, y, 0.238, 3.68, 0.106, 0.174, 0.026)
-    box(p, cream, 0, y + 0.058, 0.255, 3.62, 0.018, 0.175)
+  shadow(shelf, 0, 0.01, 0, 5, 3, 0.64)
+  const tray = group(live, ...shelf.position)
+  tray.rotation.y = shelf.rotation.y
+  const machine = postalMachine(true)
+  const fit = group(tray, 0, 0.625, -0.149)
+  fit.scale.setScalar(0.725)
+  fit.add(machine.root)
+  const gifts = [0, 1, 2].map((id) => {
+    const x = (id - 1) * 0.655
+    ring(shelf, gold, x, 0.257, 0.857, 0.19, 0.026)
+    const capsule = pocketCapsule(tray, id, 0.175)
+    capsule.position.set(x, 0.257, 0.913)
+    return capsule
+  })
+  return (t, delivered) => {
+    machine.update(t)
+    gifts.forEach((o, i) => { o.visible = delivered.includes(i) })
   }
-  // Scalloped cream & sage canopy valance along the top (Reference #1 middle motif!).
-  for (let i = -5; i <= 5; i++) {
-    ball(p, i % 2 ? canvasCream : sage, i * 0.34, 2.64, 0.36, 0.18, 0.11, 0.06, 14)
-  }
-  for (let i = -2; i <= 2; i++) {
-    const u = i * 0.68
-    cyl(p, coral, u, 1.108, 0.282, 0.012, 0.263)
-    box(p, cream, u, 0.784, 0.274, 0.42, 0.471, 0.092, 0.05)
-    ball(p, [butter, sage, skyBlue, apricot, coral][i + 2], u, 0.784, 0.308, 0.165, 0.19, 0.032, 14)
-    cyl(p, coral, u, 0.422, 0.279, 0.022, 0.24, 0.045, 7)
-    const stem = group(p, u, 0.767, 0.34)
-    stem.rotation.z = i * 0.337
-    blossom(stem, 0, 0, 0, 0.075, cream)
-  }
-  // Warm cream header signboard with crisp espresso storybook lettering.
-  box(p, sage, 0, 2.83, 0.19, 3.88, 0.35, 0.25, 0.05)
-  box(p, cream, 0, 2.83, 0.295, 3.68, 0.27, 0.06, 0.03)
-  const label = canvas(640, 96)
-  label.textAlign = 'center'
-  label.fillStyle = '#5a3b2c'
-  label.font = 'bold 72px "PingFang SC", "Hiragino Sans GB", "Songti SC", serif'
-  label.fillText('听  见  心  愿', 320, 74)
-  panel(p, map(label), 0, 2.83, 0.332, 2.6, 0.312)
-  shadow(p, 0, 0.009, 0, 5.4, 2.0, 0.48)
 }
 
 function revealBehind(parent) {
@@ -1081,19 +1053,7 @@ export function makeRoom(root) {
   architecture(g)
   const windowSparkles = windowScene(g)
   const screen = theater(g)
-  plaqueRack(g)
-  const plaques = []
-  for (let i = 0; i < 3; i++) {
-    const hook = group(live, -8.35 + (i - 1) * 1.2, 2.58, -4.85 - 0.13 * (i - 1))
-    hook.rotation.y = 0.115
-    const piece = tag(hook, i, 1.12)
-    piece.position.y = -0.606
-    const halo = glow(hook, 0, -0.565, 0.161, 1.56, 0xffe08a, 0.18)
-    plaques.push({ hook, piece, halo })
-  }
-  const hidden = tag(live, 3, 0.9)
-  hidden.position.set(-6.05, 2.1, -4.82)
-
+  const updateMachine = postOffice(g, live)
   const gram = phonograph(g, live)
   chest(g, 8.45, 0, -5.25, 2.55)
   vase(g, 9.25, 1.35, -5.26, 0.98, mint)
@@ -1161,7 +1121,7 @@ export function makeRoom(root) {
   const doorAura = glow(live, -3.85, 0.16, -4.98, 2.25, 0xffe9a6, 0.24)
   doorAura.rotation.x = -PI / 2
 
-  // Cozy coral woven craft cord connecting the plaque stand across the wooden floor to the phonograph.
+  // Cozy coral woven craft cord connecting the capsule machine across the wooden floor to the phonograph.
   const cord = [
     [-8.35, 0.21, -4.85],
     [-7.65, 0.031, -3.55],
@@ -1246,20 +1206,43 @@ export function makeRoom(root) {
         power = 0,
         working = false,
         pet = 0,
-        taken = [],
+        delivered = [],
         open = false,
-        extra = false,
         players = [],
         aim = null,
+        activeWork = null,
+        outcomePreview = 'sincere',
+        linked = false,
+        loose = false,
+        camelliaWax = false,
+        clockHushed = false,
+        negativeAligned = false,
+        sealed = false,
+        sharedUmbrella = false,
+        rainHolder = null,
         water = 0,
         waterAt = -10,
         bellAt = -10,
       } = {},
     ) {
-      hidden.visible = extra && !taken.includes(3)
-      hidden.rotation.z = 0.079 * sin(3 * t)
+      updateMachine(t, delivered)
       windowSparkles(t)
-      screen(t, { id, effects, ending: open, aim })
+      screen(t, {
+        id,
+        effects,
+        ending: open,
+        aim,
+        activeWork,
+        outcomePreview,
+        linked,
+        loose,
+        camelliaWax,
+        clockHushed,
+        negativeAligned,
+        sealed,
+        sharedUmbrella,
+        rainHolder,
+      })
       fadeParasol(players.some((p) => p.x < byKey.rain.x + 2.15 && p.z < byKey.rain.z && p.z > -3.2))
       gram(t, power, working, players)
       wind.rotation.z = t * 0.339 + (effects.includes('wind') ? t * 2.9 : 0)
@@ -1304,11 +1287,6 @@ export function makeRoom(root) {
         const flap = 0.72 * sin(t * 16 + i * 3)
         wings[0].rotation.z = flap
         wings[1].rotation.z = -flap
-      })
-      plaques.forEach(({ hook, piece, halo }, j) => {
-        hook.rotation.z = 0.046 * sin(t * 2 + j * 3.14159)
-        piece.visible = halo.visible = !taken.includes(j)
-        halo.material.opacity = 0.14 + 0.08 * sin(t * 2 + j)
       })
     },
   }

@@ -1,3 +1,4 @@
+import { isRaining, umbrellaColors, umbrellaOwners } from './rain.js'
 // Unified Character Agent Client + Intelligent Offline Character Engine.
 // When `npm run dev` runs on macOS with Apple Foundation Models (`data-dialogue="local"`),
 // talks to the warm persistent Swift daemon at `/resident` for real structured AI replies,
@@ -50,8 +51,25 @@ export function matchClueByText(s, npcId, text) {
   return null
 }
 
+function rainTalk(s, n) {
+  const m = s.rainMeet
+  if (m?.taken == null || n.i > 1 || n.room || !isRaining(s)) return null
+  const chen = n.i === 0
+  if (m.sharedAt == null) {
+    const lost = m.taken === n.i
+    const line = lost
+      ? (chen ? '蓝伞呢？镜头要进水了。' : '呀，我的杏黄伞！画本得藏好。')
+      : (chen ? '林夏，来我这儿，蓝伞够大！' : '陈屿，快来我的杏黄伞下！')
+    return { line, mood: lost ? 'shock' : 'warm' }
+  }
+  const line = m.taken === 0
+    ? (chen ? '她的杏黄伞，把光也染暖了。' : '他在我伞下，忘了按快门。')
+    : (chen ? '蓝伞再偏一点，就能遮住她的画本。' : '他把蓝伞全偏给我，右肩都湿了。')
+  return { line, mood: 'shy' }
+}
+
 function buildWorldContext(s, n, lastChoice = '') {
-  const ambient = (s.effects || []).map((k) => actions[k]?.short).filter(Boolean).join('、')
+  const ambient = (s.effects || []).filter((k) => k !== 'rain').map((k) => actions[k]?.short).filter(Boolean).join('、')
   const partner = s.world?.people?.[n.friend]
   const parts = [
     '你此刻在' + roomLabel(n.room) + '。',
@@ -64,6 +82,13 @@ function buildWorldContext(s, n, lastChoice = '') {
   if (s.petalsAt > 0) parts.push('花信铺飘起一阵山茶花雨。')
   if (s.sewnAt > 0) parts.push('裁缝铺刚缝好一朵新布花。')
   if (s.world?.done?.includes(n.i)) parts.push('你托实习生办的顺路心意已经送到。')
+  if (isRaining(s)) parts.push('江边正下着雨。')
+  const m = s.rainMeet
+  if (m?.taken != null && n.i < 2) {
+    const remaining = 1 - m.taken
+    parts.push(umbrellaOwners[m.taken] + '的伞不见了，' + umbrellaOwners[remaining] + '还撑着' +
+      umbrellaColors[remaining] + (m.sharedAt == null ? '，两人还没靠拢。' : '，两人已在同一把伞下。'))
+  }
   if (lastChoice) parts.push(lastChoice)
   return parts.filter(Boolean).join('')
 }
@@ -77,6 +102,11 @@ function offlineSoloReply(s, n, question = '') {
   const partner = residents[n.friend]
   const warmWords = /加油|辛苦|陪你|别怕|勇敢|好看|喜欢|支持|摸鱼|慢慢|放心|一定|帮你|开心|夸/
   const teaseWords = /偷拍|嘴硬|脸红|告白|表白|暗恋|秘密|偷偷|心动|黑历史|芝麻/
+
+  const weather = rainTalk(s, n)
+  if (weather && (!q || /伞呢|伞去哪|谁的伞|谁在撑|淋湿/.test(q))) {
+    return { ...weather, expr: MOOD_TO_EXPR[weather.mood], bondDelta: 0, suggestions: p.quickPrompts.slice(0, 2) }
+  }
 
   if (!q) {
     const ambient = s.effects || []
@@ -96,7 +126,7 @@ function offlineSoloReply(s, n, question = '') {
         suggestions: p.quickPrompts.slice(0, 2),
       }
     }
-    if (ambient.includes('rain') && s.id === n.wish) {
+    if ((s.zone === 'town' ? isRaining(s) : ambient.includes('rain')) && s.id === n.wish) {
       return {
         line: [
           '窗外飘起小雨了……我特意多带了那把油纸伞。',
@@ -522,6 +552,8 @@ export async function askDuoBanterAgent(s, pairId, { topic, signal } = {}) {
 // Live Ambient Town Thought Bubbles above residents both outdoors and inside 3D shops!
 export function localAmbientThought(s, n) {
   const w = s.world
+  const weather = rainTalk(s, n)
+  if (weather) return weather
   if (n.reaction && w.elapsed < n.reactionUntil) {
     return { line: n.reaction.slice(0, 24), mood: 'happy' }
   }
@@ -605,13 +637,15 @@ export function localAmbientThought(s, n) {
 export function offlineResidentDecision(s, n) {
   const w = s.world
   const partner = w.people[n.friend]
+  const weather = rainTalk(s, n)
+  if (weather) return { room: null, intent: n.intent, thought: weather.line, isAi: false }
   if (n.i === 5 && s.servedAt > 0 && n.room !== 'noodles') {
     return { room: 'noodles', intent: '闻到面香回面馆', thought: '靠窗那碗热面好像盛好了！', isAi: false }
   }
   if (n.i === 4 && partner.room === 'noodles' && (s.remaining == null || s.remaining > 28)) {
     return { room: 'noodles', intent: '去面馆看许知吃面', thought: '顺路去面馆瞧瞧她吃上热面没', isAi: false }
   }
-  if (n.i === 0 && s.effects.includes('rain')) {
+  if (n.i === 0 && isRaining(s)) {
     return { room: null, intent: '撑伞到江岸找林夏', thought: '下雨了，得赶紧把油纸伞送过去', isAi: false }
   }
   if (n.i === 1 && partner.room === 'post') {
@@ -659,7 +693,7 @@ export async function askResidentDecision(s, n, { allowAi = true, signal } = {})
   const partner = s.world.people[n.friend]
   if (allowAi && isLocalAiAvailable()) {
     const events = [
-      s.effects.includes('rain') ? '江边正下小雨' : '',
+      isRaining(s) ? '江边正下小雨' : '',
       s.linked ? '江面挂起彩虹' : '',
       s.servedAt > 0 ? '晚风面馆刚煮好热面' : '',
       s.petalsAt > 0 ? '花信铺刚飘起山茶花雨' : '',
@@ -737,11 +771,35 @@ export async function askAmbientThought(s, n, { allowAi = false, signal } = {}) 
   return { ...localAmbientThought(s, n), isAi: false }
 }
 
-// Personalized Letter Postscript (`手写附言`) reacting strictly to the player's actual playthrough!
+// Personalized Letter Postscript (`手写附言`) reacting strictly to the player's actual playthrough + handwritten slip!
 export function localLetterPostscript(r) {
   if (!r) return ''
   if (r.id === 3) {
     return '附言：愿每一个替别人点亮灯火的夜晚，你也能被温柔接住。—— 饭团踩章认证'
+  }
+  const note = String(r.playerNote || '').trim()
+  if (note) {
+    if (r.id === 0) {
+      if (/夸|镜头|拍照|别擦/.test(note))
+        return `附言：看到信封里你们塞的小纸条「${note}」我差点笑出声——陈屿红着耳朵念了两遍，立刻乖乖把镜头放下夸我啦！`
+      if (/47|画册|背面|画/.test(note))
+        return `附言：谁告诉你们纸条上写「${note}」的？！陈屿刚一翻到背面就呆住了，看来两位实习生真有读心术♪`
+      return `附言：你们塞在信封里的那句「${note}」我们都看见啦——他脸红着把纸条夹进了第 47 页旁边，说要留作纪念！`
+    }
+    if (r.id === 1) {
+      if (/价签|钱|贵|撕/.test(note))
+        return `附言：妈妈拆信时掉出你们写的「${note}」，一边笑着点我额头一边真把白山茶别在衣领上啦✿`
+      if (/酒酿|早点|关门|歇|休息/.test(note))
+        return `附言：看见小纸条上的「${note}」，妈妈破天荒拉下了卷帘门，说今晚给小红帽小蓝帽也留两碗热酒酿！`
+      return `附言：信封里掉出那句「${note}」，妈妈念完眼角全笑出了花——她说两位实习生比我还贴心呢✿`
+    }
+    if (r.id === 2) {
+      if (/摸鱼|不改|休息|面|荷包蛋|汤/.test(note))
+        return `附言：收到你们亲手签发的纸条「${note}」！遵命，第七稿今晚原地停工，我已经坐在面馆多加了个溏心荷包蛋！`
+      if (/汽水|冰|常温|橘子/.test(note))
+        return `附言：看到纸条里写「${note}」心头一下子暖透了——那瓶不冰的橘子汽水刚刚好，谢谢你们替我留神。`
+      return `附言：拆信时掉出你们塞的「${note}」，周野在渡口灯下陪我笑了好半天——这句小纸条我夹进手账首页啦。`
+    }
   }
   if (r.outcome === 'perfect') {
     return (
@@ -762,6 +820,10 @@ export function localLetterPostscript(r) {
     )
   }
   const bits = []
+  if (r.negativeAligned) bits.push('暗房里拉回来的那格窗玻璃倒影，让我第一次看见他站在我身后的样子')
+  if (r.camelliaWax) bits.push('信封上的火漆居然飘着淡淡的白山茶香，妈妈闻了半天舍不得敲开')
+  if (r.clockHushed) bits.push('听说你们替我按慢了渡口铜钟，今晚的晚风果然走得比平时温柔三倍')
+  if (r.shopAssist) bits.push('而且你们悄悄在镇上小店做的神助攻，我们可都发觉啦')
   if (r.duoSeal) bits.push('信封上那枚金色同心双印，我摸了好久舍不得拆')
   if (r.rescued) bits.push('右下角那枚圆圆的小橘猫爪印，我打算夹进书里当幸运符')
   if (r.linked) bits.push('屋檐下那道雨后彩虹，大概是我们今年见过最像电影的一帧')
@@ -785,6 +847,10 @@ export async function askLetterPostscript(r, { signal } = {}) {
   const effectNames = (r.effects || []).map((k) => actions[k]?.short).filter(Boolean).join('、')
   const facts = [
     effectNames ? '阁楼造景：' + effectNames : '简单真挚的一封信',
+    r.negativeAligned ? '实习生在暗房对齐底片，拉回了窗玻璃里被裁掉的倒影' : '',
+    r.camelliaWax ? '实习生往封蜡锅里抛入白山茶花瓣，火漆满是山茶花香' : '',
+    r.clockHushed ? '实习生轻摇铜铃把末班轮渡钟声放慢了，让我不用赶路' : '',
+    r.shopAssist ? '实习生还在镇上小店悄悄做了现场神助攻' : '',
     r.duoSeal ? '实习生并肩盖了金色同心双印' : '',
     r.linked ? '小雨与花灯让江面出现彩虹' : '',
     r.rescued ? '橘猫饭团叼回了飞走的信纸并留下小爪印' : '',
@@ -796,7 +862,12 @@ export async function askLetterPostscript(r, { signal } = {}) {
     const res = await fetch('/resident', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode: 'postscript', i: whoIdx, facts }),
+      body: JSON.stringify({
+        mode: 'postscript',
+        i: whoIdx,
+        facts,
+        playerNote: r.playerNote || '',
+      }),
       signal,
     })
     if (res.ok) {

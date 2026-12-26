@@ -1,0 +1,127 @@
+{
+  "project": "命中注定有限公司 · 晚风镇",
+  "edition": "第四稿与第二章第五稿 · 互动演出版",
+  "planning": "film-anime-series_m_kling@1.4.7",
+  "workflow": "kling-45-preview-multi-image-ref-video_m_kling",
+  "reference": "https://www.xiaohongshu.com/explore/6a0efafe0000000038022578",
+  "continuity": {
+    "master": "差一点·15秒·480p.mp4",
+    "playback": "A01short",
+    "native": "media/reels/voices/original/index.json",
+    "studio": "media/reels/screenings.json",
+    "wishes": "media/reels/wishes/manifest.json",
+    "visual": "全片沿用《差一点》的清透可爱青春二次元画风。陈屿的深蓝夹克、林夏的红发带与米白针织衫前后统一。饭团是额头三道橘纹、戴红项圈和小金铃的圆脸橘猫。回忆、四季、室内与夜景只改变环境光，保持人物脸型、年龄比例、细线和两级赛璐珞阴影。照片、信纸、速写本只作画中道具。禁止切到剪纸、皮影、关节纸偶、复古戏服、分屏拼板或真人画风。",
+    "policy": "只用可灵音频。十五秒版作为江边声线依据，回忆复用原句。已有心愿旁白保留各自的可灵原轨。其余对白待可灵纯音频模型配音、逐句对听后接入，同一角色保持同一声线。待录时显示文字，动作与环境声从可灵原片剪取。",
+    "classmate": {
+      "name": "同学",
+      "sample": "media/reels/voices/original/同学.mp3",
+      "use": "女同学的 2.78 秒画外音仅供对听，不作五秒参考。"
+    }
+  },
+  "series_visual_dna": "原创二维青春动画。细而有粗细变化的深蓝墨线，人物以干净的两级赛璐珞阴影塑形，发丝和眼睛只留窄亮边。手绘水彩远景，积云通透，玻璃上有江水的冷蓝反光，靠窗一侧落浅金色逆光。用小物件和视线变化讲出话外之意，人物克制，环境有风。千禧年的武汉，没有现代智能手机。",
+  "sound": "中文原生同期声。对白清晰靠前，只有说话人动嘴，听者用眼神回应。每句只说一次，留出吞字、呼吸和环境声的位置。没有画外解说、没有配乐。全程无字幕、无文字、无水印、无平台角标。",
+  "characters": [
+    {
+      "name": "陈屿",
+      "reference_audio": "media/reels/voices/original/陈屿.mp3",
+      "reference_frame": "media/reels/frames/chen-reference.png",
+      "portrait": "media/people/0.webp",
+      "look": "22 岁男生，蓬松黑短发，深蓝夹克，米白衬衣，棕色机套肩带",
+      "voice": "年轻男中音，近讲，有一点忍笑，紧张时在句首停半拍",
+      "voice_id": null,
+      "element_id": null,
+      "local_actor": "陈屿"
+    },
+    {
+      "name": "林夏",
+      "reference_audio": "media/reels/voices/original/林夏.mp3",
+      "reference_frame": "media/reels/frames/lin-reference.png",
+      "portrait": "media/people/1.webp",
+      "look": "22 岁女生，栗色高马尾系红发带，米色针织衫，左臂抱线圈速写本",
+      "voice": "明亮自然的年轻女中音，玩笑时稍快，说真心话时收轻尾音",
+      "voice_id": null,
+      "element_id": null,
+      "local_actor": "林夏"
+    },
+    {
+      "name": "阿棠",
+      "portrait": "media/people/2.webp",
+      "look": "棕色短发，鬓边白山茶，淡绿围裙",
+      "voice": "清脆女声，话到一半忍不住先笑",
+      "voice_id": null,
+      "element_id": null,
+      "local_actor": "阿棠"
+    },
+    {
+      "name": "祝岚",
+      "portrait": "media/people/3.webp",
+      "look": "灰黑盘发，细金边眼镜，紫色立领上衣，绣花绷子",
+      "voice": "成熟女中音，回答短促，打趣时很平静",
+      "voice_id": null,
+      "element_id": null,
+      "local_actor": "祝岚"
+    },
+    {
+      "name": "周野",
+      "portrait": "media/people/4.webp",
+      "look": "蓝色渡口制服和帽子，橙色领巾，手里有票夹",
+      "voice": "青年男声，喊船时敞亮，私底下放缓",
+      "voice_id": null,
+      "element_id": null,
+      "local_actor": "周野"
+    },
+    {
+      "name": "许知",
+      "portrait": "media/people/5.webp",
+      "look": "深色齐颌短发，圆眼镜，姜黄外套，暗红围巾",
+      "voice": "年轻女低音，带一点倦意，笑起来才放松",
+      "voice_id": null,
+      "element_id": null,
+      "local_actor": "许知"
+    }
+  ],
+  "locations": {
+    "quay": "江岸台阶临水，远处钢桁架大桥，光从画面右后方来。",
+    "post": "拾光照相馆，脚架居左，木鸟居右，窗面在后，暗房在柜台后方。",
+    "florist": "花信铺，电话在柜台左侧。听筒那边只能听到对方的生活声。",
+    "tailor": "祝岚裁缝铺，左侧是缝纫机，右边靠窗放白布和绣框。",
+    "noodles": "晚风面馆，陈屿坐画左，画右的空凳只夹透光描图纸。桌纹接续，纸和真人始终有一道分界。",
+    "attic": "愿望阁，木窗外是江面，桌面上落着台灯的暖光。楼下的摇柄看不到烟花。",
+    "kiosk": "外地校园后门报亭，林夏在画右向左看。电话线短，旁边挂着两排杂志。",
+    "dark": "拾光照相馆的红灯暗房，画面左边是底片槽，中央白纸框被黑色压条盖住下沿。纸张横向，手从右侧伸入。",
+    "boat": "夜色刚到的长江渡轮。岸上公交亭在画左，船窗在画右，玻璃有江面的蓝色反光。",
+    "station": "七月的武汉长途车站。站台光落在旧客车玻璃上，绿帆布行李袋和纸票。",
+    "winter": "冬天过后的晚风面馆，靠窗方桌、两只碗和一部旧手机，路灯橙黄，街上安静。",
+    "pier": "铜钟渡口，水泥台阶有一处缺角，检票桌上小夜灯朝下，远处是桥洞和堤岸。",
+    "supper": "晚风面馆打烊前，玻璃蒙雾，两只面碗，一双筷子在桌边等着。窗外渡口的灯微微亮。",
+    "window": "愿望阁楼上的月牙窗。远处能看见长江大桥，烟花在夜空绽开，屋里的影子在窗玻璃上叠起来。",
+    "breakfast": "早晨的面馆，右后方有一张木方桌，光从右前方照进来，木凳上有一道白色刮痕。一台吊扇缓慢转动。",
+    "phone": "沿江面馆柜台的老式座机，螺旋电话线，常亮的小红灯，玻璃里能看见桌子与挂钟的影子。"
+  },
+  "props_state": {
+    "strap": "把相机递出后，皮机套和棕带仍留在陈屿肩上。开场没碰到，照相馆里递包后才可能勾住。",
+    "negative": "底片、印样和已寄件是三个时间点。原片有手且首印裁掉才能重印揭晓。重印不改原信，也不自动缝上布。",
+    "sketch": "第 47 页在旧照中只出现窗角。第二章的林夏在纸上，拉开纸幕才看见外地的真人和折叠凳。",
+    "chair": "先借走空凳。末尾老板提前搬一把出来。最后一把由玩家推给客人或留给自己。"
+  },
+  "episodes": [
+    {
+      "chapter": 1,
+      "start": "A01",
+      "screenings": ["A01", "A03", "A05", "A13", "P09a"],
+      "name": "等一下，先别松手",
+      "date": "毕业日 17:40",
+      "handoff": "按当时洗出并交付的照片进旧相袋。清晨交付跳过船上电话。",
+      "tail_frame": null
+    },
+    {
+      "chapter": 2,
+      "start": "B01",
+      "screenings": ["B26a"],
+      "name": "对面有人吗？",
+      "date": "毕业后第七个周六 09:46",
+      "handoff": "一轮只寄一份。早饭、声音、装订汇入没事也能打的电话。把冬天的两种尾声放在它之后。",
+      "tail_frame": null
+    }
+  ]
+}

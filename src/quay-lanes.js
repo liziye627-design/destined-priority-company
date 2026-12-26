@@ -1,6 +1,6 @@
+import { isRaining } from './rain.js'
 import { modeledDistrict } from './quay/game.js'
 import './quay-floor.js'
-import { villager } from './street.js'
 import {
   T,
   group,
@@ -84,9 +84,9 @@ function weather(g) {
   const rain = new T.LineSegments(
     drops,
     new T.LineBasicMaterial({
-      color: 0xc7eaff,
+      color: 0xd4f0ff,
       transparent: true,
-      opacity: 0.34,
+      opacity: 0.54,
       depthWrite: false,
     }),
   )
@@ -94,7 +94,7 @@ function weather(g) {
   g.add(rain)
   const arch = rainbow(g)
   const shine = wetStones(g)
-  const umbrellas = [0xffc76a, 0x78cac4, 0xdf7560].map((color) => {
+  const makeUmbrella = (color) => {
     const a = group(g)
     cyl(a, 0x442920, 0, -0.571, 0, 0.018, 1.19, 0.018, 10)
     cyl(a, color, 0, 0.036, 0, 0.061, 0.29, 0.8, 14)
@@ -113,28 +113,32 @@ function weather(g) {
     ball(a, gold, 0, 0.195, 0, 0.047)
     a.rotation.x = -0.31
     return batch(a)
-  })
+  }
+  const umbrellas = [null, makeUmbrella(0x78cac4), makeUmbrella(0xdf7560)]
   const petals = Array.from({ length: 42 }, (_, i) =>
     ball(g, [0xffabb0, 0xffebbf, 0xffd5ba][i % 3], 0, 0, 0, 0.055, 0.014, 0.095, 8),
   )
   return (s, t, scenery) => {
     arch.visible = s.linked
-    rain.visible = s.effects.includes('rain')
-    shine(rain.visible, t)
-    if (rain.visible) {
+    const rainActive = isRaining(s)
+    rain.visible = rainActive
+    shine(rainActive, t)
+    if (rainActive) {
       for (let i = 0; i < paths.length / 6; i++) {
-        const y = 9.5 - ((i * 3.71 + t * 7.2) % 10.6)
+        const y = 9.5 - ((i * 3.71 + t * 7.4) % 10.6)
         const x = ((i * 19.97) % 26) - 13 + y * 0.15,
           z = ((i * 7.315) % 14) - 6.8
-        paths.set([x, y, z, x - 0.04, y - 0.24, z], 6 * i)
+        paths.set([x, y, z, x - 0.05, y - 0.29, z], 6 * i)
       }
       drops.attributes.position.needsUpdate = true
     }
-    umbrellas.forEach((a, i) => {
+    // The two leads now hold their own animated parasols in streetCast.
+    for (let i = 1; i < 3; i++) {
       const n = s.world.people[i * 2 + 1]
-      a.visible = !scenery && rain.visible && n.wish === s.id && !n.room
-      a.position.set(n.x + (n.x < 0 ? 0.43 : -0.43), 1.813, n.z - 0.28)
-    })
+      umbrellas[i].visible = !scenery && rainActive && n.wish === s.id && !n.room
+      umbrellas[i].scale.setScalar(1)
+      umbrellas[i].position.set(n.x + (n.x < 0 ? 0.43 : -0.43), 1.813, n.z - 0.28)
+    }
     const blown = s.effects.includes('wind') || s.t - s.petalsAt < 6.6
     petals.forEach((p, i) => {
       p.visible = blown
@@ -178,8 +182,6 @@ export function makeStreet(e) {
   const rand = random(813)
 
   const district = modeledDistrict(e, root, quay, inside)
-  const citizens = group(root)
-  const models = Array.from({ length: 6 }, (_, i) => villager(citizens, i))
   const sky = weather(quay)
   const bottle = soda(quay)
 
@@ -233,14 +235,6 @@ export function makeStreet(e) {
       district.layout?.(shop)
     },
     update(s, time, scenery = false) {
-      citizens.visible = !scenery
-      if (!scenery) {
-        const curRoom = s.shop || null
-        models.forEach((pose, i) => {
-          const n = s.world.people[i]
-          pose(n, s.t, (n.room || null) === curRoom)
-        })
-      }
       district.update(s, time)
       if (!s.shop) {
         sky(s, time, scenery)

@@ -1,9 +1,12 @@
+import { buildTheatre } from './reels/build.mjs'
+import { reelAssets, voiceResponse } from './reels/media.mjs'
 import { buildGallery } from './quay/build.mjs'
 import { startDialogue } from './local-dialogue.mjs'
 import { build } from 'esbuild'
 import fs from 'node:fs'
 import { resolve } from 'node:path'
 import { createServer } from 'node:http'
+const rainDemo = process.argv.includes('--rain')
 const exists = fs.existsSync
 fs.mkdirSync('dist', { recursive: true })
 const read = (f) => fs.readFileSync(f, 'utf8')
@@ -13,7 +16,25 @@ const webp = (name) =>
   exists('media/' + name + '.webp')
     ? 'data:image/webp;base64,' + fs.readFileSync('media/' + name + '.webp').toString('base64')
     : ''
-const movies = ['mirror', 'flower', 'moon'].map((name) => 'media/' + name + '.mp4')
+const stories = ['mirror', 'flower', 'moon']
+const movies = stories.map((name) => 'media/reels/wishes/' + name + '.mp4')
+const teaserFile = 'media/teaser.mp4'
+function wishArtwork() {
+  const base = 'reels/wishes/'
+  return {
+    still: webp(base + 'together'),
+    kitten: webp(base + 'riceball-doze'),
+    river: webp(base + 'night'),
+    films: stories.map((name) => {
+      const sound = 'media/' + base + name + '.m4a'
+      return {
+        cover: webp(base + name + '-cover'),
+        strip: webp(base + name + '-frames'),
+        audio: exists(sound) ? 'data:audio/mp4;base64,' + fs.readFileSync(sound, 'base64') : '',
+      }
+    }),
+  }
+}
 function streamMovie(req, res, file) {
   const total = fs.statSync(file).size
   const range = req.headers.range
@@ -59,7 +80,7 @@ async function pack(offline = true, variant = 'town') {
   })
   const js = result.outputFiles[0].text.replaceAll('</script', '<\\/script')
   const media = movies.map((file) =>
-    !exists(file)
+    rainDemo || !exists(file)
       ? ''
       : offline
         ? 'data:video/mp4;base64,' + fs.readFileSync(file).toString('base64')
@@ -67,13 +88,28 @@ async function pack(offline = true, variant = 'town') {
   )
   const assets = {
     cover: webp('cover'),
+    teaser:
+      !rainDemo && exists(teaserFile)
+        ? offline
+          ? 'data:video/mp4;base64,' + fs.readFileSync(teaserFile).toString('base64')
+          : '/' + teaserFile
+        : '',
+    wishArt: wishArtwork(),
+    shots: Object.fromEntries(['town', 'post', 'pier', 'noodles', 'florist'].map((name) => {
+      const file = 'media/interludes/' + name + '.mp4'
+      return [name, !rainDemo && exists(file) ? 'data:video/mp4;base64,' + fs.readFileSync(file).toString('base64') : '']
+    })),
     faces: Array.from({ length: 6 }, (_, i) => webp('people/' + i)),
-    stickers: Array.from({ length: 6 }, (_, i) => webp('stickers/' + i)),
+    stickers: Array.from({ length: 6 }, (_, i) => webp('portraits/' + i) || webp('stickers/' + i)),
     intro: {
       desk: webp('intro/desk'),
       attic: webp('intro/attic'),
       umbrella: webp('intro/umbrella'),
       gallery: webp('intro/gallery'),
+      // Front portraits exported from the same felt models used on the floor.
+      staff: Object.fromEntries(['red', 'blue', 'riceball'].map(name => [
+        name, 'data:image/png;base64,' + fs.readFileSync('art/cast/' + name + '-front.png').toString('base64'),
+      ])),
     },
     cg: {
       pair0: webp('cg/pair0'),
@@ -90,8 +126,11 @@ async function pack(offline = true, variant = 'town') {
       }),
     )
   }
+  assets.reels = reelAssets(offline, webp, assets.lanes)
+  if (rainDemo) Object.assign(assets.reels, {films:{}, stills:[], sounds:{},lines:[]})
   const html = read('src/index.html')
-    .replace('<!--STYLE-->', () => '<style>' + read('src/ui.css') + read('src/river.css') + read('src/lanes.css') + '</style>')
+    .replace('<body>',rainDemo ? '<body data-rain-demo>' : '<body>')
+    .replace('<!--STYLE-->', () => '<style>' + read('src/ui.css') + read('src/river.css') + read('src/lanes.css') + read('src/capsule.css') + read('src/residents/album.css') + read('src/screening.css') + read('src/reels/theatre.css') + read('src/ferry.css') + read('src/shifts/styles.css') + read('src/rain.css') + '</style>')
     .replace(
       '<!--GAME-->',
       () =>
@@ -107,21 +146,56 @@ async function pack(offline = true, variant = 'town') {
   if (offline) {
     const dir = painted ? 'dist/千禧江岸' : compact ? 'dist/江岸建模' : 'dist'
     fs.mkdirSync(dir, { recursive: true })
+    if(rainDemo){
+      fs.mkdirSync(dir+'/借伞试玩',{recursive:true})
+      const file=dir+'/借伞试玩/晚风镇·借走一把伞.html'
+      fs.writeFileSync(file,html)
+      console.log(file,(Buffer.byteLength(html)/1048576).toFixed(2)+' MB')
+      return html
+    }
     fs.writeFileSync(dir + '/index.html', html)
+    fs.writeFileSync(dir + '/借伞直达.html',
+      '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>晚风镇 · 借走一把伞</title>' +
+      '<meta http-equiv="refresh" content="0;url=index.html?rain"><a href="index.html?rain">去江岸借伞</a></html>\n')
+    fs.writeFileSync(
+      dir + '/有空再拍.html',
+      '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>晚风镇 · 有空再拍</title>' +
+        '<meta http-equiv="refresh" content="0;url=index.html?shifts"><a href="index.html?shifts">去愿望阁上班</a></html>\n',
+    )
+    fs.writeFileSync(
+      dir + '/序章直达.html',
+      '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>命中注定有限公司 · 从序章开始</title>' +
+        '<meta http-equiv="refresh" content="0;url=index.html?intro"><a href="index.html?intro">从序章开始</a></html>\n',
+    )
+    fs.writeFileSync(
+      dir + '/江岸人物志.html',
+      '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>晚风镇 · 江岸人物志</title>' +
+        '<meta http-equiv="refresh" content="0;url=index.html?cast=1"><a href="index.html?cast=1">看看江岸街坊</a></html>\n',
+    )
     fs.writeFileSync(
       dir + '/江岸直达.html',
       '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>晚风镇 · 江岸</title>' +
         '<meta http-equiv="refresh" content="0;url=index.html?town"><a href="index.html?town">走到江边</a></html>\n',
     )
+    fs.writeFileSync(
+      dir + '/轮渡直达.html',
+      '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>晚风镇 · 晚风号</title>' +
+        '<meta http-equiv="refresh" content="0;url=index.html?ferry"><a href="index.html?ferry">登上晚风号</a></html>\n',
+    )
+    fs.writeFileSync(
+      dir + '/心愿扭蛋机.html',
+      '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>晚风镇 · 心愿扭蛋机</title>' +
+        '<meta http-equiv="refresh" content="0;url=index.html?capsule"><a href="index.html?capsule">去扭一颗心愿</a></html>\n',
+    )
     console.log(dir + '/index.html', (Buffer.byteLength(html) / 1048576).toFixed(2) + ' MB')
   }
   return html
 }
-const only = ['town', 'quay', 'painted'].find((v) => process.argv.includes('--' + v))
-if (!only || only === 'town') {
-  await pack(true, 'town')
-  await buildGallery()
-}
+if (!rainDemo) await buildTheatre()
+const only = rainDemo ? 'town' : ['town', 'quay', 'painted'].find((v) => process.argv.includes('--' + v))
+if (!only || only === 'town') await pack(true, 'town')
+// Both 3D demo archives include the gallery, even on a clean checkout.
+if (!rainDemo && only !== 'painted') await buildGallery()
 if (!only || only === 'quay') await pack(true, 'quay')
 if (!only || only === 'painted') await pack(true, 'painted')
 if (process.argv.includes('--serve')) {
@@ -135,6 +209,8 @@ if (process.argv.includes('--serve')) {
     try {
       const file = movies.find((f) => req.url === '/' + f)
       if (file && exists(file)) return streamMovie(req, res, file)
+      if (req.url === '/' + teaserFile && exists(teaserFile)) return streamMovie(req, res, teaserFile)
+      if (req.url.startsWith('/reels/voice/')) return voiceResponse(req, res)
       if (req.url === '/resident') return dialogue ? await dialogue(req, res) : res.writeHead(204).end()
       if (req.url !== '/' && !req.url.startsWith('/?')) return res.writeHead(404).end()
       const query = new URL(req.url, 'http://localhost').searchParams

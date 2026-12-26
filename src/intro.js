@@ -1,26 +1,10 @@
-// Original 3-act Cinematic Light-and-Shadow 2D Anime Scrapbook Opening for 《命中注定有限公司 · 晚风镇》.
-// Combines tactile sunlit desk & window-mullion dappled light, translucent glassine vellum,
-// macro depth-of-field rack-focus, torn-edge wood-grain title peek, and chiaroscuro twilight
-// chalkboard spotlight showcase — 100% original to 晚风镇 and seamless into 3D Overcooked co-op!
-import { chibiSticker, moodDoodle } from './chibi.js'
+// A handover letter for the two interns. Individual wishes start at the gramophone.
+import { moodDoodle } from './chibi.js'
+import { capsule, dispenser, gramophone, riverside } from './induction-art.js'
+import { townShot } from './filmstrip.js'
+import { company, companyEnglish, heading, scenes, acts } from './intro-script.js'
 
 const art = window.riverArt
-const stickerOf = (i) => art.stickers?.[i] || art.faces[i]
-
-const ACT_LINES = [
-  ['在晚风镇，轮渡每天都会穿过江面。', '可总有些心事，在岸边', '等了好多年，一直没来得及寄出。'],
-  ['一把悄悄偏向你的伞，', '一盏留到深夜的灯。', '我们把这些小事，译成「我爱你」。'],
-  ['今晚，你们是新来的实习生——请在末班轮渡离岸前，送出第一封信。'],
-]
-
-const ACT_LABELS = ['01 晚风来信', '02 借光分镜', '03 暮色群像']
-
-const ACT_TIMING = [
-  { writeStart: 0.25, charStep: 0.086, holdAfter: 2.2, autoNext: true },
-  { writeStart: 0.85, charStep: 0.086, holdAfter: 2.9, autoNext: true },
-  { writeStart: 0.45, charStep: 0.055, holdAfter: 9999, autoNext: false },
-]
-
 // Delicate graphite-pencil margin doodles on the upper defocused stationery pad.
 const MARGIN_ANIME_DOODLES = `<svg class="anime-margin-doodles" viewBox="0 0 380 96" aria-hidden="true">
   <g fill="none" stroke="#535d6e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.62">
@@ -181,8 +165,16 @@ const SHEET_TEAR_SVG = `<svg class="sheet-tear-edge" viewBox="0 0 1200 36" prese
   <path d="M0 0 L1200 0 L1200 16 L1164 25 L1128 14 L1086 28 L1044 17 L998 29 L952 15 L908 26 L864 13 L820 27 L776 16 L732 30 L686 15 L642 26 L596 14 L550 28 L504 16 L458 29 L412 15 L368 27 L324 14 L278 28 L234 16 L188 29 L142 15 L96 26 L52 14 L18 24 L0 18 Z" fill="#f9f5eb"/>
 </svg>`
 
-export function prologue(el, exit, sound) {
-  el.innerHTML = `<section id="intro" class="intro-anime" data-act="0">
+export function prologue(el, exit, sound, manual, replay = false) {
+  el.innerHTML = `<section id="intro" class="intro-anime at-river" data-act="0" aria-label="命中注定有限公司 · 序章">
+    <div class="river-lead">
+      <video muted playsinline class="river-shot" aria-label="武汉，晚风镇的江岸"></video>
+      <div class="river-sign">
+        <strong>${company}</strong>
+        <small>${companyEnglish}</small>
+        <span>${scenes[0].line}</span>
+      </div>
+    </div>
     <!-- ACTS 0 & 1: Tactile Sunlit Wood Desk + Continuous Macro Camera Pan + Real Optical Lighting -->
     <div class="anime-desk-viewport">
       <div class="anime-desk-world">
@@ -202,8 +194,8 @@ export function prologue(el, exit, sound) {
           <div class="washi-tape tape-tl" aria-hidden="true"></div>
           <div class="washi-tape tape-tr" aria-hidden="true"></div>
           <div class="sheet-top-meta" aria-hidden="true">
-            <span class="meta-tag">晚风镇 · 爱意翻译处</span>
-            <span class="meta-no">No. <b>01</b>　/　Date: 2000.07</span>
+            <span class="meta-tag">${company}　·　<b>${heading}</b></span>
+            <span class="meta-no">交班信　/　给新来的<b>两位</b>实习生</span>
           </div>
 
           <!-- ACT 0 ZONE: Upper notebook graphite handwriting + delicate margin doodles -->
@@ -211,6 +203,7 @@ export function prologue(el, exit, sound) {
             <div class="anime-line line-0"><span class="ink-line" data-a="0" data-l="0"></span>${BREEZE_DOODLE}</div>
             <div class="anime-line line-1">${LETTER_CLOUD_DOODLE}<span class="ink-line" data-a="0" data-l="1"></span></div>
             <div class="anime-line line-2"><span class="ink-line" data-a="0" data-l="2"></span></div>
+            <div class="rolling-wish" aria-hidden="true">${capsule}</div>
             <div class="ferry-strip-wrap">${CHIBI_FERRY_STRIP}</div>
           </div>
 
@@ -223,14 +216,14 @@ export function prologue(el, exit, sound) {
             <div class="storyboard-pair">
               <figure class="sketch-card sk-left">
                 <div class="sketch-wash"><img class="sketch-img-attic" alt="愿望阁圆窗与橘猫手绘水彩"></div>
-                <figcaption>「窗边的留声机还在亮着灯」</figcaption>
+                <figcaption>阁楼里　·　接一捧雨水</figcaption>
               </figure>
               <svg class="story-thread" viewBox="0 0 120 90" aria-hidden="true">
                 <path class="red-thread" d="M6 62 C44 82 68 12 114 38" fill="none" stroke="#d9584d" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="9 5"/>
               </svg>
               <figure class="sketch-card sk-right">
-                <div class="sketch-wash"><img class="sketch-img-umbrella" alt="江边油纸伞双人手绘水彩"></div>
-                <figcaption>「把雨伞悄悄往你那边偏了三寸」</figcaption>
+                <div class="sketch-wash">${riverside}</div>
+                <figcaption>江岸上　·　伞往她那边偏了偏</figcaption>
               </figure>
             </div>
           </div>
@@ -241,7 +234,7 @@ export function prologue(el, exit, sound) {
         <div class="wood-title-strip" aria-hidden="true">
           <div class="frosted-tape-reveal">
             <span class="reveal-title">命中注定有限公司</span>
-            <small class="reveal-sub">WANFENG TOWN · LOVE TRANSLATION STUDIO</small>
+            <small class="reveal-sub">${companyEnglish}</small>
           </div>
           <span class="wood-tape-accent"></span>
         </div>
@@ -249,8 +242,8 @@ export function prologue(el, exit, sound) {
         <!-- Tactile 晚风镇 Props resting with real directional shadows around Act 1 -->
         <div class="film-strip-prop" aria-hidden="true">
           <div class="washi-tape tape-film"></div>
-          <div class="film-frame"><img class="film-img-0" alt=""><span>#23 陈屿</span></div>
-          <div class="film-frame"><img class="film-img-1" alt=""><span>#24 林夏</span></div>
+          <div class="film-frame"><img data-staff="red" alt=""><span>01 红帽</span></div>
+          <div class="film-frame"><img data-staff="blue" alt=""><span>02 蓝帽</span></div>
         </div>
 
         <!-- Translucent Frosted Glassine Letter Sleeve with glowing postmark underneath! -->
@@ -298,42 +291,41 @@ export function prologue(el, exit, sound) {
       </div>
       <div class="op-vignette" aria-hidden="true"></div>
 
-      <!-- Luminous Die-Cut Anime Hero Trio standing in the warm overhead spotlight pool -->
+      <!-- The same crew and station order the players will find downstairs. -->
       <div class="op-cast-stage">
         <figure class="op-sticker s-left">
-          <div class="op-doodle d-left">${moodDoodle('ask')}</div>
-          <img alt="陈屿">
-          <figcaption class="op-nametag"><i>陈屿</i><small>胶片摄影</small></figcaption>
+          <div class="op-doodle d-left">${moodDoodle('warm')}</div>
+          <img data-staff="red" alt="红帽实习生">
+          <figcaption class="op-nametag"><i>红帽</i><small>实习生 01</small></figcaption>
         </figure>
         <figure class="op-sticker s-center">
-          <div class="op-doodle d-center">${moodDoodle('happy')}</div>
-          <img alt="林夏">
-          <figcaption class="op-nametag"><i>林夏</i><small>江边画师</small></figcaption>
+          <img data-staff="riceball" alt="趴在信上的橘猫饭团">
+          <figcaption class="op-nametag"><i>饭团</i><small>值班主管</small></figcaption>
         </figure>
         <figure class="op-sticker s-right">
-          <div class="op-doodle d-right">${moodDoodle('warm')}</div>
-          <img alt="阿棠">
-          <figcaption class="op-nametag"><i>阿棠</i><small>花信学徒</small></figcaption>
+          <div class="op-doodle d-right">${moodDoodle('happy')}</div>
+          <img data-staff="blue" alt="蓝帽实习生">
+          <figcaption class="op-nametag"><i>蓝帽</i><small>实习生 02</small></figcaption>
         </figure>
       </div>
 
-      <!-- Pinned Polaroid Chibi Side Cards bathed in soft spotlight falloff -->
+      <!-- A pair of illustrated shop-floor reminders. -->
       <aside class="op-mini-card card-left" aria-hidden="true">
         <div class="mini-tape"></div>
-        <div class="mini-chibi">${chibiSticker(3, 'idle')}${chibiSticker(4, 'happy')}</div>
-        <div class="mini-copy"><b>祝岚 · 周野</b><span>裁缝铺 / 末班渡口</span></div>
+        <div class="mini-chibi">${dispenser}</div>
+        <div class="mini-copy"><b>先扭一颗心愿</b><span>左上角的扭蛋机</span></div>
       </aside>
       <aside class="op-mini-card card-right" aria-hidden="true">
         <div class="mini-tape"></div>
-        <div class="mini-chibi">${chibiSticker(5, 'shy')}</div>
-        <div class="mini-copy"><b>许知 · 夜班编辑</b><span>「今晚还空着一行呢」</span></div>
+        <div class="mini-chibi">${gramophone}</div>
+        <div class="mini-copy"><b>再放进留声机</b><span>一个调唱针，一个转摇柄</span></div>
       </aside>
 
       <!-- Warm-Lit Title Lockup glowing in the overhead gallery cone -->
       <header class="op-title-lockup">
-        <div class="op-kicker"><span>晚风镇</span> 爱意翻译处 · 实习营业中</div>
+        <div class="op-kicker"><span>晚风镇</span> 愿望阁 · 今晚值班</div>
         <h1>命中注定<span>有限公司</span><em class="op-chop">译爱</em></h1>
-        <div class="op-ribbon">双人同屏 · 爱意翻译物语</div>
+        <div class="op-ribbon">实习第一天</div>
       </header>
 
       <div class="op-bottom-card">
@@ -346,16 +338,33 @@ export function prologue(el, exit, sound) {
       </div>
     </div>
 
-    <!-- Accessibility & test text mirror -->
-    <p id="type" class="sr-only"></p>
+    <p id="type" class="sr-only" aria-live="polite"></p>
+
+    <!-- Optional 45s Opening Teaser Film Curtain (live play / replayable anytime; stays hidden in ?manual tests) -->
+    <div id="teaserCurtain" class="teaser-curtain" hidden>
+      <video id="teaserVideo" class="teaser-video" playsinline preload="metadata"></video>
+      <div class="teaser-top">
+        <span class="teaser-tag">▶ 入职先导片 · 命中注定有限公司</span>
+        <div class="teaser-btns">
+          <button type="button" id="teaserSound" class="teaser-btn gold" hidden>🔊 开启原声</button>
+          <button type="button" id="teaserSkip" class="teaser-btn">进入序章　›</button>
+          <button type="button" id="teaserDirect" class="teaser-btn">直接推门营业　↗</button>
+        </div>
+      </div>
+      <div class="teaser-bar"><i></i></div>
+    </div>
 
     <!-- Persistent minimalist anime controls -->
-    <button id="cut">跳过序章　↗</button>
+    <div class="intro-tools">
+      ${art.teaser ? '<button type="button" id="introTeaser" title="播放入职先导片">▶ 先导片</button>' : ''}
+      <button id="introPause" title="暂停或继续 · P" aria-pressed="false">暂停</button>
+      <button id="cut">跳过序章　↗</button>
+    </div>
     <footer class="intro-dock">
-      <div class="intro-pips" role="tablist" aria-label="开场动画分幕">
-        ${ACT_LABELS.map(
+      <div class="intro-pips" role="group" aria-label="开场动画分幕">
+        ${acts.map(
           (label, idx) =>
-            `<button type="button" class="pip${idx === 0 ? ' on' : ''}" data-pip="${idx}">${label}</button>`,
+            `<button type="button" class="pip${idx === 0 ? ' on' : ''}" data-pip="${idx}">0${idx + 1} ${label}</button>`,
         ).join('')}
       </div>
       <div class="intro-actions">
@@ -366,6 +375,8 @@ export function prologue(el, exit, sound) {
   </section>`
 
   const root = el.querySelector('#intro')
+  root.querySelector('.river-lead').style.backgroundImage = 'url("' + art.cover + '")'
+  const film = root.querySelector('.river-shot')
   const deskImg = root.querySelector('.desk-photo')
   if (art.intro?.desk) deskImg.src = art.intro.desk
   else deskImg.hidden = true
@@ -373,158 +384,247 @@ export function prologue(el, exit, sound) {
   if (art.intro?.gallery) galleryImg.src = art.intro.gallery
   else galleryImg.hidden = true
   root.querySelector('.sketch-img-attic').src = art.intro?.attic || art.cover
-  root.querySelector('.sketch-img-umbrella').src = art.intro?.umbrella || art.cover
   root.querySelector('.postcard-img').src = art.cover
-  root.querySelector('.film-img-0').src = art.faces[0]
-  root.querySelector('.film-img-1').src = art.faces[1]
-  root.querySelector('.s-left img').src = stickerOf(0)
-  root.querySelector('.s-center img').src = stickerOf(1)
-  root.querySelector('.s-right img').src = stickerOf(2)
+  for (const img of root.querySelectorAll('[data-staff]')) img.src = art.intro.staff[img.dataset.staff]
 
   const typeMirror = root.querySelector('#type')
   const nextBtn = root.querySelector('#introNext')
   const replayBtn = root.querySelector('#introReplay')
   const cutBtn = root.querySelector('#cut')
+  if (replay) cutBtn.textContent = '返回放映簿　↗'
   const pips = [...root.querySelectorAll('.pip')]
-  const lineEls = ACT_LINES.map((lines, a) =>
-    lines.map((_, l) => root.querySelector(`[data-a="${a}"][data-l="${l}"]`)),
-  )
+  const pauseBtn = root.querySelector('#introPause')
+  const lead = root.querySelector('.river-lead')
+  const desk = root.querySelector('.anime-desk-viewport')
+  const cast = root.querySelector('.anime-op-splash')
+  const ink = acts.map((_, act) => [...root.querySelectorAll(`[data-a="${act}"]`)])
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const shot = townShot(film, 'town', manual)
+  const teaserCurtain = root.querySelector('#teaserCurtain')
+  const teaserVideo = root.querySelector('#teaserVideo')
+  const teaserSoundBtn = root.querySelector('#teaserSound')
+  const teaserSkipBtn = root.querySelector('#teaserSkip')
+  const teaserDirectBtn = root.querySelector('#teaserDirect')
+  const teaserProgress = root.querySelector('.teaser-bar i')
+  const introTeaserBtn = root.querySelector('#introTeaser')
+  let index = 0, clock = 0, written = -1
+  let hidden = document.hidden, paused = false, closed = false, teaserOpen = false
 
-  let act = 0
-  let clock = 0
-  let manualHold = false
-  const written = [0, 0, 0]
-  const totalChars = ACT_LINES.map((lines) => lines.reduce((sum, s) => sum + s.length, 0))
+  function closeTeaser(goToPrologue = true) {
+    if (!teaserOpen) return
+    teaserOpen = false
+    teaserVideo.pause()
+    teaserCurtain.hidden = true
+    if (goToPrologue) turn(0)
+  }
 
-  const syncLines = (a) => {
-    let rem = written[a]
-    const lines = ACT_LINES[a]
-    for (let l = 0; l < lines.length; l++) {
-      const slice = lines[l].slice(0, Math.max(0, rem))
-      const node = lineEls[a][l]
-      if (node && node.textContent !== slice) node.textContent = slice
-      rem -= lines[l].length
-    }
-    if (a === act) {
-      typeMirror.textContent = lines.join('\n').slice(0, written[a] + lines.length)
+  function openTeaser(tryUnmuted = true) {
+    if (!art.teaser || closed) return
+    teaserOpen = true
+    shot?.suspend(true)
+    teaserCurtain.hidden = false
+    if (!teaserVideo.src) teaserVideo.src = art.teaser
+    teaserVideo.currentTime = 0
+    teaserVideo.muted = !tryUnmuted
+    teaserSoundBtn.hidden = true
+    const playAttempt = teaserVideo.play()
+    if (playAttempt && typeof playAttempt.catch === 'function') {
+      playAttempt.catch(() => {
+        if (!teaserOpen || closed) return
+        teaserVideo.muted = true
+        teaserSoundBtn.hidden = false
+        teaserVideo.play().catch(() => closeTeaser(true))
+      })
     }
   }
 
-  const syncVisuals = () => {
-    root.dataset.act = String(act)
-    root.querySelector('.anime-op-splash').setAttribute('aria-hidden', String(act !== 2))
-
-    const l0 = ACT_LINES[0]
-    root.classList.toggle('doodle-breeze', written[0] >= l0[0].length)
-    root.classList.toggle('doodle-cloud', written[0] >= l0[0].length + Math.min(4, l0[1].length))
-    root.classList.toggle('doodle-ferry', written[0] >= totalChars[0])
-
-    const l1 = ACT_LINES[1]
-    root.classList.toggle('sketch-draw', act >= 2 || written[1] >= l1[0].length + Math.min(4, l1[1].length))
-    root.classList.toggle('title-focus', act >= 2 || written[1] >= totalChars[1] - 4)
-
-    pips.forEach((p, idx) => p.classList.toggle('on', idx === act))
-    replayBtn.hidden = act !== 2
-
-    const doneWriting = written[act] >= totalChars[act]
-    if (act === 2) {
-      nextBtn.textContent = '推门营业　 ›'
-      nextBtn.classList.add('primary-enter')
-    } else {
-      nextBtn.textContent = doneWriting ? '下一幕　 ›' : '写完这页　 ›'
-      nextBtn.classList.remove('primary-enter')
+  if (teaserVideo) {
+    teaserVideo.addEventListener('timeupdate', () => {
+      if (teaserVideo.duration > 0) {
+        teaserProgress.style.width = Math.min(100, (teaserVideo.currentTime / teaserVideo.duration) * 100).toFixed(1) + '%'
+      }
+    })
+    teaserVideo.addEventListener('ended', () => closeTeaser(true))
+    teaserVideo.addEventListener('error', () => closeTeaser(true))
+  }
+  if (teaserSoundBtn) {
+    teaserSoundBtn.onclick = (e) => {
+      e.stopPropagation()
+      teaserVideo.muted = false
+      teaserSoundBtn.hidden = true
+      teaserVideo.play().catch(() => {})
     }
   }
-
-  const goAct = (target, hold = false) => {
-    for (let i = 0; i < target; i++) {
-      written[i] = totalChars[i]
-      syncLines(i)
+  if (teaserSkipBtn) {
+    teaserSkipBtn.onclick = (e) => {
+      e.stopPropagation()
+      closeTeaser(true)
     }
-    act = target
-    clock = 0
-    manualHold = hold
-    syncLines(act)
-    syncVisuals()
   }
-
-  const finishAct = () => {
-    written[act] = totalChars[act]
-    const cfg = ACT_TIMING[act]
-    clock = Math.max(clock, cfg.writeStart + totalChars[act] * cfg.charStep + 0.45)
-    syncLines(act)
-    syncVisuals()
-  }
-
-  const next = () => {
-    sound('paper')
-    if (written[act] < totalChars[act]) {
-      finishAct()
-      return
-    }
-    if (act >= 2) {
+  if (teaserDirectBtn) {
+    teaserDirectBtn.onclick = (e) => {
+      e.stopPropagation()
+      closeTeaser(false)
       exit()
+    }
+  }
+  if (introTeaserBtn) {
+    introTeaserBtn.onclick = (e) => {
+      e.stopPropagation()
+      openTeaser(true)
+    }
+  }
+  if (teaserCurtain) {
+    teaserCurtain.onclick = (e) => {
+      if (e.target.closest('button')) return
+      if (teaserVideo.muted) {
+        teaserVideo.muted = false
+        teaserSoundBtn.hidden = true
+      } else if (teaserVideo.paused) {
+        teaserVideo.play().catch(() => {})
+      } else {
+        teaserVideo.pause()
+      }
+    }
+  }
+
+  // Turning a leaf changes its handwriting. The camera only moves when
+  // leaving the top of the desk for the photos, or the photos for the crew.
+  function render() {
+    const { id, act, seconds, lines, line, lineStarts, step } = scenes[index]
+    if (id === 'title') {
+      shot?.tick(clock)
       return
     }
-    goAct(act + 1, false)
-  }
-
-  nextBtn.onclick = (ev) => {
-    ev.stopPropagation()
-    next()
-  }
-  cutBtn.onclick = (ev) => {
-    ev.stopPropagation()
-    exit()
-  }
-  replayBtn.onclick = (ev) => {
-    ev.stopPropagation()
-    sound('paper')
-    written.fill(0)
-    for (let i = 0; i < 3; i++) syncLines(i)
-    goAct(0, false)
-  }
-  pips.forEach((btn, idx) => {
-    btn.onclick = (ev) => {
-      ev.stopPropagation()
-      sound('paper')
-      written[idx] = 0
-      syncLines(idx)
-      goAct(idx, true)
+    let count = 0
+    for (let l = 0; l < lines.length; l++) {
+      const chars = Math.max(0, Math.floor((clock - lineStarts[l]) / step))
+      count += reduced ? lines[l].length : Math.min(lines[l].length, chars)
     }
-  })
+    const done = count === line.length
+    const sameAct = scenes[index + 1]?.act === act
+    if (act === 2) {
+      const label = (replay ? '返回放映簿' : '推门营业')
+        + (done ? ' · ' + Math.max(1, Math.ceil(seconds - clock)) + ' 秒' : '　›')
+      if (nextBtn.textContent !== label) nextBtn.textContent = label
+    }
+    if (written === count) return
+    const previous = written
+    written = count
+    let left = count
+    for (const [l, text] of lines.entries()) {
+      const part = text.slice(0, Math.max(0, left))
+      if (ink[act][l].textContent !== part) ink[act][l].textContent = part
+      left -= text.length
+    }
+    if (!paused && !hidden && count % 2 && count === previous + 1) sound(act === 1 ? 'pencil' : 'type')
+    if (done) typeMirror.textContent = line
+    if (act !== 2) nextBtn.textContent = done ? (sameAct ? '下一页　 ›' : '下一幕　 ›') : '写完这页　 ›'
 
-  root.onclick = (ev) => {
-    if (ev.target.closest('button')) return
-    next()
+    if (act === 0) {
+      root.classList.toggle('doodle-breeze', count >= lines[0].length)
+      root.classList.toggle('doodle-cloud', count >= lines[0].length + 3)
+      root.classList.toggle('doodle-ferry', id !== 'atlas' || done)
+      const arrives = id === 'company' && count >= lines[0].length + lines[1].length
+      if (arrives && !root.classList.contains('wish-arrived') && !paused) sound('reveal')
+      root.classList.toggle('wish-arrived', arrives)
+    }
+    if (act === 1) {
+      root.classList.toggle('sketch-draw', id !== 'tickets' || count >= 9)
+      const reveal = id === 'destiny' && count > lines[0].length + lines[1].length
+      if (reveal && !root.classList.contains('title-focus') && !paused) sound('stamp')
+      root.classList.toggle('title-focus', reveal || id === 'letters')
+    }
   }
 
-  syncVisuals()
+  function turn(n, carry = 0) {
+    if (closed) return
+    if (n >= scenes.length) return exit()
+    index = Math.max(0, n)
+    const { id, act, line } = scenes[index]
+    const atRiver = id === 'title'
+    clock = carry
+    written = -1
+    root.dataset.act = String(act)
+    root.dataset.shot = id
+    root.classList.toggle('at-river', atRiver)
+    lead.setAttribute('aria-hidden', String(!atRiver))
+    desk.setAttribute('aria-hidden', String(atRiver || act === 2))
+    cast.setAttribute('aria-hidden', String(act !== 2))
+    if (atRiver) {
+      for (const row of ink.flat()) row.textContent = ''
+      root.classList.remove('doodle-breeze', 'doodle-cloud', 'doodle-ferry', 'wish-arrived', 'sketch-draw', 'title-focus')
+      shot?.restart()
+    }
+    // Leave the last river frame in place while it dissolves into the desk.
+    shot?.suspend(!atRiver || paused || hidden)
+    typeMirror.textContent = atRiver ? line : ''
+    replayBtn.hidden = act !== 2
+    nextBtn.classList.toggle('primary-enter', act === 2)
+    pips.forEach((p, a) => {
+      p.classList.toggle('on', a === act)
+      p.setAttribute('aria-pressed', String(a === act))
+    })
+    if (!paused && !hidden && !atRiver) sound(act === 2 ? 'door' : 'paper')
+    render()
+  }
+
+  function next() {
+    if (teaserOpen) return closeTeaser(true)
+    const scene = scenes[index]
+    if (index && written < scene.line.length) {
+      // A click completes the page but still leaves time to read the whole note.
+      clock = scene.completeAt + .01
+      render()
+    } else turn(index + 1)
+  }
+
+  function toggle() {
+    if (teaserOpen) {
+      if (teaserVideo.paused) teaserVideo.play().catch(() => {})
+      else teaserVideo.pause()
+      return
+    }
+    paused = !paused
+    root.classList.toggle('paused', paused)
+    pauseBtn.textContent = paused ? '继续' : '暂停'
+    pauseBtn.setAttribute('aria-pressed', String(paused))
+    shot?.suspend(index !== 0 || paused || hidden)
+  }
+
+  nextBtn.onclick = next
+  cutBtn.onclick = exit
+  pauseBtn.onclick = toggle
+  replayBtn.onclick = () => turn(0)
+  pips.forEach((p, a) => { p.onclick = () => turn(scenes.findIndex(s => s.act === a)) })
+  root.onclick = e => { if (!e.target.closest('button, .teaser-curtain')) next() }
+  turn(0)
+  if (!manual && !replay && art.teaser) openTeaser(true)
 
   return {
-    next,
+    next, toggle, prev: () => (teaserOpen ? closeTeaser(true) : turn(index - 1)),
+    close() {
+      closed = true
+      teaserOpen = false
+      teaserVideo?.pause()
+      if (teaserVideo) teaserVideo.removeAttribute('src')
+      shot?.close()
+    },
+    suspend(value) {
+      hidden = value
+      if (teaserOpen) {
+        if (value) teaserVideo?.pause()
+        else teaserVideo?.play().catch(() => {})
+        return
+      }
+      shot?.suspend(index !== 0 || paused || hidden)
+    },
     tick(dt) {
+      if (closed || paused || hidden || teaserOpen) return
       clock += dt
-      const cfg = ACT_TIMING[act]
-      const targetCount =
-        clock <= cfg.writeStart
-          ? 0
-          : Math.min(totalChars[act], Math.floor((clock - cfg.writeStart) / cfg.charStep))
-
-      if (targetCount > written[act]) {
-        const prev = written[act]
-        written[act] = targetCount
-        if (targetCount % 2 === 1 && targetCount > prev) sound('pencil')
-        syncLines(act)
-      }
-
-      syncVisuals()
-
-      const doneAt = cfg.writeStart + totalChars[act] * cfg.charStep + cfg.holdAfter
-      if (!manualHold && cfg.autoNext && clock >= doneAt && act < 2) {
-        sound('paper')
-        goAct(act + 1, false)
-      }
+      const end = scenes[index].seconds
+      if (clock + 1e-8 >= end) turn(index + 1, Math.max(0, clock - end))
+      else render()
     },
   }
 }

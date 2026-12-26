@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="chibi-svg" viewBox="0 0 100 94" aria-hidden="true">
+    <defs>
+      <filter id="cb-5-happy" x="-20%" y="-20%" width="140%" height="140%">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="2.8" result="thick"/>
+        <feGaussianBlur in="thick" stdDeviation="1.2" result="soft"/>
+        <feComponentTransfer in="soft" result="dil"><feFuncA type="linear" slope="6" intercept="-0.45"/></feComponentTransfer>
+        <feFlood flood-color="#fcf9f1" result="white"/>
+        <feComposite in="white" in2="dil" operator="in" result="outline"/>
+        <feDropShadow in="outline" dx="1" dy="1" stdDeviation="1" flood-color="#1a1216" flood-opacity="0.26" result="edge"/>
+        <feMerge><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <g filter="url(#cb-5-happy)" stroke="#241918" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 81Q13 80 15 55L17 38Q18 14 45 13Q78 8 83 38L85 70Q87 82 73 81Z" fill="#302b45"/>
+    
+    <path d="M21 47C21 29 34 20 50 20S79 29 79 47Q79 76 50 77Q21 76 21 47Z" fill="#ffdec7"/>
+    <g stroke="none">
+      <path d="M31 54 Q37 47 43 54" fill="none" stroke="#241918" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M57 54 Q63 47 69 54" fill="none" stroke="#241918" stroke-width="3.2" stroke-linecap="round"/>
+      <ellipse cx="29" cy="61" rx="6" ry="3.2" fill="#f37c67" opacity="0.65"/>
+      <ellipse cx="71" cy="61" rx="6" ry="3.2" fill="#f37c67" opacity="0.65"/>
+      <path d="M44 63 Q50 70 56 63" fill="none" stroke="#241918" stroke-width="2.6" stroke-linecap="round"/></g>
+    <path d="M20 65C9 30 25 13 46 14Q84 9 81 62L75 70L73 41L65 41L59 33L60 41L47 41L43 32L42 41H27L26 65Z" fill="#29253f"/>
+    <path d="M32 25L29 32M43 22L42 29M53 22L54 28M70 26L72 32" stroke="#595471" stroke-width="3.3"/>
+    <g fill="#fff6e51f" stroke="#2b2028" stroke-width="3.2">
+    <ellipse cx="36.5" cy="53" rx="10.5" ry="10.5"/>
+    <ellipse cx="63.5" cy="53" rx="10.5" ry="10.5"/>
+    <path d="M47 53q3-3 6 0M19 47l7 6M74 53l7-6" fill="none"/>
+  </g>
+    <path d="M28 24A10 10 0 1 0 36 37Q22 39 28 24Z" fill="#ffcc5f" stroke-width="1.8"/>
+    <path d="M35 25L36 29L39 30L36 31L35 34L34 31L31 30L34 29Z" fill="#ffde89" stroke="none"/>
+    <path d="M29 71Q50 78 71 71Q81 82 69 85Q49 89 28 84Q20 79 29 71Z" fill="#922b40"/>
+    <path d="M36 75L37 84M49 77V86M63 75L62 84M28 78Q53 84 73 77" stroke="#e3a269" stroke-width="1.8" fill="none"/></g>
+  </svg>

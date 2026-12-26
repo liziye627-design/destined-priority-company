@@ -1,4 +1,5 @@
 import { placeByKey, shopRooms, shopInside, isPaintedDistrict } from './district.js'
+import { voyage, newDeck, deckHint, deckStations, onDeck } from './voyage.js'
 import {
   residents,
   recipients,
@@ -10,13 +11,16 @@ import {
   observe,
   directions,
   reactInShop,
+  react3DMood,
 } from './town.js'
 import { stations, inside, actions, wishes } from './story.js'
-import { SHOP_DETAIL_INTEL, unlockIntelClue } from './intel.js'
+import { SHOP_DETAIL_INTEL, unlockIntelClue, ensureClueStore } from './intel.js'
+import { noteQuestEvent, creditDuties } from './quests.js'
 
 export function shiftState() {
   return {
     zone: 'room',
+    deck: newDeck(),
     shop: null,
     sodaAt: -10,
     printAt: -10,
@@ -51,6 +55,16 @@ export function shiftState() {
     highFives: 0,
     highFiveAt: -10,
     highFivePos: null,
+    negativeAligned: false,
+    detail: null,
+    camelliaWax: false,
+    clockHushed: false,
+    townRain: null,
+    rainMeet: null,
+    umbrellaTag: null,
+    sharedUmbrella: false,
+    rainHolder: null,
+    playerNote: '',
     doorLockUntil: 0,
     doorWarnUntil: 0,
   }
@@ -61,16 +75,18 @@ export function inventory(s, id) {
   return (
     {
       4: '信纸',
-      5: '热蜡 ' + Math.ceil(s.waxTime) + '秒',
+      5: (s.camelliaWax ? '山茶香蜡 ' : '热蜡 ') + Math.ceil(s.waxTime) + '秒',
       6: '给' + residents[recipients[s.id]]?.name + '的信',
       7: s.world.favor?.item,
+      8: '白山茶花瓣',
+      9: '热茶 ' + Math.ceil(s.deck.timer) + '秒',
     }[id] || ''
   )
 }
 export function orderHint(s) {
   if (s.zone === 'town') return directions(s)
   const carrying = (id) => s.players.some((p) => p.held === id)
-  if (s.sealed) return '回留声机寄出，或去镇上亲手交给' + residents[recipients[s.id]].name
+  if (s.sealed) return '留声机、船邮筒都能寄信，也能亲手交给' + residents[recipients[s.id]].name
   if (carrying(5)) return '封蜡还热，快放到下方封信台！'
   if (s.heating >= 3) return '封蜡煮好了！快去左边取蜡'
   if (s.loose) return '风把信纸吹跑了！空手去找饭团取回'
@@ -81,15 +97,16 @@ export function orderHint(s) {
   return '点下方封信台盖印（两人一起盖得双印章），或继续造景'
 }
 export function runShift(s, { say, cue, halt, finish }) {
+  const ferry = voyage(s, { say, cue, halt, finish })
   const w = s.world,
     has = (id) => s.players.some((p) => p.held === id) || s.pass?.a === id || s.pass?.b === id
   const list = () =>
-    s.shop
+    s.zone === 'ferry' ? deckStations.filter(a => a.key !== 'frame' || ((w.voyage.active || s.deck.free) === 'photo' && !w.voyage.ready)) : s.shop
       ? [...shopRooms[s.shop], ...w.people.filter((n) => n.room === s.shop)]
       : s.zone === 'town'
-        ? [...w.people.filter((n) => !n.room), ...shops]
+        ? [...w.people.filter((n) => !n.room), ...shops, ferry.board]
         : stations
-  const walkable = (x, z) => s.shop ? shopInside(x, z) : s.zone === 'town' ? streetInside(x, z) : inside(x, z)
+  const walkable = (x, z) => s.zone === 'ferry' ? onDeck(x, z) : s.shop ? shopInside(x, z) : s.zone === 'town' ? streetInside(x, z) : inside(x, z)
   const source = (a) => w.favor && (a.counter ? shops[w.favor.source].key === s.shop : shops[w.favor.source] === a)
   function crossThreshold(a) {
     halt()
@@ -97,6 +114,7 @@ export function runShift(s, { say, cue, halt, finish }) {
     const door = entering ? a : placeByKey[s.shop]
     if (entering && a.key === 'post') cue('exposeStreet')
     s.shop = entering ? door.key : null
+    if (s.shop) noteQuestEvent(s, 'shop', s.shop)
     s.detailAt = -10
     s.doorLockUntil = s.t + 0.72
     const outStep = isPaintedDistrict() ? 0.48 : 1.02
@@ -111,6 +129,7 @@ export function runShift(s, { say, cue, halt, finish }) {
     cue('door', { shop: s.shop, entering, doorway: door?.key })
   }
   function change(silent = false) {
+    if (s.zone === 'ferry') return false
     if (s.pass || s.players.some((p) => p.work)) {
       if (!silent || s.t >= s.doorWarnUntil) {
         s.doorWarnUntil = s.t + 2.2
@@ -150,13 +169,29 @@ export function runShift(s, { say, cue, halt, finish }) {
       p.dash = 0
     }
     cue('door', { zone: s.zone })
-    if (s.zone === 'town') s.ttl = 0
+    if (s.zone === 'town') {
+      noteQuestEvent(s, 'town')
+      s.ttl = 0
+      if (w.favor && w.parcel !== null) {
+        const p = [s.players[w.parcel], s.players[1 - w.parcel]].find(p => p.held === null)
+        if (p) {
+          p.held = 7
+          w.parcel = p.i
+          say('取回了' + w.favor.item + '，记得交给' + residents[w.favor.to].name + '。')
+        } else {
+          w.parcel = null
+          say('腾不出手，' + w.favor.item + '已放回原处。')
+        }
+        cue('journal')
+      }
+    }
     else say('回到愿望阁。', 2.2)
     return true
   }
   // Seamless walk-through thresholds: simply walking across an open sunlit doorway
   // enters or leaves the Wish Loft and every town shop with zero button press.
   function checkDoorway(p, moveX, moveZ) {
+    if (s.zone === 'ferry') return false
     if (s.t < s.doorLockUntil || p.work || s.pass) return false
     if (s.zone === 'room') {
       if (moveZ < -0.05 && Math.abs(p.x - -3.85) < 1.18 && p.z <= -4.68) {
@@ -192,6 +227,7 @@ export function runShift(s, { say, cue, halt, finish }) {
   }
   function answer(p, n, cmd) {
     if (
+      s.pass ||
       s.zone !== 'town' ||
       (s.shop || null) !== (n.room || null) ||
       !conversation(s, n, p).choices.some(([id]) => id === cmd)
@@ -209,12 +245,14 @@ export function runShift(s, { say, cue, halt, finish }) {
     if (cmd === 'give' || cmd === 'cancel') for (const a of s.players) if (a.held === 7) a.held = null
     const line = respond(s, n, cmd)
     cue('journal')
-    if (cmd === 'give') cue('finishFavor')
+    if (cmd === 'give') cue('finishFavor', creditDuties(s))
     return line
   }
   function hint(p, a) {
     const k = a.key
+    if (s.zone === 'ferry') return deckHint(s, k)
     if (s.zone === 'town') {
+      if (k === 'board') return '登上晚风号 · G'
       if (a.entrance) return '进入' + a.title
       if (k.startsWith('npc')) return '和' + a.name + '说话'
       if (source(a)) return (has(7) ? '放回' : '领取') + w.favor.item
@@ -226,8 +264,10 @@ export function runShift(s, { say, cue, halt, finish }) {
     if (s.phase !== 'arrange') return a.title + ' · 看玩法'
     if (k === 'paper')
       return s.loose ? '信纸在饭团那儿' : s.paper ? '信纸已备好' : p.held === 4 ? '放回信纸' : '拿一张信纸'
-    if (k === 'wax')
+    if (k === 'wax') {
+      if (p.held === 8 && !s.camelliaWax) return '投入白山茶花瓣 · 熬香蜡'
       return s.wax ? '封蜡已备好' : s.heating >= 3 ? '取热蜡' : s.heating ? '加热中' : '点火煮蜡'
+    }
     if (s.sealed) return '印章已盖好'
     if (p.held !== null) return '放下' + inventory(s, p.held)
     if (s.wax && s.paper && s.effects.length) {
@@ -238,11 +278,19 @@ export function runShift(s, { say, cue, halt, finish }) {
   }
   function use(p, a) {
     const k = a.key
+    if (s.zone === 'ferry') {
+      ferry.use(p, a)
+      return true
+    }
     if (k === 'door' || k === 'home') {
       change()
       return true
     }
     if (s.zone === 'town') {
+      if (k === 'board') {
+        ferry.change(true)
+        return true
+      }
       if (k.startsWith('npc')) {
         halt()
         a.pauseUntil = s.t + 1.38
@@ -255,10 +303,20 @@ export function runShift(s, { say, cue, halt, finish }) {
         return true
       }
       if (a.detail) {
+        const spec = SHOP_DETAIL_INTEL[k]
+        const alreadyKnown = spec ? ensureClueStore(w).includes(spec.clueId) : false
         s.detailAt = s.t
+        noteQuestEvent(s, 'detail', k)
+        if (k === 'fridge' && alreadyKnown && !w.assists?.noodles) {
+          cue('open', 'sodaChoice')
+          return true
+        }
+        if (k === 'tripod' && alreadyKnown && !w.assists?.post) {
+          performAssist('post', 'candid', a)
+          return true
+        }
         cue(k === 'phone' ? 'telephone' : 'paper')
         say(a.detail, 5)
-        const spec = SHOP_DETAIL_INTEL[k]
         if (spec) {
           const clue = unlockIntelClue(s, spec.npcId, spec.clueId)
           if (clue) {
@@ -273,16 +331,21 @@ export function runShift(s, { say, cue, halt, finish }) {
       } else if (source(a)) {
         if (p.held === 7) {
           p.held = null
+          w.parcel = null
+          cue('journal')
           say('东西放回了柜台。')
         } else if (has(7)) say('搭档已经去取了。')
         else if (p.held !== null) say('腾一只手出来。可以按传递键交给搭档。')
         else {
           p.held = 7
+          w.parcel = p.i
+          cue('journal')
           cue('catch')
           say(directions(s))
         }
       } else if (k === 'pier') {
         s.pierBellAt = s.t
+        noteQuestEvent(s, 'pierBell')
         if (s.remaining > 0 && !s.pierBoostUsed) {
           s.pierBoostUsed = true
           s.remaining += 8
@@ -295,6 +358,10 @@ export function runShift(s, { say, cue, halt, finish }) {
       } else if (k === 'bouquet') {
         s.petalsAt = s.t
         const react = reactInShop(s, 'florist', 'bouquet', a)
+        if (ensureClueStore(w).includes('c2_bottle') && !w.assists?.florist) {
+          performAssist('florist', 'peel', a)
+          return true
+        }
         if (!s.floristBlessUsed) {
           s.floristBlessUsed = true
           for (const n of w.people)
@@ -322,6 +389,10 @@ export function runShift(s, { say, cue, halt, finish }) {
         s.fabric = (s.fabric + 1) % 3
         cue('sew')
         const react = reactInShop(s, 'tailor', 'sew', a)
+        if (ensureClueStore(w).includes('c3_pocket') && !w.assists?.tailor) {
+          performAssist('tailor', 'tuck', a)
+          return true
+        }
         if (react) cue('journal')
         say(react || '一朵' + ['山茶红', '湖水蓝', '鹅黄'][s.fabric] + '的布花。祝岚给女儿缝的每条裙子上都有一朵。', 3.8)
       } else if (k === 'print') {
@@ -360,7 +431,17 @@ export function runShift(s, { say, cue, halt, finish }) {
         say('取到信纸。送到下方封信台，或者抛给搭档。')
       }
     } else if (k === 'wax') {
-      if (s.wax || has(5)) say('这一封的蜡已经够了。')
+      if (p.held === 8 && !s.camelliaWax) {
+        p.held = null
+        s.camelliaWax = true
+        if (!s.wax && !s.heating) s.heating = 0.01
+        else if (s.heating > 6.5) s.heating = 5.0
+        if (s.waxTime > 0) s.waxTime = Math.min(14, s.waxTime + 5)
+        unlockIntelClue(s, 2, 'c2_bottle')
+        cue('special', { kind: 'camelliaWax', x: a.x, z: a.z })
+        cue('journal')
+        say('✿ 白山茶花瓣入锅！封蜡香气四溢，热蜡持久且不怕糊锅！', 3.8)
+      } else if (s.wax || has(5)) say('这一封的蜡已经够了。')
       else if (!s.heating) {
         s.heating = 0.01
         cue('start')
@@ -369,10 +450,10 @@ export function runShift(s, { say, cue, halt, finish }) {
       else if (p.held !== null) say('手上还有东西！快交给搭档。')
       else {
         s.heating = 0
-        s.waxTime = 9
+        s.waxTime = s.camelliaWax ? 14 : 9
         p.held = 5
         cue('catch')
-        say('小心烫！九秒内送到下面的封信台。', 1.7)
+        say(s.camelliaWax ? '山茶香蜡盛好啦！十四秒内送到封信台。' : '小心烫！九秒内送到下面的封信台。', 1.9)
       }
     } else if (p.held === 4 || p.held === 5) {
       if (p.held === 4) s.paper = true
@@ -393,7 +474,7 @@ export function runShift(s, { say, cue, halt, finish }) {
         say('双人同心盖印！这封信盖上了金色双印章！', 3.8)
       } else {
         cue('stamp')
-        say('盖好啦！到留声机寄信，或去镇上当面送出。', 4)
+        say('盖好啦！登船投进船邮筒、交给收件人，或用留声机寄出。', 4)
       }
     } else say(orderHint(s))
     return true
@@ -407,10 +488,13 @@ export function runShift(s, { say, cue, halt, finish }) {
     cue('oops', 'wax')
   }
   function tick(dt) {
+    // The two clocks are independent. Deck time never rewinds an already late letter.
+    if (s.zone === 'ferry') return ferry.tick(dt)
     walkTown(s, dt)
     if (s.remaining > 0) {
       const before = s.remaining
-      s.remaining = Math.max(0, s.remaining - dt)
+      const rate = s.clockHushed ? 0.35 : 1
+      s.remaining = Math.max(0, s.remaining - dt * rate)
       if (!s.remaining) {
         s.departed = s.t
         w.replan = true
@@ -425,12 +509,13 @@ export function runShift(s, { say, cue, halt, finish }) {
     }
     if (s.heating > 0) {
       const old = s.heating
+      const burnAt = s.camelliaWax ? 18 : 11
       s.heating += dt
       if (old < 3 && s.heating >= 3) {
         cue('latch')
         say('封蜡冒泡啦！去左边取蜡。', 2)
       }
-      if (s.heating >= 11) accident('糊锅啦！快回蜡炉重新点火。')
+      if (s.heating >= burnAt) accident('糊锅啦！快回蜡炉重新点火。')
     }
     if (s.waxTime > 0 && (s.waxTime -= dt) <= 0) accident('蜡凝住了。回蜡炉再熬一勺。')
   }
@@ -455,5 +540,77 @@ export function runShift(s, { say, cue, halt, finish }) {
       if (s.heating > 0 && s.heating < 3) s.heating = 2.95
     }
   }
-  return { list, walkable, change, checkDoorway, answer, hint, use, tick, addScene }
+  function performAssist(shopKey, variant = 'best', anchor = null) {
+    if (!w.assists) w.assists = { noodles: false, florist: false, post: false, tailor: false }
+    const pos = anchor || shopRooms[shopKey]?.[0] || { x: 0, z: 0 }
+    if (shopKey === 'noodles') {
+      const xz = w.people[5]
+      if (variant === 'iced') {
+        react3DMood(s, 5, 'shock', '🥶 嘶——太冰啦!')
+        xz.reaction = '嘶——冰得牙酸！小红帽小蓝帽故意拿冰镇汽水逗我提神是吧？'
+        xz.reactionUntil = w.elapsed + 8
+        cue('soda')
+        say('许知：「嘶——冰得牙酸！快换瓶常温的橘子汽水来！」', 4.4)
+        return { ok: false, comedic: true, line: xz.reaction }
+      }
+      w.assists.noodles = true
+      unlockIntelClue(s, 5, 'c5_notice')
+      xz.trust = Math.min(9, xz.trust + 1)
+      xz.reaction = '呀，居然是常温不冰的橘子汽水！连瓶身都温温的，你们偷偷看冰柜字条啦？'
+      xz.reactionUntil = w.elapsed + 8.5
+      react3DMood(s, 5, 'happy', '🍊 常温汽水好暖!')
+      observe(s, '实习生悄悄递了一瓶没冰过的常温橘子汽水。', 2)
+      cue('assist', { shop: 'noodles', label: '✦ 现场助攻 · 常温橘子汽水!', x: pos.x, z: pos.z })
+      cue('journal')
+      say('✦ 现场助攻成功！许知接过常温橘子汽水，笑得眉眼都弯起来啦！', 4.4)
+      return { ok: true, line: xz.reaction }
+    }
+    if (shopKey === 'florist') {
+      const atang = w.people[2]
+      w.assists.florist = true
+      unlockIntelClue(s, 2, 'c2_bottle')
+      atang.trust = Math.min(9, atang.trust + 1)
+      atang.reaction = '太机灵啦！悄悄撕掉白山茶价签，妈妈就不会心疼舍不得戴啦✿'
+      atang.reactionUntil = w.elapsed + 8.5
+      react3DMood(s, 2, 'happy', '✿ 价签撕掉啦!')
+      observe(s, '实习生悄悄撕掉了最里头那枝白山茶的价签。', 1)
+      cue('petals', { x: pos.x, z: pos.z, bless: true })
+      cue('assist', { shop: 'florist', label: '✦ 现场助攻 · 撕掉白山茶价签!', x: pos.x, z: pos.z })
+      cue('journal')
+      say('✦ 现场助攻成功！悄悄撕掉白山茶价签，阿棠高兴得直转圈✿', 4.4)
+      return { ok: true, line: atang.reaction }
+    }
+    if (shopKey === 'post') {
+      const cy = w.people[0]
+      w.assists.post = true
+      s.printAt = s.t
+      unlockIntelClue(s, 0, 'c0_glass')
+      cy.trust = Math.min(9, cy.trust + 1)
+      cy.reaction = '喂、快门线怎么响了？！我连头发都没理好就被你们偷拍进去啦！'
+      cy.reactionUntil = w.elapsed + 8.5
+      react3DMood(s, 0, 'shy', '😳 被偷拍脸红逃走!')
+      observe(s, '实习生在拾光照相馆踩下快门线，抓拍到陈屿红着耳尖的样子。', 0)
+      cue('assist', { shop: 'post', label: '✦ 现场助攻 · 踩快门线偷拍合影!', x: pos.x, z: pos.z })
+      cue('streetSnap', { x: pos.x, z: pos.z })
+      cue('journal')
+      say('✦ 现场助攻成功！咔嚓一声抓拍到陈屿脸红偷笑，已收入相纸！', 4.4)
+      return { ok: true, line: cy.reaction }
+    }
+    if (shopKey === 'tailor') {
+      const zl = w.people[3]
+      w.assists.tailor = true
+      unlockIntelClue(s, 3, 'c3_pocket')
+      zl.trust = Math.min(9, zl.trust + 1)
+      zl.reaction = '你们俩手真巧！把这朵山茶红布花悄悄夹进阿棠围裙兜，她明早准会笑出声。'
+      zl.reactionUntil = w.elapsed + 8.5
+      react3DMood(s, 3, 'warm', '♡ 夹进阿棠围裙兜啦')
+      observe(s, '实习生把新缝好的小布花悄悄夹进了阿棠的围裙兜。', 1)
+      cue('assist', { shop: 'tailor', label: '✦ 现场助攻 · 围裙兜藏好布花!', x: pos.x, z: pos.z })
+      cue('journal')
+      say('✦ 现场助攻成功！把新缝的小布花悄悄夹进阿棠围裙兜，祝岚笑得眼角发光！', 4.4)
+      return { ok: true, line: zl.reaction }
+    }
+    return { ok: false }
+  }
+  return { list, walkable, change, checkDoorway, answer, hint, use, tick, addScene, performAssist, ferry }
 }

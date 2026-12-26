@@ -1,4 +1,6 @@
 import { conversation, directions, favors, residents, roomLabel } from './town.js'
+import { trackedDuty } from './duties.js'
+import { deckGoal, deckHint } from './voyage.js'
 import { chibiSticker, moodDoodle } from './chibi.js'
 import {
   castStyle,
@@ -91,13 +93,16 @@ export function journalPage(el, s, on) {
   const allClues = getUnlockedClues(w)
   const unlockedClueCount = allClues.filter((c) => c.unlocked).length
   const endings = endingCollectionSummary(w)
+  const assistCount = Object.values(w.assists || {}).filter(Boolean).length
 
   el.innerHTML =
     '<section class="notebook"><button class="close" data-close>×</button><div class="eyebrow">晚风镇　／　值班手帐　·　心意信息素 ' +
     unlockedClueCount +
     '/' +
     allClues.length +
-    '　·　结局图鉴 ' +
+    '　·　现场助攻 ' +
+    assistCount +
+    '/4　·　结局图鉴 ' +
     endings.count +
     '/' +
     endings.total +
@@ -190,6 +195,11 @@ export function journalPage(el, s, on) {
         : ''
     const cgBtn = actHost.querySelector('.cg-preview-btn')
     if (cgBtn) cgBtn.onclick = () => openCgLightbox(el, pairId)
+    const openPair = document.createElement('button')
+    openPair.className = 'folio-link'
+    openPair.textContent = '看人物志　›'
+    openPair.onclick = () => on('cast' + (pairId + 1))
+    actHost.append(openPair)
   }
 
   cards.forEach((b, i) => {
@@ -198,9 +208,10 @@ export function journalPage(el, s, on) {
   })
   $('news').textContent = w.news + '　（探索店铺物件或找街坊聊聊可捕获「心意信息素」，带回阁楼造景解锁隐藏完美结局与双人 CG）'
   $('dossierClues').innerHTML = `<span class="clue-chip">✦ 已捕获心意信息素 ${unlockedClueCount}/${allClues.length}</span><span class="clue-chip">✎ 面馆冰柜 / 花铺电话 / 照相馆取景框 / 裁缝门框与闲聊皆可获取</span>`
-  $('diaryGoal').textContent = directions(s)
+  const goal = trackedDuty(s)?.next?.hint
+  $('diaryGoal').textContent = goal || (s.zone === 'ferry' ? '晚风号　·　' + deckHint(s, deckGoal(s)) : directions(s))
   const visit = el.querySelector('[data-visit]')
-  visit.textContent = s.shop ? '回到店里　 ›' : s.zone === 'town' ? '回到街上　 ›' : '从圆窗去晚风镇　 ›'
+  visit.textContent = s.zone === 'ferry' ? '回到船上　 ›' : s.shop ? '回到店里　 ›' : s.zone === 'town' ? '回到街上　 ›' : '从圆窗去晚风镇　 ›'
   visit.onclick = () => {
     on('close')
     if (s.zone === 'room') on('visit')
@@ -252,7 +263,7 @@ function runTypewriter(targetEl, fullText, { instant, sound }) {
 }
 
 // Reference #2: Two-Character Hand-Torn Paper Duo Stage + Live Agent Banter + Unlockable Duo CG!
-function mountDuoStage(el, s, chat, on, { duo, sound, instant, onRecordDuo, onPersist }) {
+function mountDuoStage(el, s, chat, on, { duo, sound, instant, onRecordDuo, onPersist, onMood }) {
   const { pair, skit, tag } = duo
   const leftId = pair * 2,
     rightId = pair * 2 + 1
@@ -416,6 +427,9 @@ function mountDuoStage(el, s, chat, on, { duo, sound, instant, onRecordDuo, onPe
           liveEngineNote = '✦ ' + res.engineLabel
           onRecordDuo?.(pair, tag || 'pair' + pair, unlockedMemo)
           onPersist?.()
+          for (const b of res.beats) {
+            if (b.mood && b.mood !== 'idle') onMood?.(b.who, b.mood)
+          }
           queue = [...queue, ...res.beats]
           cursor = queue.length - res.beats.length
           renderBeat()
@@ -512,7 +526,7 @@ export function dialoguePage(el, s, chat, on, opts = {}) {
   const { n, p } = chat
   if (opts.duo) return mountDuoStage(el, s, chat, on, opts)
 
-  const { reply, lastChoice = '', mood = 'idle', expr = 'idle', sound, instant, onPersist } = opts
+  const { reply, lastChoice = '', mood = 'idle', expr = 'idle', sound, instant, onPersist, onMood } = opts
   const talk = conversation(s, n, p)
   const initial = reply || talk.line
   const st = castStyle[n.i]
@@ -695,6 +709,9 @@ export function dialoguePage(el, s, chat, on, opts = {}) {
       }
       if (question || res.mood !== 'idle') {
         applyLiveMood(res.mood, res.expr)
+        if (['shy', 'shock', 'happy', 'warm'].includes(res.mood)) {
+          onMood?.(n.i, res.mood)
+        }
       }
       if (res.suggestions?.length) renderChips(res.suggestions)
 

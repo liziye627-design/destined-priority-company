@@ -43,97 +43,126 @@ function eyes(expr, skinBlush = '#f59e8d') {
     <path d="M45 64 Q50 68 55 64" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>`
 }
 
-function glasses(color, thickness = 2) {
-  return `
-    <circle cx="37" cy="53" r="10.5" fill="rgba(255,255,255,0.18)" stroke="${color}" stroke-width="${thickness}"/>
-    <circle cx="63" cy="53" r="10.5" fill="rgba(255,255,255,0.18)" stroke="${color}" stroke-width="${thickness}"/>
-    <path d="M47.5 53 Q50 51 52.5 53" fill="none" stroke="${color}" stroke-width="${thickness}"/>`
+function face(id, expr) {
+  const skin = ['#ffd7b4', '#ffe0c6', '#ffcfaa', '#f5c5a2', '#e8a16d', '#ffdec7'][id]
+  const freckles = [2, 4].includes(id)
+    ? `<path d="M27 59h.2m4 1h.2m3-2h.2M66 58h.2m3 2h.2m4-1h.2" stroke="#aa5134" stroke-width="1.9"/>` : ''
+  const ears = ![2, 5].includes(id)
+    ? `<g fill="${id === 0 ? '#f29778' : skin}"><circle cx="22" cy="54" r="6"/><circle cx="78" cy="54" r="6"/></g>` : ''
+  const happy = expr === 'happy' || (expr === 'idle' && id === 2)
+  const smile = expr === 'happy' && [2, 4].includes(id)
+    ? `<path d="M42 62Q50 65 58 62C57 74 43 74 42 62Z" fill="#9c3a42" stroke-width="2.1"/>
+       <path d="M46 69Q50 66 54 69" stroke="#ff998b" stroke-width="2"/>` : ''
+  return `${ears}
+    <path d="M21 47C21 29 34 20 50 20S79 29 79 47Q79 76 50 77Q21 76 21 47Z" fill="${skin}"/>
+    <g stroke="none">${eyes(happy ? 'happy' : expr, id === 4 ? '#d8553b' : '#f37c67')}${freckles}</g>${smile}`
 }
 
+function glasses(low) {
+  const [cy, ry] = low ? [57, 5.7] : [53, 10.5]
+  return `<g fill="#fff6e51f" stroke="${low ? '#985820' : '#2b2028'}" stroke-width="${low ? 2 : 3.2}">
+    <ellipse cx="36.5" cy="${cy}" rx="10.5" ry="${ry}"/>
+    <ellipse cx="63.5" cy="${cy}" rx="10.5" ry="${ry}"/>
+    <path d="M47 ${cy}q3-3 6 0M19 ${cy-6}l7 6M74 ${cy}l7-6" fill="none"/>
+  </g>`
+}
+
+// Preserve the full-size dolls' distinctions at the size of a dialogue tag.
+// Hair, clothing and props frame the four expressions and never cover the mouth.
 const specs = [
-  // 0: 陈屿 - messy fluffy dark hair, denim collar hint
   (expr) => `
-    <path d="M18 52 C14 26 30 13 50 13 C70 13 86 26 82 52 C82 62 76 68 72 68 L28 68 C24 68 18 62 18 52 Z" fill="#2b2730" stroke="${INK}" stroke-width="3"/>
-    <path d="M45 13 Q49 4 56 11 Q62 6 63 14" fill="#2b2730" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>
-    <circle cx="22" cy="55" r="5.5" fill="#fde3cb" stroke="${INK}" stroke-width="2.6"/>
-    <circle cx="78" cy="55" r="5.5" fill="#fde3cb" stroke="${INK}" stroke-width="2.6"/>
-    <path d="M24 44 C24 28 36 22 50 22 C64 22 76 28 76 44 C76 65 65 77 50 77 C35 77 24 65 24 44 Z" fill="#fde3cb" stroke="${INK}" stroke-width="2.8"/>
-    <path d="M23 45 C25 27 37 19 50 19 C64 19 75 27 77 45 L72 39 L67 47 L60 36 L52 46 L46 35 L37 47 L31 38 Z" fill="#2b2730" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
-    ${eyes(expr)}
-    <path d="M35 76 L45 84 L55 84 L65 76" fill="#3a5a80" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`,
+    <path fill="#446892" d="M28 80Q28 68 50 67T72 80L52 86H45Z"/>
+    <path fill="#fff0cf" d="M40 72L48 85H53L60 72"/>
+    <path d="M36 74L40 83M64 74L60 83" stroke="#af4231" stroke-width="5"/>
+    <path fill="#342b3b" d="M19 58L10 43L16 44Q10 34 21 29L16 28Q27 13 43 17Q37 10 31 11Q40 6 48 14Q58 2 68 11Q60 9 55 16Q75 15 84 33L80 33L90 44L81 43L79 62"/>
+    ${face(0, expr)}
+    <path fill="#342b3b" d="M18 46Q12 19 42 17Q63 10 78 31L81 49L72 38L70 44L62 30Q60 41 48 46L51 34Q42 45 28 48L33 38L22 53Z"/>
+    <path fill="none" d="M23 33Q28 25 40 23M45 24L50 22M64 23L70 28" stroke="#746176" stroke-width="3.2"/>
+    <path d="M31 47L41 45M60 44L66 44" stroke-width="2"/>`,
 
-  // 1: 林夏 - chestnut high ponytail + coral ribbon
   (expr) => `
-    <path d="M68 20 C84 12 94 26 88 46 C84 55 77 56 72 48 Z" fill="#6b4534" stroke="${INK}" stroke-width="2.8"/>
-    <path d="M64 18 L79 12 L75 25 L85 31 L69 27 Z" fill="#e57f73" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/>
-    <path d="M20 50 C18 24 33 15 50 15 C67 15 80 25 79 50 C78 65 72 72 68 72 L32 72 C26 72 21 64 20 50 Z" fill="#6b4534" stroke="${INK}" stroke-width="2.8"/>
-    <path d="M25 46 C25 28 36 23 50 23 C64 23 75 28 75 46 C75 66 64 77 50 77 C36 77 25 66 25 46 Z" fill="#fee6d2" stroke="${INK}" stroke-width="2.8"/>
-    <path d="M23 47 C24 27 36 18 50 18 C64 18 76 27 77 47 L71 39 L65 46 L56 35 L49 45 L41 35 L33 46 L28 39 Z" fill="#6b4534" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
-    ${eyes(expr)}
-    <path d="M36 77 Q50 84 64 77" fill="#f5e6cc" stroke="${INK}" stroke-width="2.4"/>`,
+    <path fill="#7e4130" d="M45 20C29 1 8 17 12 40Q15 58 6 62Q11 66 19 61L15 69Q29 67 31 43Z"/>
+    <path fill="#fff0ce" d="M31 80Q33 67 50 68T69 80L50 85Z"/>
+    <path stroke="#c8563f" stroke-width="3" d="M34 77L50 82L66 77" fill="none"/>
+    <path fill="#80412c" d="M21 63C11 48 17 13 50 14Q91 15 78 65Z"/>
+    ${face(1, expr)}
+    <path fill="#924c31" d="M23 66Q13 51 20 35Q25 13 53 15Q87 16 79 58L83 64Q74 63 73 46L70 36L62 41L60 32Q58 40 52 44L47 32Q43 41 36 43L37 34Q33 42 26 43Q21 51 23 66"/>
+    <path fill="#ef4a35" d="M29 19Q12 7 10 19L13 30Q19 33 30 25Q38 32 47 25L47 11Q39 8 29 19Z"/>
+    <path d="M23 24Q15 31 7 35L10 40Q18 39 26 25" fill="#ff6749"/>
+    <circle cx="29" cy="22" r="5" fill="#ff7552" stroke-width="2.2"/>
+    <path d="M26 30L34 36" stroke="#ff8562" stroke-width="3.6"/>`,
 
-  // 2: 阿棠 - fluffy bob + white camellia flower tucked in hair
   (expr) => `
-    <path d="M16 56 C14 28 30 15 50 15 C70 15 86 28 84 56 C84 71 76 76 68 74 L32 74 C24 76 16 71 16 56 Z" fill="#6d4732" stroke="${INK}" stroke-width="2.8"/>
-    <path d="M26 48 C26 30 37 24 50 24 C63 24 74 30 74 48 C74 66 63 77 50 77 C37 77 26 66 26 48 Z" fill="#fee5cf" stroke="${INK}" stroke-width="2.8"/>
-    <path d="M23 46 C26 26 38 19 50 19 C63 19 74 26 77 46 L68 38 L61 45 L51 35 L43 45 L34 38 Z" fill="#6d4732" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
-    ${eyes(expr === 'idle' ? 'happy' : expr)}
-    <g transform="translate(74,29)">
-      <circle cx="0" cy="-7" r="5.5" fill="#fffdf6" stroke="${INK}" stroke-width="1.9"/>
-      <circle cx="6.5" cy="-2" r="5.5" fill="#fffdf6" stroke="${INK}" stroke-width="1.9"/>
-      <circle cx="4" cy="5.5" r="5.5" fill="#fffdf6" stroke="${INK}" stroke-width="1.9"/>
-      <circle cx="-4" cy="5.5" r="5.5" fill="#fffdf6" stroke="${INK}" stroke-width="1.9"/>
-      <circle cx="-6.5" cy="-2" r="5.5" fill="#fffdf6" stroke="${INK}" stroke-width="1.9"/>
-      <circle cx="0" cy="0" r="3.6" fill="#f3b843" stroke="${INK}" stroke-width="1.6"/>
+    <path d="M31 80Q33 68 52 65L68 81L47 86Z" fill="#438261"/>
+    <path d="M38 73L42 82M62 73L58 82" stroke="#f9c25c" stroke-width="3.8"/>
+    <path d="M12 52C8 29 26 14 50 14Q85 11 87 52Q85 63 93 63Q91 76 78 73Q71 81 61 74H38Q26 81 23 74Q10 76 7 65Q15 66 12 52Z" fill="#ac542e"/>
+    ${face(2, expr)}
+    <path fill="#ab522d" d="M20 58Q13 40 26 29Q55-1 78 29Q85 40 79 64L74 47L71 36L65 41L57 31Q55 41 47 43L48 34Q43 41 34 41L36 34L25 43Z"/>
+    <path fill="none" stroke="#e5894b" stroke-width="3.6" d="M44 24Q58 16 70 29M18 53Q21 61 15 67M82 54Q80 64 86 65"/>
+    <path d="M24 37Q7 34 11 18Q22 17 24 37Q21 21 34 12Q38 30 24 37" fill="#558657"/>
+    <path fill="#fffbea" d="M16 29Q17 20 25 23Q32 20 35 29Q43 33 35 40Q34 48 25 45Q17 48 15 41Q6 34 16 29Z" stroke-width="2"/>
+    <path d="M18 33Q21 26 29 31Q35 38 24 40" fill="none" stroke="#e4bd89" stroke-width="2"/>
+    <circle cx="24" cy="35" r="4.3" fill="#ffbd47" stroke-width="1.5"/>`,
+
+  (expr) => `
+    <path d="M30 80Q39 67 65 68L71 81L53 86Z" fill="#874c70"/>
+    <path d="M38 75L54 83L61 77" stroke="#f4b793" fill="none" stroke-width="2.3"/>
+    <circle cx="22" cy="59" r="14" fill="#4e394d"/>
+    <path d="M9 42L34 56" stroke="#653a27" stroke-width="4"/>
+    <path d="M11 42V53" stroke="#f9c451" stroke-width="2"/>
+    <circle cx="11" cy="54" r="3.8" fill="#fff2d0" stroke-width="2"/>
+    <path d="M19 54Q10 17 45 13Q79 10 83 43L79 56Z" fill="#50394c"/>
+    ${face(3, expr)}
+    <path fill="#50394c" d="M21 50Q11 22 43 14Q70 8 80 36L78 50Q69 39 52 27Q37 42 21 50Z"/>
+    <path d="M22 42Q37 35 46 23M57 22L77 39" fill="none" stroke="#d6bfc0" stroke-width="4"/>
+    <path d="M20 36L31 27M65 20L76 30" fill="none" stroke="#ab909d" stroke-width="2.5"/>
+    <circle cx="21" cy="63" r="3.2" fill="#fff8d9" stroke-width="2"/>
+    <circle cx="79" cy="63" r="3.2" fill="#fff8d9" stroke-width="2"/>
+    ${glasses(true)}`,
+
+  (expr) => `
+    <path d="M28 80Q33 70 45 68L73 78L55 85Z" fill="#345883"/>
+    <path d="M30 73L43 79L36 87L50 82L63 85L57 77L69 72Z" fill="#ff8c29"/>
+    ${face(4, expr)}
+    <path d="M19 49Q15 21 50 21T81 49L72 38L66 42L60 36L34 42L29 38Z" fill="#30232c"/>
+    <path d="M30 46L41 44M59 45L69 43" stroke-width="3.5"/>
+    <g transform="rotate(-5 50 32)">
+      <path d="M19 36L12 25C10 7 85 3 88 22L82 35Z" fill="#284775"/>
+      <path d="M18 32Q49 26 82 32V36Q64 46 22 39Z" fill="#182a48"/>
+      <path d="M19 34Q50 29 81 34" stroke="#ffdea1" stroke-width="3.5" fill="none"/>
+      <g stroke="#ffc955" fill="none" stroke-width="2.6">
+        <circle cx="50" cy="16" r="2.4"/><path d="M50 19V28M46 21H54M43 24Q50 33 57 24"/>
+      </g>
     </g>`,
 
-  // 3: 祝岚 - neat low bun with silver wisps + gold round glasses
   (expr) => `
-    <circle cx="76" cy="58" r="12" fill="#3f3a44" stroke="${INK}" stroke-width="2.8"/>
-    <path d="M21 48 C21 24 35 16 50 16 C65 16 79 24 79 48 C79 62 72 70 66 71 L34 71 C28 70 21 62 21 48 Z" fill="#3f3a44" stroke="${INK}" stroke-width="2.8"/>
-    <path d="M26 48 C26 30 37 24 50 24 C63 24 74 30 74 48 C74 66 63 77 50 77 C37 77 26 66 26 48 Z" fill="#fae0c8" stroke="${INK}" stroke-width="2.8"/>
-    <path d="M24 44 C26 25 38 19 50 21 C62 19 74 25 76 44 C69 32 58 29 50 27 C42 29 31 32 24 44 Z" fill="#3f3a44" stroke="${INK}" stroke-width="2.5"/>
-    <path d="M35 23 Q44 26 47 32 M64 24 Q57 27 54 32" fill="none" stroke="#d5d3dc" stroke-width="2.2" stroke-linecap="round"/>
-    ${eyes(expr, '#e9998a')}
-    ${glasses('#b5893e', 2.1)}
-    <path d="M37 76 L50 83 L63 76" fill="#6f5578" stroke="${INK}" stroke-width="2.3"/>`,
-
-  // 4: 周野 - navy ferry cap + warm tanned skin + orange neckerchief
-  (expr) => `
-    <path d="M24 46 C24 28 36 23 50 23 C64 23 76 28 76 46 C76 66 64 77 50 77 C36 77 24 66 24 46 Z" fill="#ecc098" stroke="${INK}" stroke-width="2.8"/>
-    <circle cx="22" cy="54" r="5" fill="#ecc098" stroke="${INK}" stroke-width="2.5"/>
-    <circle cx="78" cy="54" r="5" fill="#ecc098" stroke="${INK}" stroke-width="2.5"/>
-    <path d="M22 39 C22 25 35 20 50 20 C65 20 78 25 78 39 Z" fill="#24222b" stroke="${INK}" stroke-width="2.4"/>
-    <path d="M18 33 C20 14 34 9 50 9 C66 9 80 14 82 33 Z" fill="#2c496e" stroke="${INK}" stroke-width="2.8"/>
-    <path d="M16 33 Q50 26 84 33 Q50 40 16 33 Z" fill="#1d324d" stroke="${INK}" stroke-width="2.6"/>
-    <circle cx="50" cy="21" r="3.6" fill="#f0c15a" stroke="${INK}" stroke-width="1.6"/>
-    ${eyes(expr, '#e28868')}
-    <path d="M37 76 L50 86 L63 76 Z" fill="#e67e30" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`,
-
-  // 5: 许知 - straight dark bob + round black glasses + burgundy scarf
-  (expr) => `
-    <path d="M17 58 C16 26 31 15 50 15 C69 15 84 26 83 58 C83 74 76 80 68 78 L32 78 C24 80 17 74 17 58 Z" fill="#23232c" stroke="${INK}" stroke-width="2.8"/>
-    <path d="M26 48 C26 30 37 24 50 24 C63 24 74 30 74 48 C74 65 63 75 50 75 C37 75 26 65 26 48 Z" fill="#fde5d1" stroke="${INK}" stroke-width="2.8"/>
-    <path d="M24 44 C26 24 37 19 50 19 C63 19 74 24 76 44 L70 40 L63 42 L55 39 L47 42 L38 39 L30 42 Z" fill="#23232c" stroke="${INK}" stroke-width="2.4"/>
-    ${eyes(expr)}
-    ${glasses('#2b2528', 2.2)}
-    <rect x="27" y="70" width="46" height="15" rx="7" fill="#8b2f35" stroke="${INK}" stroke-width="2.5"/>
-    <path d="M35 71 L35 84 M50 71 L50 84 M65 71 L65 84" stroke="#681f25" stroke-width="1.8"/>`,
+    <path d="M24 81Q13 80 15 55L17 38Q18 14 45 13Q78 8 83 38L85 70Q87 82 73 81Z" fill="#302b45"/>
+    ${face(5, expr)}
+    <path d="M20 65C9 30 25 13 46 14Q84 9 81 62L75 70L73 41L65 41L59 33L60 41L47 41L43 32L42 41H27L26 65Z" fill="#29253f"/>
+    <path d="M32 25L29 32M43 22L42 29M53 22L54 28M70 26L72 32" stroke="#595471" stroke-width="3.3"/>
+    ${glasses(false)}
+    <path d="M28 24A10 10 0 1 0 36 37Q22 39 28 24Z" fill="#ffcc5f" stroke-width="1.8"/>
+    <path d="M35 25L36 29L39 30L36 31L35 34L34 31L31 30L34 29Z" fill="#ffde89" stroke="none"/>
+    <path d="M29 71Q50 78 71 71Q81 82 69 85Q49 89 28 84Q20 79 29 71Z" fill="#922b40"/>
+    <path d="M36 75L37 84M49 77V86M63 75L62 84M28 78Q53 84 73 77" stroke="#e3a269" stroke-width="1.8" fill="none"/>`,
 ]
 
 export function chibiSticker(id, expr = 'idle') {
   const draw = specs[id] || specs[0]
-  return `<svg class="chibi-svg" viewBox="0 0 100 94" aria-hidden="true">
+  const filter = 'cb-' + id + '-' + expr
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="chibi-svg" viewBox="0 0 100 94" aria-hidden="true">
     <defs>
-      <filter id="cb-${id}" x="-20%" y="-20%" width="140%" height="140%">
-        <feMorphology in="SourceAlpha" operator="dilate" radius="4.2" result="dil"/>
+      <filter id="${filter}" x="-20%" y="-20%" width="140%" height="140%">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="2.8" result="thick"/>
+        <feGaussianBlur in="thick" stdDeviation="1.2" result="soft"/>
+        <feComponentTransfer in="soft" result="dil"><feFuncA type="linear" slope="6" intercept="-0.45"/></feComponentTransfer>
         <feFlood flood-color="#fcf9f1" result="white"/>
         <feComposite in="white" in2="dil" operator="in" result="outline"/>
-        <feDropShadow dx="1.5" dy="2.2" stdDeviation="1.4" flood-color="#1a1216" flood-opacity="0.35"/>
-        <feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+        <feDropShadow in="outline" dx="1" dy="1" stdDeviation="1" flood-color="#1a1216" flood-opacity="0.26" result="edge"/>
+        <feMerge><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge>
       </filter>
     </defs>
-    <g filter="url(#cb-${id})">${draw(expr)}</g>
+    <g filter="url(#${filter})" stroke="${INK}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">${draw(expr)}</g>
   </svg>`
 }
 

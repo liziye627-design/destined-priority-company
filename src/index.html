@@ -15,12 +15,25 @@
           <i class="cord"></i>
           <div id="emblem"></div>
           <div><small id="chapter">江城 · 初雨</small><b id="objective">听见心愿</b></div>
+          <button id="dutyOpen" data-open="register" aria-label="打开值班单" title="心愿、街坊与轮渡委托">值班单</button>
         </div>
         <div id="dispatch">
           <div id="clock"></div>
           <div id="recipe"></div>
         </div>
+        <div id="specialBar"></div>
+        <button id="shiftPin" type="button" title="八班排班簿 · 有空再拍" hidden></button>
+        <aside id="questTracker" aria-label="当前任务追踪"></aside>
+        <div id="questToast" hidden></div>
         <nav id="tools">
+          <button id="questBtn" data-open="quests" title="任务看板、值班单与小游戏 · K" aria-label="任务看板、值班单与小游戏">
+            <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" />
+              <path d="M9 3v3h6V3M8 11l2 2 4-4M8 16h8" /></svg><span id="questBadge"></span>
+          </button>
+          <button data-open="archive" title="剧情回看 · T" aria-label="剧情回看">
+            <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/>
+              <path d="M9.5 8.5l6 3.5-6 3.5zM5 5v14M19 5v14"/></svg>
+          </button>
           <button id="scenery" data-open="scenery" title="看风景 · V" aria-label="看风景">
             <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" />
               <circle cx="8" cy="9" r="2" /><path d="M2 18l6-5 3 2 5-6 6 7" /></svg>
@@ -28,7 +41,7 @@
           <button id="itinerary" data-open="diary" title="居民手帐 · J" aria-label="居民手帐">
             <svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17" /></svg>
           </button>
-          <button aria-label="员工手册" title="员工手册 · C" data-open="cast">
+          <button aria-label="角色册" title="角色册 · 愿望阁与江岸街坊 · C" data-open="cast">
             <svg viewBox="0 0 24 24">
               <path d="M3 6Q12 -2 21 6L22 10Q12 14 2 10ZM12 3V1M5 12v3a7 7 0 0 0 14 0v-3M9 15v1m6-1v1" />
             </svg>
@@ -62,7 +75,7 @@
           <button class="keys red" data-player="0">
             <i>1</i><kbd>WASD</kbd>走 <kbd>E</kbd>互动 <kbd>Q</kbd>抛 <kbd>Shift</kbd>冲
           </button>
-          <div id="guide"></div>
+          <button type="button" id="guide"></button>
           <button class="keys blue" data-player="1">
             <i>2</i><kbd>↑←↓→</kbd>走 <kbd>↵</kbd>互动 <kbd>.</kbd>抛 <kbd>/</kbd>冲
           </button>

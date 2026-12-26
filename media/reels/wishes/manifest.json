@@ -1,0 +1,141 @@
+{
+  "film": "晚风镇·三封心愿·44秒·480p.mp4",
+  "duration": 44,
+  "frames": 1056,
+  "rate": 24,
+  "sha256": "018a14f2380dc94003986de419472895657481d915d69624e29b7ab18a8fefaa",
+  "program": [
+    {
+      "key": "mirror",
+      "name": "镜头之外",
+      "at": 0,
+      "duration": 20,
+      "file": "镜头之外·20秒·480p.mp4",
+      "frames": 480,
+      "audioSha256": "dfbbc30e79753a60600e5f8dc57c97d7b52ef58f5768f12a13f1d3fcfc615533",
+      "sha256": "4403cf844c06191044857fd46060d595c447fd59e75776a33a9c8a55f5324a52",
+      "masterSha256": "90fdae6f982799184f537560ffdf70fb0efbf03d27381669795d47d8b3978295",
+      "fallbackSha256": "5279fea1d24d8c75a12cc3dfa23e0ef9533eb066a312ef97e73f20be2cef2f8d",
+      "narrationSha256": "2dc69da84992cfa5f2d3b09706e21755525e50f69b17a5a85af9249577c6d299",
+      "cues": [
+        [
+          0,
+          5.54,
+          "林夏",
+          "他总是说，落日很好看。"
+        ],
+        [
+          5.62,
+          9.1,
+          "林夏",
+          "可我翻遍了四年的照片，才发现，"
+        ],
+        [
+          9.18,
+          13.06,
+          "林夏",
+          "我们好像没有一张合照。"
+        ],
+        [
+          13.14,
+          16.08,
+          "林夏",
+          "他一直在拍我。"
+        ],
+        [
+          16.16,
+          19.92,
+          "林夏",
+          "而我，也一直在画他。"
+        ]
+      ],
+      "compilationCorrelation": 0.999996
+    },
+    {
+      "key": "flower",
+      "name": "留给妈妈的春天",
+      "at": 20,
+      "duration": 12,
+      "file": "留给妈妈的春天·12秒·480p.mp4",
+      "frames": 288,
+      "audioSha256": "a330a5e9d0de1ce2b6679baebafa85fe606db2b1df08d44664e6ae2c7cb8e4f4",
+      "sha256": "cc8c0b540fb1ab01efc0022d6ff733fd454bd35ff48f0fa46222820ab8f91936",
+      "masterSha256": "6ad2ca5e79d780afffd5d10f478d93bf240a069bee4ff5dcd35365fc17f28f55",
+      "fallbackSha256": "42d552cc19a5b79ba8f044ee54ca7f3f181066761939575901b0bb55e08f3c4e",
+      "narrationSha256": "9405951b7195973245676a38e200715b8cdc112fa76caf03767e0a64609be195",
+      "cues": [
+        [
+          0,
+          3.81,
+          "阿棠",
+          "小时候，她把最好看的花别在我头上。"
+        ],
+        [
+          3.89,
+          5.86,
+          "阿棠",
+          "我问她最喜欢哪一种，"
+        ],
+        [
+          5.94,
+          7.89,
+          "阿棠",
+          "她说都好看。"
+        ],
+        [
+          7.97,
+          9.23,
+          "阿棠",
+          "今天我才知道，"
+        ],
+        [
+          9.31,
+          11.92,
+          "阿棠",
+          "她在书里藏了朵白山茶。"
+        ]
+      ],
+      "compilationCorrelation": 0.999994
+    },
+    {
+      "key": "moon",
+      "name": "留一盏灯",
+      "at": 32,
+      "duration": 12,
+      "file": "留一盏灯·12秒·480p.mp4",
+      "frames": 288,
+      "audioSha256": "62d62461123234a4b525d16cdcd9edd14fc46eb1aaf73888ce0ea4d237991236",
+      "sha256": "7c94b24c143212462b32d135462e51762c24d0e32ea1049e2b961673fd81d904",
+      "masterSha256": "7c2f04b792971c0b1f60672fda5d3863eda7e54e6ca3f245622b4bcbdce23268",
+      "fallbackSha256": "cdfcdde05688f1a05c0b1fc96741d99034cb4333475a685b2128eebf1ee92fd3",
+      "narrationSha256": "af8e952956fb219f9ad88a9fec48f4a0649c0142acaf013bcafc3b5c93462560",
+      "cues": [
+        [
+          0,
+          3.92,
+          "许知",
+          "今晚的轮渡，还是最后一班。"
+        ],
+        [
+          4,
+          7.86,
+          "许知",
+          "倒影里有个人，看起来很累。"
+        ],
+        [
+          7.94,
+          9.71,
+          "许知",
+          "我想对那个人说，"
+        ],
+        [
+          9.79,
+          11.92,
+          "许知",
+          "今天，就到这里吧。"
+        ]
+      ],
+      "compilationCorrelation": 0.999995
+    }
+  ]
+}

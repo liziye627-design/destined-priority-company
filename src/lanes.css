@@ -121,6 +121,7 @@
   background: #ffefd4ef;
   color: #392622;
   border: 0.083cqw solid #835b3c99;
+  pointer-events: none;
 }
 .in-town #targets .spot .star {
   pointer-events: none;

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="chibi-svg" viewBox="0 0 100 94" aria-hidden="true">
+    <defs>
+      <filter id="cb-1-shy" x="-20%" y="-20%" width="140%" height="140%">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="2.8" result="thick"/>
+        <feGaussianBlur in="thick" stdDeviation="1.2" result="soft"/>
+        <feComponentTransfer in="soft" result="dil"><feFuncA type="linear" slope="6" intercept="-0.45"/></feComponentTransfer>
+        <feFlood flood-color="#fcf9f1" result="white"/>
+        <feComposite in="white" in2="dil" operator="in" result="outline"/>
+        <feDropShadow in="outline" dx="1" dy="1" stdDeviation="1" flood-color="#1a1216" flood-opacity="0.26" result="edge"/>
+        <feMerge><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <g filter="url(#cb-1-shy)" stroke="#241918" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#7e4130" d="M45 20C29 1 8 17 12 40Q15 58 6 62Q11 66 19 61L15 69Q29 67 31 43Z"/>
+    <path fill="#fff0ce" d="M31 80Q33 67 50 68T69 80L50 85Z"/>
+    <path stroke="#c8563f" stroke-width="3" d="M34 77L50 82L66 77" fill="none"/>
+    <path fill="#80412c" d="M21 63C11 48 17 13 50 14Q91 15 78 65Z"/>
+    <g fill="#ffe0c6"><circle cx="22" cy="54" r="6"/><circle cx="78" cy="54" r="6"/></g>
+    <path d="M21 47C21 29 34 20 50 20S79 29 79 47Q79 76 50 77Q21 76 21 47Z" fill="#ffe0c6"/>
+    <g stroke="none">
+      <ellipse cx="37" cy="53" rx="3.4" ry="4.4" fill="#241918"/>
+      <circle cx="38.2" cy="51.5" r="1.2" fill="#fff"/>
+      <ellipse cx="63" cy="53" rx="3.4" ry="4.4" fill="#241918"/>
+      <circle cx="64.2" cy="51.5" r="1.2" fill="#fff"/>
+      <path d="M31 45 L41 47 M69 45 L59 47" stroke="#241918" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="29" cy="60" rx="7.2" ry="4" fill="#f27a72" opacity="0.72"/>
+      <ellipse cx="71" cy="60" rx="7.2" ry="4" fill="#f27a72" opacity="0.72"/>
+      <path d="M25 61 L28 58 M29 62 L32 59 M68 61 L71 58 M72 62 L75 59" stroke="#d9534f" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M46 65 Q50 62 54 65" fill="none" stroke="#241918" stroke-width="2.3" stroke-linecap="round"/></g>
+    <path fill="#924c31" d="M23 66Q13 51 20 35Q25 13 53 15Q87 16 79 58L83 64Q74 63 73 46L70 36L62 41L60 32Q58 40 52 44L47 32Q43 41 36 43L37 34Q33 42 26 43Q21 51 23 66"/>
+    <path fill="#ef4a35" d="M29 19Q12 7 10 19L13 30Q19 33 30 25Q38 32 47 25L47 11Q39 8 29 19Z"/>
+    <path d="M23 24Q15 31 7 35L10 40Q18 39 26 25" fill="#ff6749"/>
+    <circle cx="29" cy="22" r="5" fill="#ff7552" stroke-width="2.2"/>
+    <path d="M26 30L34 36" stroke="#ff8562" stroke-width="3.6"/></g>
+  </svg>
