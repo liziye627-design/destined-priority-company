@@ -3,7 +3,7 @@
 <p align="center"><strong>爱磕 CP 的人，在晚风镇有两个工位。<br>你负责下雨，搭档吹走多余的伞。</strong></p>
 
 <p align="center">
-  <a href="#开始游戏">开始游戏</a> · <a href="docs/游玩指南.md">游玩指南</a> · <a href="docs/比赛汇报/晚风镇-比赛汇报.pdf">路演 PDF</a> · <a href="docs/项目说明文档.md">项目说明</a>
+  <a href="https://github.com/liziye627-design/destined-priority-company/releases/download/v0.2-wanfeng-demo/wanfeng-game-offline.zip">下载离线游戏</a> · <a href="https://github.com/liziye627-design/destined-priority-company/releases/download/v0.2-wanfeng-demo/wanfeng-demo-165s.mp4">观看 Demo（2 分 45 秒）</a> · <a href="docs/游玩指南.md">游玩指南</a> · <a href="docs/比赛汇报/晚风镇-比赛汇报.pdf">路演 PDF</a> · <a href="docs/项目说明文档.md">项目说明</a>
 </p>
 
 <p align="center">
@@ -22,7 +22,9 @@
 
 ## 开始游戏
 
-**已有参赛 Demo**　解压后，用桌面 Chrome 打开 `index.html`，可以离线玩完整主线。
+**直接试玩**　[下载离线游戏包](https://github.com/liziye627-design/destined-priority-company/releases/download/v0.2-wanfeng-demo/wanfeng-game-offline.zip)（约 66 MiB），完整解压后用桌面 Chrome 打开 `index.html`。想直接值第一班，可以打开 `有空再拍.html`。
+
+**先看实机**　[《差一点》Demo](https://github.com/liziye627-design/destined-priority-company/releases/download/v0.2-wanfeng-demo/wanfeng-demo-165s.mp4)（2 分 45 秒，含剧情剧透） · [下载页与文件校验值](https://github.com/liziye627-design/destined-priority-company/releases/tag/v0.2-wanfeng-demo)
 
 **从 GitHub 源码运行**　准备 Git、Node.js 和 npm。以下步骤在 Node.js 24 和支持 WebGL 2 的桌面 Chrome 上验证过。
 
@@ -96,7 +98,7 @@ npm run dev
 
 ## 项目资料
 
-[《有空再拍》实机影片与 Remotion 工程](river-film/README.md)包括 36 秒宣传片、2 分 24 秒的八班主线和 35 秒的居民 Agent 实录。完整 Demo 含结局。打开 `dist/有空再拍·实机影片/index.html`，按 **1** 或 **2** 回放强力风扇的两次操作，还能展开照相馆的对话和回信。
+[《有空再拍》实机影片与 Remotion 工程](river-film/README.md)包括 36 秒宣传片、2 分 24 秒的八班主线和 35 秒的居民 Agent 实录。完整 Demo 含结局。制作工程另需录制素材。生成影片后，打开 `dist/有空再拍·实机影片/index.html`，按 **1** 或 **2** 回放强力风扇的两次操作，还能展开照相馆的对话和回信。
 
 - **π客松参赛资料**　[项目说明](docs/项目说明文档.md) · [参赛版 PDF](docs/项目说明文档.pdf) · [12 页路演 PDF](docs/比赛汇报/晚风镇-比赛汇报.pdf) · [下载 PPTX（含实机动图与逐页讲稿）](docs/比赛汇报/晚风镇-比赛汇报.pptx?raw=true)
 - **制作与开发**　[街坊造型](docs/晚风镇街坊造型.md) · [江岸建模](docs/晚风镇江岸模型.md) · [构建、测试与离线打包](docs/开发与验证.md)
