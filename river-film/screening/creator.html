@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark" />
+    <title>晚风镇 · 创作者路演</title>
+    <style>
+      :root {
+        --paper: #fff7e6;
+        --gold: #ffdb91;
+        --ink: #211b30;
+        --panel: rgba(32, 25, 46, 0.96);
+        font:
+          16px/1.5 "PingFang SC",
+          "Microsoft YaHei",
+          sans-serif;
+        background: #110e18;
+        color: var(--paper);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        accent-color: var(--gold);
+      }
+      button {
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        padding: 5px 10px;
+        white-space: nowrap;
+        line-height: 1.6;
+      }
+      button:hover,
+      button[aria-pressed="true"] {
+        color: var(--gold);
+        background: #fff2;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 3px;
+      }
+      button:disabled {
+        opacity: 0.36;
+        cursor: default;
+      }
+      #theatre {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        place-items: center;
+        isolation: isolate;
+      }
+      #canvas {
+        position: relative;
+        width: min(100vw, 177.7777778vh);
+        height: min(56.25vw, 100vh);
+        background: var(--ink);
+        overflow: hidden;
+      }
+      #film,
+      #slide,
+      #advance {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        border-radius: 0;
+        padding: 0;
+        object-fit: contain;
+      }
+      #film {
+        background: #100d15;
+      }
+      #slide {
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+      #advance {
+        background: none;
+      }
+      #advance:focus-visible {
+        outline-offset: -6px;
+      }
+      #nav,
+      #transport {
+        position: fixed;
+        z-index: 3;
+        transition: opacity 0.22s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--paper);
+        font-size: clamp(13px, 1.08vw, 18px);
+      }
+      #nav {
+        bottom: max(13px, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--panel);
+        border-radius: 11px;
+        padding: 5px 8px;
+        box-shadow: 0 2px 20px #0003;
+        max-width: 98vw;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      #nav span {
+        min-width: 49px;
+        text-align: center;
+        color: var(--gold);
+        font-variant-numeric: tabular-nums;
+      }
+      #transport {
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        padding: 25px 2.4vw max(13px, env(safe-area-inset-bottom));
+        background: linear-gradient(transparent, #0f0c18ed 38%);
+        gap: 1vw;
+      }
+      #time {
+        color: var(--gold);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      #scrub {
+        flex: 1;
+        min-width: 25px;
+      }
+      #chapter {
+        font: inherit;
+        min-width: 0;
+        width: clamp(145px, 19vw, 346px);
+        padding: 5px 2px;
+        background: var(--ink);
+        border-radius: 5px;
+        border: 0;
+      }
+      #notes {
+        position: fixed;
+        right: max(2vw, 20px);
+        top: max(3vh, 18px);
+        width: min(520px, 92vw);
+        max-height: 70vh;
+        overflow: auto;
+        background: var(--panel);
+        padding: 22px 28px;
+        border-radius: 12px;
+        box-shadow: 0 5px 55px #0006;
+        z-index: 5;
+        line-height: 1.75;
+        font-size: clamp(17px, 1.45vw, 26px);
+      }
+      #notes h2 {
+        font-size: 1.04em;
+        color: var(--gold);
+        margin: 5px 0 0;
+      }
+      #notes p {
+        margin: 14px 0 0;
+      }
+      #dismiss {
+        float: right;
+        font-size: 15px;
+      }
+      #notes small {
+        font-size: 14px;
+        color: #f8dfc4c2;
+      }
+      #toast {
+        position: fixed;
+        top: 4vh;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: 90vw;
+        font-size: 16px;
+        padding: 8px 14px;
+        background: var(--panel);
+        border-radius: 8px;
+        pointer-events: none;
+        z-index: 6;
+        text-align: center;
+      }
+      .idle #nav:not(:focus-within),
+      .idle #transport:not(:focus-within) {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .idle #advance,
+      .idle #film {
+        cursor: none;
+      }
+      @media (max-width: 780px) {
+        #nav,
+        #transport {
+          font-size: 12px;
+          width: max-content;
+          max-width: 100vw;
+          gap: 2px;
+        }
+        #nav button,
+        #transport button {
+          padding: 6px;
+        }
+        #transport {
+          width: 100%;
+          padding: 12px 4px 6px;
+        }
+        #chapter {
+          width: 100px;
+        }
+        #time {
+          margin: 0 5px;
+        }
+        .wide {
+          display: none;
+        }
+      }
+      @media (max-width: 450px) {
+        #nav {
+          width: 96%;
+        }
+        #transport {
+          flex-wrap: wrap;
+        }
+        #scrub {
+          order: -1;
+          flex-basis: 100%;
+        }
+        #time {
+          margin-right: auto;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="theatre" aria-label="晚风镇演示">
+      <section id="canvas">
+        <img id="slide" alt="晚风镇" draggable="false" />
+        <button id="advance" aria-label="播放实机演示"></button>
+        <video
+          id="film"
+          playsinline
+          preload="metadata"
+          hidden
+          aria-label="晚风镇，从心愿球到下班照，2 分 30 秒"
+        ></video>
+      </section>
+      <nav id="nav" aria-label="放映控制">
+        <button id="prev" title="左方向键">上一页</button
+        ><span id="count"></span
+        ><button id="next" title="右方向键">下一页</button>
+        <button id="watch" title="按 R 从头播放">播放 Demo</button>
+        <button
+          id="auto"
+          aria-pressed="false"
+          title="从首页开始。10 秒开场，150 秒影片，140 秒逐页翻页"
+        >
+          五分钟自动放映
+        </button>
+        <button id="talk" aria-pressed="false" title="按 N 查看本页讲稿">
+          讲稿
+        </button>
+        <button class="fullscreen" title="按 F 全屏">全屏</button>
+      </nav>
+      <nav id="transport" aria-label="视频播放控制" hidden>
+        <button id="toggle">暂停</button><span id="time"></span>
+        <input
+          type="range"
+          id="scrub"
+          min="0"
+          max="150"
+          step="0.05"
+          value="0"
+          aria-label="视频进度"
+        />
+        <select id="chapter" aria-label="跳到指定章节"></select>
+        <button id="mute" class="wide">静音</button
+        ><button id="stop" title="Esc 返回封面">封面</button
+        ><button id="continue">继续讲解</button
+        ><button class="fullscreen">全屏</button>
+      </nav>
+      <aside id="notes" hidden>
+        <button id="dismiss">收起</button>
+        <h2 id="heading"></h2>
+        <div id="speech"></div>
+        <p><small id="pace"></small></p>
+      </aside>
+      <div role="status" id="toast" hidden></div>
+    </main>
+    <script>
+      "use strict";
+      const data = __PAGES__,
+        chapters = __CHAPTERS__,
+        seconds = [10, 17, 16, 20, 16, 17, 19, 18, 17];
+      const $ = (id) => document.getElementById(id);
+      const film = $("film"),
+        shot = $("slide");
+      const fmt = (s) =>
+        String(Math.floor(s / 60)).padStart(2, "0") +
+        ":" +
+        String(Math.floor(s % 60)).padStart(2, "0");
+      let index = 0,
+        movie = false,
+        auto = false,
+        advanceTimer,
+        idleTimer,
+        toastTimer;
+      function wake() {
+        document.body.classList.remove("idle");
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          if (!$("notes").hidden || (movie && film.paused)) return;
+          document.body.classList.add("idle");
+        }, 2100);
+      }
+      function message(t) {
+        clearTimeout(toastTimer);
+        $("toast").textContent = t;
+        $("toast").hidden = false;
+        toastTimer = setTimeout(() => ($("toast").hidden = true), 2300);
+      }
+      function notes(open) {
+        $("notes").hidden = !open;
+        $("talk").setAttribute("aria-pressed", String(open));
+        wake();
+      }
+      function fill() {
+        const page = data[index];
+        shot.src = page.image;
+        shot.alt = page.title;
+        $("count").textContent = index + 1 + " / " + data.length;
+        $("prev").disabled = index === 0;
+        $("next").disabled = index === data.length - 1;
+        $("watch").textContent = index === 0 ? "播放 Demo" : "重看 Demo";
+        $("advance").setAttribute(
+          "aria-label",
+          index === 0
+            ? "播放实机演示"
+            : index === data.length - 1
+              ? "返回封面"
+              : "下一页",
+        );
+        $("heading").textContent = page.title;
+        $("speech").replaceChildren(
+          ...page.cues.map((t) => {
+            const p = document.createElement("p");
+            p.textContent = t;
+            return p;
+          }),
+        );
+        $("pace").textContent =
+          "建议讲 " +
+          seconds[index] +
+          " 秒" +
+          (index === 0 ? "，接着播放 2 分 30 秒 Demo。" : "。") +
+          "  按 N 收起讲稿，按 F 全屏。";
+        if (data[index + 1]) {
+          const img = new Image();
+          img.src = data[index + 1].image;
+        }
+      }
+      function mode(b) {
+        auto = b;
+        clearTimeout(advanceTimer);
+        $("auto").textContent = auto ? "停止自动翻页" : "五分钟自动放映";
+        $("auto").setAttribute("aria-pressed", String(auto));
+      }
+      function show(n, clock = false) {
+        clearTimeout(advanceTimer);
+        if (!clock) mode(false);
+        film.pause();
+        movie = false;
+        film.hidden = true;
+        $("transport").hidden = true;
+        $("nav").hidden = false;
+        $("advance").hidden = false;
+        index = Math.min(data.length - 1, Math.max(0, n));
+        fill();
+        wake();
+        if (auto) {
+          advanceTimer = setTimeout(() => {
+            if (!auto) return;
+            if (index === 0) play(0, true);
+            else if (index === data.length - 1) mode(false);
+            else show(index + 1, true);
+          }, seconds[index] * 1000);
+        }
+      }
+      async function play(t = 0, clock = false) {
+        if (!clock) mode(false);
+        clearTimeout(advanceTimer);
+        notes(false);
+        movie = true;
+        $("advance").hidden = true;
+        $("nav").hidden = true;
+        $("transport").hidden = false;
+        film.hidden = false;
+        if (film.readyState || t > 0) film.currentTime = t;
+        refresh();
+        wake();
+        try {
+          await film.play();
+        } catch (e) {
+          if (e.name === "AbortError") return;
+          message("点击画面开始播放。");
+        }
+      }
+      function refresh() {
+        const sec = film.currentTime || 0;
+        $("time").textContent = fmt(sec) + " / 02:30";
+        $("scrub").value = sec;
+        if (document.activeElement !== $("chapter"))
+          $("chapter").selectedIndex = Math.max(
+            0,
+            chapters.filter((c) => c[0] <= sec + 0.03).length - 1,
+          );
+        $("toggle").textContent = film.paused ? "播放" : "暂停";
+      }
+      function pause() {
+        if (film.paused) film.play().catch(() => message("点击画面继续"));
+        else film.pause();
+        wake();
+      }
+      function slide(dir) {
+        if (movie) {
+          film.currentTime = Math.min(
+            150,
+            Math.max(0, film.currentTime + dir * 5),
+          );
+          wake();
+        } else show(index + dir);
+      }
+      function full() {
+        if (!document.documentElement.requestFullscreen) {
+          message("请从浏览器菜单进入全屏");
+          return;
+        }
+        const op = document.fullscreenElement
+          ? document.exitFullscreen()
+          : document.documentElement.requestFullscreen();
+        op?.catch(() => message("可以用浏览器菜单进入全屏"));
+        wake();
+      }
+      chapters.forEach(([t, title]) =>
+        $("chapter").append(new Option(fmt(t) + "  " + title, t)),
+      );
+      $("chapter").onchange = () => {
+        const value = Number($("chapter").value);
+        $("chapter").blur();
+        film.currentTime = value;
+        film.play().catch(() => {});
+        wake();
+      };
+      $("scrub").oninput = () => {
+        film.currentTime = Number($("scrub").value);
+        wake();
+      };
+      $("mute").onclick = () => {
+        film.muted = !film.muted;
+        $("mute").textContent = film.muted ? "开启声音" : "静音";
+      };
+      $("advance").onclick = () => {
+        if (index === 0) play();
+        else if (index === data.length - 1) show(0);
+        else slide(1);
+      };
+      $("prev").onclick = () => slide(-1);
+      $("next").onclick = () => slide(1);
+      $("watch").onclick = () => play();
+      $("toggle").onclick = pause;
+      $("stop").onclick = () => show(0);
+      $("continue").onclick = () => show(1);
+      $("talk").onclick = () => notes($("notes").hidden);
+      $("dismiss").onclick = () => notes(false);
+      $("auto").onclick = () => {
+        if (auto) {
+          mode(false);
+          message("已切换为手动翻页");
+          return;
+        }
+        mode(true);
+        notes(false);
+        show(0, true);
+        message("10 秒后开始播放，片尾自动进入第 2 页。按 A 停止自动翻页。");
+      };
+      document
+        .querySelectorAll(".fullscreen")
+        .forEach((b) => (b.onclick = full));
+      document.addEventListener("fullscreenchange", () =>
+        document
+          .querySelectorAll(".fullscreen")
+          .forEach(
+            (b) =>
+              (b.textContent = document.fullscreenElement
+                ? "退出全屏"
+                : "全屏"),
+          ),
+      );
+      film.onclick = pause;
+      film.ontimeupdate = refresh;
+      film.onloadedmetadata = refresh;
+      film.onplay = refresh;
+      film.onpause = refresh;
+      film.onended = () => {
+        if (movie) show(1, auto);
+      };
+      film.onerror = () => message("浏览器无法解码，请用桌面版 Chrome 打开。");
+      document.addEventListener("keydown", (e) => {
+        if (e.ctrlKey || e.altKey || e.metaKey || e.target.tagName === "SELECT")
+          return;
+        if (e.target.tagName === "INPUT" && e.key.startsWith("Arrow")) return;
+        const k = e.key.toLowerCase();
+        if (k === "escape") {
+          if (!$("notes").hidden) notes(false);
+          else if (movie) show(0);
+          else mode(false);
+          return;
+        }
+        if (k === "f") full();
+        else if (k === "n" && !movie) notes($("notes").hidden);
+        else if (k === "a" && (!movie || auto)) $("auto").click();
+        else if (k === "r") play();
+        else if (k === "home") show(0);
+        else if (k === "end") show(data.length - 1);
+        else if (k === "arrowright" || k === "pagedown" || k === "arrowdown")
+          slide(1);
+        else if (k === "arrowleft" || k === "pageup" || k === "arrowup")
+          slide(-1);
+        else if (k === " " || k === "enter") {
+          if (
+            document.activeElement?.matches("button:focus-visible") &&
+            document.activeElement.id !== "advance"
+          )
+            return;
+          if (movie) pause();
+          else $("advance").click();
+        } else return;
+        e.preventDefault();
+      });
+      document.addEventListener("mousemove", wake, { passive: true });
+      document.addEventListener("touchstart", wake, { passive: true });
+      document.addEventListener("click", (e) => {
+        if (e.target.tagName === "BUTTON" && e.detail > 0) e.target.blur();
+      });
+      show(0);
+    </script>
+    <script type="application/octet-stream" id="file">
+      __MOVIE__
+    </script>
+    <script>
+      (() => {
+        const payload = $("file");
+        const encoded = payload.textContent.trim();
+        payload.remove();
+        const chunks = [];
+        for (let at = 0; at < encoded.length; at += 524288) {
+          const b = atob(encoded.slice(at, at + 524288));
+          const a = new Uint8Array(b.length);
+          for (let j = 0; j < b.length; j++) a[j] = b.charCodeAt(j);
+          chunks.push(a);
+        }
+        const localFile = URL.createObjectURL(
+          new Blob(chunks, { type: "video/mp4" }),
+        );
+        film.src = localFile;
+        chunks.length = 0;
+      })();
+    </script>
+  </body>
+</html>

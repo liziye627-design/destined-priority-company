@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>有空再拍 · 晚风镇放映室</title>
+<style>
+*{box-sizing:border-box} :root{--paper:#fff6dc;--gold:#ffdb9b;--ink:#122a29;--muted:#b2c7bc;--red:#ce5942;--line:#ffe6b329;--song:"Songti SC","STSong","SimSun",serif;--pen:"Kaiti SC","KaiTi",var(--song);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0;background:radial-gradient(ellipse at 4% 13%,#234641 0%,transparent 62%),#0c2222;color:var(--paper);min-height:100vh}
+main{width:min(1490px,93%);margin:auto;padding:clamp(18px,4.5vh,58px) 0 24px}
+button,a{font:inherit;color:inherit;border:none;background:transparent;text-decoration:none;cursor:pointer}
+button:focus-visible,a:focus-visible,video:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button{padding:0}button:hover,a:hover{color:white}
+.head,.row,.tags,.meta,.playmain,.pair,.foot,.chapter,.letters,.links{display:flex;align-items:center}
+.head,.row,.foot{justify-content:space-between;gap:20px}
+.seal{display:flex;align-items:center;justify-content:center;width:46px;height:46px;line-height:1.05;background:#ad4332;transform:rotate(-6deg);border:2px solid #c36149;box-shadow:inset 0 0 0 1px var(--paper);color:var(--paper);border-radius:5px;font:800 16px/1.07 var(--song);margin-right:16px;letter-spacing:1.5px;padding-left:2px}
+.meta{letter-spacing:2px;font:700 17px var(--song);color:var(--gold)}
+.meta i{width:1px;height:16px;background:#ffdf9866;margin:0 17px}
+.playmain{border-radius:3px;padding:11px 20px;gap:14px;color:#352214;background:var(--gold);font-weight:650;font-size:15px}
+.playmain:hover{color:var(--ink);background:var(--paper)}
+.playmain svg{width:20px;height:20px}
+h1{font:400 clamp(48px,5vw,82px)/1.18 "Xingkai SC","STXingkai",var(--pen);letter-spacing:.01em;white-space:nowrap;margin:0 28px 0 0}
+.headline{display:flex;align-items:center;padding:28px 0 22px}
+.headline p{border-left:1px solid #ffda9066;font:600 clamp(16px,1.45vw,23px)/1.7 var(--pen);padding-left:24px;margin:0;color:#f4ebd4}
+.filmgrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,23%,336px);align-items:stretch;gap:24px}
+.screen{position:relative;align-self:center;border-radius:5px;overflow:hidden;box-shadow:0px 15px 40px #04171688;line-height:0;background:black}
+video{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;display:block;background:#0d1819}
+.side{display:flex;flex-direction:column;position:relative;min-height:0}
+.row{margin:0 0 14px;padding:0 0 15px;border-bottom:1px solid var(--line);min-height:36px}
+.row h2{font:700 22px/1.25 var(--song);letter-spacing:2px;margin:0}
+#clock{font:13px/1.5 ui-monospace,monospace;color:var(--gold);white-space:nowrap}
+.box{position:relative;flex:1}
+#chapters{position:absolute;inset:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#fde6af44 transparent;padding-right:6px}
+.chapter{width:100%;font-weight:500;font-size:15px;gap:16px;text-align:left;line-height:1.6;min-height:44px;padding:8px 3px 8px 8px;border-radius:3px}
+.chapter time{font:12.5px/1.55 ui-monospace,monospace;color:#b9ccc7}
+.chapter.active{background:#fbe8bf18;color:var(--gold);box-shadow:inset 2px 0 0 var(--gold)}
+.chapter.active time{color:var(--gold)}
+.chapter:hover{background:#d4e6da12}
+.tags{gap:clamp(15px,2vw,38px);flex-wrap:wrap;margin:26px 0 44px;border-bottom:1px solid var(--line);padding-left:1px}
+.tags button{padding:0 0 16px 0;letter-spacing:1px;color:var(--muted);font-size:15px}
+.tags button span{font-size:13px;font-variant-numeric:tabular-nums;margin-left:8px;color:#b8cecc}
+.tags .active{color:var(--gold);border-bottom:2px solid var(--gold);font-weight:700}
+.tags .active span{color:var(--gold)}
+.pair{gap:42px;align-items:center;justify-content:space-between;padding:0 0 45px}
+.choice{width:53%;position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:0 12px}
+.label{color:var(--gold);font:600 14px/1.6 sans-serif;letter-spacing:3px;margin-bottom:15px}
+.choice h2{font:700 clamp(26px,2.7vw,43px)/1.4 var(--song);margin:0 0 4px}
+.choice p{margin:8px 0 17px;font-size:16px;line-height:1.8;color:var(--muted);max-width:39em}
+.actions{display:flex;gap:14px;flex-wrap:wrap}
+.actions button{font-weight:600;border:1px solid #abd9eb7a;background:#214659;display:flex;gap:12px;align-items:center;font-size:16px;padding:9px 15px;border-radius:4px}
+.actions button:first-child{color:#34271f;background:#f6cb83;border-color:#ffe5b7}
+.actions button:hover,.tags button:hover{filter:brightness(1.15)}
+.actions button.chosen{outline:2px solid var(--paper);outline-offset:3px}
+kbd{font:600 18px/1.45 ui-monospace,monospace;min-width:27px;border:1px solid currentColor;border-bottom-width:2px;border-radius:4px}
+#excerpt{font:600 19px/1.75 var(--pen);min-height:3.6em;letter-spacing:.055em;color:var(--paper);padding-left:16px;border-left:3px solid var(--red);margin:24px 0 0}
+.replay{width:43%;padding:10px 10px 22px;background:#fff6dd;transform:rotate(1.15deg);box-shadow:0 12px 25px #05120e77}
+.replay small{color:var(--ink);font:600 16px var(--pen);text-align:center;display:block;margin-top:18px;letter-spacing:3px}
+.foot{border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:13px;line-height:1.8}
+.links{gap:24px;white-space:nowrap;color:var(--gold)}
+summary{cursor:pointer;list-style:none;padding:23px 0;color:var(--gold);display:flex;align-items:center;gap:22px;font:650 clamp(19px,2.1vw,30px)/1.5 var(--song);letter-spacing:1px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋";font:500 24px/1 var(--pen);width:32px;text-align:center}
+details[open] summary::before{content:"－"}
+summary:focus-visible{outline:2px solid var(--gold)}
+summary span{margin-left:auto;font:500 14px/1.5 sans-serif;letter-spacing:1.2px;color:var(--muted)}
+details{border-top:1px solid var(--line)}
+#notes{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:18px;padding:3px 0 28px}
+.note{background:linear-gradient(120deg,#fff9e8,#f7e9cc);color:var(--ink);padding:23px clamp(17px,1.8vw,32px);box-shadow:0 8px 18px #06141640}
+.note a{display:block;position:relative;cursor:zoom-in;margin:0 0 21px}
+.note a img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;box-shadow:0 2px 9px #57381840}
+.note a::after{content:"↗";position:absolute;right:0;bottom:0;width:28px;height:28px;text-align:center;background:#153a38da;line-height:28px;color:#fff6dc}
+.note a:hover::after{background:#ad4332}
+.note h3{margin:0 0 13px;border-bottom:1px dashed #a88f66;padding-bottom:12px;font:700 21px/1.6 var(--song)}
+.note p{margin:0 0 14px;font:600 18px/1.65 var(--pen)}
+.note p:last-child{font:500 14px/1.75 sans-serif;color:#526257;margin:13px 0 0}
+.note b{font:650 14px sans-serif;color:#9f3826;margin-right:.7em}
+.note i{font:600 13px ui-monospace,monospace;color:#9f3826;display:inline-block;margin-right:13px}
+.methods{max-width:80em;font-size:15px;color:var(--muted);line-height:1.8;margin:0 0 20px}
+#branch{cursor:pointer}
+@media(max-width:950px){
+#notes{grid-template-columns:1fr}.foot{flex-wrap:wrap}
+
+main{width:92%}.filmgrid{grid-template-columns:1fr;gap:20px}.side{height:158px}.chapter{min-height:38px;padding:5px;font-size:14px}
+#chapters{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;padding-left:2px;align-content:start}
+.tags{margin:20px 0 32px}.pair{flex-wrap:wrap;gap:16px}.choice,.replay{width:100%;padding-left:10px}.replay{width:96%;margin:0 auto}.choice p{max-width:none}
+}
+@media(max-width:620px){
+summary{gap:9px}summary::before{width:auto}summary span{display:none}
+
+.meta{font-size:14px;letter-spacing:1px}.meta i,.extra{display:none}.seal{margin-right:8px;width:35px;height:35px;font-size:12px}.playmain{padding:9px 12px;gap:6px;font-size:14px}
+.headline{align-items:flex-start;flex-direction:column;gap:12px;padding:24px 0 16px}.headline p{border:0;padding-left:0;font-size:16px}.headline br{display:none}
+.tags{gap:16px}.tags button{font-size:14px;padding-bottom:9px}.tags button span{display:none}#chapters{display:block}
+.row{padding-bottom:6px;margin-bottom:4px}.row h2{font-size:19px}.side{height:157px}
+.choice{padding:0}.choice p{font-size:15px}.actions{gap:12px}.actions button{padding:7px 10px;gap:7px;font-size:14px}
+.foot{align-items:flex-start;flex-direction:column}.links{gap:12px;flex-wrap:wrap}.replay small{font-size:14px}.pair{padding-bottom:30px}
+}
+</style>
+</head>
+<body>
+<main>
+ <header class="head">
+   <div class="meta"><span class="seal">晚风<br>镇印</span>命中注定有限公司<i></i><span class="extra">愿望阁放映室</span></div>
+   <a class="playmain" href="__GAME__有空再拍.html" target="_blank" rel="noopener">从工牌照开始试玩 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+ </header>
+ <section class="headline"><h1>有空再拍</h1><p>入职第一天，饭团叼走了快门绳。<br>替全镇人安排巧合的两名实习生，怎么才能拍成自己的合照？</p></section>
+ <section class="filmgrid" aria-label="影片放映">
+   <div class="screen"><video id="mainfilm" controls playsinline preload="metadata" aria-label="有空再拍，实机演示"></video></div>
+   <nav class="side" aria-label="跳到影片章节"><div class="row"><h2 id="now">实机主线</h2><span id="clock"></span></div><div class="box"><div id="chapters"></div></div></nav>
+ </section>
+ <div class="tags" id="tabs" role="group" aria-label="切换影片"></div>
+ <section class="pair">
+   <div class="choice">
+     <span class="label">愿望阁　/　双人实机回放</span>
+     <h2>强力风扇，什么时候松手？</h2>
+     <p>红帽去左边的云雨工坊，按住 E 接雨。等两把伞都撑开，蓝帽在右边按住回车开风扇，等指针进金色区再松手。选一段录像，看看两次差在哪儿。</p>
+     <div class="actions"><button id="clean" aria-keyshortcuts="1" aria-pressed="false"><kbd>1</kbd>一次成功</button><button id="retry" aria-keyshortcuts="2" aria-pressed="false"><kbd>2</kbd>提前松手再试</button></div>
+     <blockquote id="excerpt" aria-live="polite">等一阵恰好的风，让两人站到同一把伞下。</blockquote>
+   </div>
+   <div class="replay"><video id="branch" muted playsinline preload="none" poster="风扇回放/阁楼和纸幕.jpg" aria-label="强力风扇双人实机回放"></video><small>愿望阁　·　同步放大江边的纸幕</small></div>
+ </section>
+ <details id="interview">
+   <summary>居民 Agent　·　纸条和回信<span>对话原文、实机截图与实现方式</span></summary>
+   <p class="methods">这轮对话由游戏在 Mac 上调用 Apple Foundation Models 生成。点击图片可查看实机原图。影片里节选了对话，剪去了等待。照相馆的对话和委托回信分开录制。完整正文、道具和任务结果由游戏保存，模型只为回信添一行附言。</p>
+   <div id="notes">
+     <article class="note"><h3><i>01</i>写一张纸条</h3><a href="照相馆/陈屿的回答.jpg" target="_blank" rel="noopener"><img width="2400" height="1350" src="照相馆/陈屿的回答.jpg" alt="陈屿在拾光照相馆读纸条，回应明早七点半的提问"></a><p><b>实习生</b><span id="question"></span></p><p><b>陈屿</b><span id="solo"></span></p><p>模型结合人设、位置与最近的记忆回应。陈屿露出害羞的表情。游戏记下「越擦越亮的镜头」这条心事线索。</p></article>
+     <article class="note"><h3><i>02</i>听他们接话</h3><a href="照相馆/林夏的回应.jpg" target="_blank" rel="noopener"><img width="2400" height="1350" src="照相馆/林夏的回应.jpg" alt="林夏顺着陈屿的旧胶片话题即兴回答"></a><p><b>实习生</b><span id="topic"></span></p><p><b>陈屿</b><span id="chen"></span></p><p><b>林夏</b><span id="lin"></span></p><p>先生成陈屿的回答，再把原话交给林夏。她接住了「旧胶片」，又说起自己的速写。</p></article>
+     <article class="note"><h3><i>03</i>读林夏的附言</h3><a href="照相馆/来自林夏的信.jpg" target="_blank" rel="noopener"><img width="2400" height="1350" src="照相馆/来自林夏的信.jpg" alt="林夏的整封信，最下方有本机模型生成的附言"></a><p><b>随信纸条</b><span id="slip"></span></p><p><b>林夏</b><span id="ps"></span></p><p>这一单的记录包括合照、小雨、吹风和两人一起盖印。游戏把这些事实和随信纸条交给模型，生成附言。</p></article>
+   </div>
+ </details>
+ <footer class="foot"><div>红帽用 WASD 和 E，蓝帽用方向键和回车。单人可以依次操作。主线含第八班结局。<br>主线为模拟键鼠实录，穿插游戏原片与道具特写。离线试玩保留预写对话和任务，本机即兴接话需设备和服务支持。</div><div class="links"><a href="__GAME__index.html?town&amp;coop" target="_blank" rel="noopener">去镇上找陈屿</a><a href="实机分镜预览.jpg" target="_blank" rel="noopener">看分镜</a><a id="download" download>保存当前影片</a></div></footer>
+</main>
+<script>
+const editions=__FILMS__,choices=__CHOICES__;
+const get=id=>document.getElementById(id),main=get('mainfilm'),branch=get('branch');
+const clock=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
+let current=0,active=-1,pick=-1;
+for(const [id,value] of Object.entries(__INTERVIEW__))get(id).textContent=value;
+function change(index){
+  const item=editions[index];
+  branch.pause();main.pause();current=index;active=-1;
+  main.poster=item.cover;main.src=item.file;main.load();
+  get('now').textContent=item.title;get('download').href=item.file;
+  Array.from(get('tabs').children).forEach((btn,i)=>{btn.classList.toggle('active',i===index);btn.setAttribute('aria-pressed',i===index)});
+  get('chapters').replaceChildren();
+  for(const [at,name] of item.chapters){
+    let btn=document.createElement('button');btn.className='chapter';
+    const time=document.createElement('time');time.textContent=clock(at);
+    btn.append(time,document.createTextNode(name));
+    btn.onclick=()=>{main.currentTime=at;main.play().catch(()=>{});};
+    get('chapters').appendChild(btn);
+  }
+  get('chapters').scrollTop=0;update();
+}
+function update(){
+ const item=editions[current];
+ const pos=main.currentTime||0;
+ get('clock').textContent=clock(pos)+' / '+clock(item.len);
+ const n=item.chapters.reduce((j,[at],i)=>pos+.02>=at?i:j,0);
+ if(n===active)return;
+ active=n;
+ const list=get('chapters');
+ Array.from(list.children).forEach((btn,i)=>{btn.classList.toggle('active',i===active);btn.setAttribute('aria-current',String(i===active));});
+ const target=list.children[n];
+ if(target.offsetTop<list.scrollTop||target.offsetTop+target.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=target.offsetTop-target.offsetHeight;
+}
+editions.forEach((item,index)=>{
+ let btn=document.createElement('button');btn.textContent=item.label;
+ let info=document.createElement('span');info.textContent=clock(item.len);btn.appendChild(info);
+ btn.onclick=()=>{if(index!==current)change(index);main.play().catch(()=>{});};
+ get('tabs').appendChild(btn);
+});
+main.addEventListener('timeupdate',update);
+main.addEventListener('play',()=>{if(!main.paused)branch.pause()});
+function select(i){
+ const option=choices[i];main.pause();branch.pause();pick=i;
+ get('excerpt').textContent=option.moments[0][1];
+ ['clean','retry'].forEach((id,n)=>{get(id).classList.toggle('chosen',i===n);get(id).setAttribute('aria-pressed',i===n)});
+ branch.src='风扇回放/'+option.name+'.mp4';branch.controls=true;branch.load();branch.play().catch(()=>{});
+}
+get('clean').onclick=()=>select(0);get('retry').onclick=()=>select(1);
+branch.addEventListener('click',()=>{if(pick===-1)select(0)});
+branch.addEventListener('play',()=>{if(!branch.paused)main.pause()});
+function moment(){
+ if(pick<0)return;
+ const line=choices[pick].moments.reduce((a,[at,text])=>branch.currentTime>=at?text:a,'');
+ if(get('excerpt').textContent!==line)get('excerpt').textContent=line;
+}
+branch.addEventListener('timeupdate',moment);
+branch.addEventListener('seeked',moment);
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ if(e.key==='1'||e.key==='2'){
+  e.preventDefault();
+  const node=get('clean').closest('.pair');
+  if(node.getBoundingClientRect().top>innerHeight*.65||node.getBoundingClientRect().bottom<innerHeight*.3)node.scrollIntoView({block:'center'});
+  select(e.key==='1'?0:1);
+ }
+});
+document.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{main.pause();branch.pause()}));
+change(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "topic": "祝岚最喜欢的那朵白山茶，藏在哪里了？",
+  "now": "你此刻在花信铺。祝岚此刻在祝岚裁缝铺。轮渡还在江上。",
+  "source": "macOS · Apple Foundation Models",
+  "beats": [
+    {
+      "who": 2,
+      "text": "实习生，你别盯着我，那朵白山茶我藏得严实，连呼吸都得忍着，妈妈都不知道在哪儿呢。",
+      "mood": "shy",
+      "expr": "shy",
+      "partnerMood": "ask"
+    },
+    {
+      "who": 3,
+      "text": "实习生，你可别以为藏得深就是不肯说，我缝的裙角那朵，你再怎么藏也藏不住我眼里的光啊。",
+      "mood": "shy",
+      "expr": "shy",
+      "partnerMood": "shy"
+    }
+  ],
+  "bondDelta": 1
+}

@@ -1,0 +1,22 @@
+{
+  "topic": "陈屿，放下相机，和林夏拍一张吧。",
+  "now": "你此刻在拾光照相馆。林夏此刻在江岸渡口。轮渡还在江上。",
+  "source": "macOS · Apple Foundation Models",
+  "beats": [
+    {
+      "who": 0,
+      "text": "我这镜头早就擦得发亮了，可一想到她站在渡口，光一照就觉得心慌，脸直接红得像旧胶片。",
+      "mood": "shy",
+      "expr": "shy",
+      "partnerMood": "ask"
+    },
+    {
+      "who": 1,
+      "text": "陈屿你这脸红得像旧胶片，可我看着你笨拙的动作，心跳反而快得像未完成的速写。",
+      "mood": "shy",
+      "expr": "shy",
+      "partnerMood": "shy"
+    }
+  ],
+  "bondDelta": 1
+}

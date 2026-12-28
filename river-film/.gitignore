@@ -1,0 +1,14 @@
+node_modules
+dist
+.DS_Store
+.env
+
+# Ignore the output video from Git but not videos you import into src/.
+out
+
+# Regenerable full-size game recordings and local sound/visual assets.
+public/play/
+public/media/
+public/mix/
+public/props/
+public/creator/

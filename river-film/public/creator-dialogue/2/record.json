@@ -1,0 +1,22 @@
+{
+  "topic": "许知今天太累了，你们还要一起吃面吗？",
+  "now": "你此刻在江岸渡口。许知此刻在晚风面馆。轮渡还在江上。",
+  "source": "macOS · Apple Foundation Models",
+  "beats": [
+    {
+      "who": 4,
+      "text": "许知，面馆里烟味儿太浓了，我这心头一紧，还是想回渡口瞅瞅那盏旧灯。",
+      "mood": "shy",
+      "expr": "shy",
+      "partnerMood": "ask"
+    },
+    {
+      "who": 5,
+      "text": "哟，你又把那盏灯扯进面馆了，我这咖啡都快凉了，别总盯着江面晃，我正想歇会儿呢。",
+      "mood": "shy",
+      "expr": "shy",
+      "partnerMood": "shy"
+    }
+  ],
+  "bondDelta": 1
+}

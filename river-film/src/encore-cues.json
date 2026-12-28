@@ -1,0 +1,260 @@
+{
+  "grad": [
+    {
+      "startMs": 70,
+      "endMs": 2230,
+      "text": "陈屿，往左一点。嗯，别动。",
+      "voice": "林夏",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 2450,
+      "endMs": 3460,
+      "text": "你又学我。",
+      "voice": "陈屿",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 3790,
+      "endMs": 5140,
+      "text": "我想跟你拍一张。",
+      "voice": "林夏",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 5180,
+      "endMs": 7960,
+      "text": "这张好！洗出来我给贴班里的橱窗去。",
+      "voice": "同学",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 7990,
+      "endMs": 8880,
+      "text": "别贴！",
+      "voice": "林夏",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 9720,
+      "endMs": 12250,
+      "text": "还没走的都来！再拍一张大的！",
+      "voice": "陈屿",
+      "timestampMs": null,
+      "confidence": null
+    }
+  ],
+  "grad20": [
+    {
+      "startMs": 160,
+      "endMs": 3120,
+      "text": "陈屿，往左一点。嗯，别动。",
+      "voice": "林夏",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 3790,
+      "endMs": 4790,
+      "text": "你又学我。",
+      "voice": "陈屿",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 5570,
+      "endMs": 7180,
+      "text": "我想跟你拍一张。",
+      "voice": "林夏",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 7340,
+      "endMs": 10180,
+      "text": "这张好！洗出来我给贴班里的橱窗去。",
+      "voice": "同学",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 10220,
+      "endMs": 11140,
+      "text": "别贴！",
+      "voice": "林夏",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 13740,
+      "endMs": 16590,
+      "text": "还没走的都来！再拍一张大的！",
+      "voice": "陈屿",
+      "timestampMs": null,
+      "confidence": null
+    }
+  ],
+  "slip": [
+    {
+      "startMs": 2770,
+      "endMs": 4160,
+      "text": "我想跟你拍一张。",
+      "voice": "林夏",
+      "timestampMs": null,
+      "confidence": null
+    }
+  ],
+  "needle": [
+    {
+      "startMs": 2480,
+      "endMs": 4640,
+      "text": "陈屿，往左一点。嗯，别动。",
+      "voice": "林夏",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 4860,
+      "endMs": 5870,
+      "text": "你又学我。",
+      "voice": "陈屿",
+      "timestampMs": null,
+      "confidence": null
+    }
+  ],
+  "station": [],
+  "hands": [
+    {
+      "startMs": 7400,
+      "endMs": 9560,
+      "text": "陈屿，往左一点。嗯，别动。",
+      "voice": "林夏",
+      "timestampMs": null,
+      "confidence": null
+    }
+  ],
+  "lights": [],
+  "mirror": [
+    {
+      "startMs": 0,
+      "endMs": 5540,
+      "text": "他总是说，落日很好看。",
+      "voice": "林夏",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 5620,
+      "endMs": 9100,
+      "text": "可我翻遍了四年的照片，才发现，",
+      "voice": "林夏",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 9180,
+      "endMs": 13060,
+      "text": "我们好像没有一张合照。",
+      "voice": "林夏",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 13140,
+      "endMs": 16080,
+      "text": "他一直在拍我。",
+      "voice": "林夏",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 16160,
+      "endMs": 19920,
+      "text": "而我，也一直在画他。",
+      "voice": "林夏",
+      "timestampMs": null,
+      "confidence": null
+    }
+  ],
+  "flower": [
+    {
+      "startMs": 0,
+      "endMs": 3810,
+      "text": "小时候，她把最好看的花别在我头上。",
+      "voice": "阿棠",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 3890,
+      "endMs": 5860,
+      "text": "我问她最喜欢哪一种，",
+      "voice": "阿棠",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 5940,
+      "endMs": 7890,
+      "text": "她说都好看。",
+      "voice": "阿棠",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 7970,
+      "endMs": 9230,
+      "text": "今天我才知道，",
+      "voice": "阿棠",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 9310,
+      "endMs": 11920,
+      "text": "她在书里藏了朵白山茶。",
+      "voice": "阿棠",
+      "timestampMs": null,
+      "confidence": null
+    }
+  ],
+  "moon": [
+    {
+      "startMs": 0,
+      "endMs": 3920,
+      "text": "今晚的轮渡，还是最后一班。",
+      "voice": "许知",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 4000,
+      "endMs": 7860,
+      "text": "倒影里有个人，看起来很累。",
+      "voice": "许知",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 7940,
+      "endMs": 9710,
+      "text": "我想对那个人说，",
+      "voice": "许知",
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "startMs": 9790,
+      "endMs": 11920,
+      "text": "今天，就到这里吧。",
+      "voice": "许知",
+      "timestampMs": null,
+      "confidence": null
+    }
+  ]
+}

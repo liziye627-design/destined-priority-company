@@ -1,0 +1,41 @@
+{
+  "name": "river-film",
+  "version": "1.0.0",
+  "description": "晚风镇《有空再拍》八班实机主线、强力风扇、宣传片与居民 Agent 设计",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "private": true,
+  "dependencies": {
+    "@remotion/captions": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/media": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.551",
+    "@types/react": "19.3.0",
+    "@types/web": "0.0.166",
+    "eslint": "10.15.0",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "prepare-media": "node scripts/prepare.mjs",
+    "render": "node scripts/render.mjs",
+    "covers": "remotion still Cover out/Cover.jpg --jpeg-quality=97 && remotion still TeaserCover out/TeaserCover.jpg --jpeg-quality=97 && remotion still BranchCover out/BranchCover.jpg --jpeg-quality=97",
+    "master": "node scripts/master.mjs && node scripts/preview.mjs && node scripts/screening.mjs",
+    "verify": "node scripts/verify.mjs",
+    "sharing": "node scripts/sharing.mjs",
+    "release": "npm run lint && npm run render && npm run covers && npm run master && npm run verify",
+    "lint": "eslint src && tsc"
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}

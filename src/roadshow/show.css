@@ -1,0 +1,17 @@
+
+#help,#deck{display:none!important}
+#stage #lobby {z-index:24;position:absolute;inset:0;font-family:var(--sans);background:linear-gradient(0deg,#100f0a99,transparent 19%);color:#fff4d6}
+#lobby #format{position:absolute;right:3.3%;top:5%;font-size:1.17cqw;letter-spacing:.12em;color:#fff0c3}
+#begin{position:absolute;left:76.6%;top:86%;transform:translate(-50%,-50%);padding:.76cqw 4.2cqw;color:#3f2820;background:#ffe7af;border-radius:.42cqw;font-size:1.68cqw;letter-spacing:.12em;box-shadow:0 .3cqw 1cqw #09060244}
+#begin:hover{background:#ffedc4}
+#lobby .hotkey{position:absolute;left:4%;bottom:2.2%;font:500 1.16cqw var(--sans);text-shadow:0 .08cqw .35cqw #060904}
+#pauseLabel,#runClock,#bar{position:absolute;z-index:32;color:#fff1cc;background:#112925ef;border-radius:.38cqw;font-size:1.14cqw;line-height:1.5}
+#pauseLabel{top:4%;left:50%;transform:translateX(-50%);padding:.65cqw 1.35cqw;white-space:nowrap}
+#bar{left:50%;bottom:.5%;transform:translateX(-50%);padding:.16cqw .45cqw;display:flex;gap:.16cqw}
+#bar button{padding:.3cqw 1cqw}
+#bar button:hover{color:#fff;background:#ffffff22}
+#runClock{top:1.5%;right:2%;font-variant-numeric:tabular-nums;padding:.35cqw .8cqw}
+body[data-scene="cinema"] #runClock{top:1.5%;left:2%;right:auto}
+#stage section button,#hotspot,#mainFilm{pointer-events:none}
+body[data-scene="standby"].idle,body[data-scene="standby"].idle *{cursor:default!important}
+body[data-scene="standby"].idle button{cursor:pointer!important}
