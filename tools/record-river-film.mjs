@@ -577,6 +577,15 @@ try {
     assert.equal(after.frame, retry ? 230 : 171)
     assert.ok(fanTrace.every((row) => row.zone === 'room' && (row.wind && row.rain) === row.shared))
     assert.equal(after.holder, 1)
+    // Only the primary take drives the public overlay. Keep the full log and letter in public/play.
+    if (!retry && !stageOnly) {
+      const startFrame = fanTrace.findIndex((row) => row.blue !== null)
+      assert.ok(startFrame >= 0 && startFrame < after.frame)
+      const levels = fanTrace.slice(startFrame, after.frame).map((row) => row.blue)
+      assert.ok(levels.every((level) => Number.isFinite(level) && level >= 0 && level <= 1))
+      assert.ok(fanTrace.slice(after.frame).every((row) => row.wind && row.rain && row.shared && row.holder === 1))
+      writeFileSync(resolve('river-film/src/fan-cues.json'), JSON.stringify({ startFrame, levels }, null, 2) + '\n')
+    }
     writeFileSync(
       filename('fan-trace', 'json'),
       JSON.stringify({ fps, frames: fanTrace, reply: ledger.reply }) + '\n',

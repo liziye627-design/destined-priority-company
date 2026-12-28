@@ -33,7 +33,7 @@ import {
 } from "./Film";
 import { PhotoPaper, Seal } from "./Print";
 import data from "../public/agent/live.json";
-import trace from "../public/play/fan-trace.json";
+import fan from "./fan-cues.json";
 
 const agent = (path: string) => staticFile("agent/" + path);
 
@@ -300,13 +300,12 @@ const Exchange = Interactive.create({ Component: ExchangeInner, layout: "absolut
 
 // Same input schedule, recorded twice from the workshop camera and the paper
 // theatre's own canvas. The indicator uses a real simulation sample per frame.
-const release = trace.frames.findIndex((r) => r.wind);
+const release = fan.startFrame + fan.levels.length;
 const pickup = 122;
 const PlaybackInner = () => {
   const t = useCurrentFrame() + pickup;
-  const row = trace.frames[t];
-  const value = trace.frames[Math.min(t, release - 1)].blue ?? 0;
-  const success = row.wind && row.rain && row.shared && row.holder === 1;
+  const value = fan.levels[Math.min(t, release - 1) - fan.startFrame] ?? 0;
+  const success = t >= release;
   return (
     <AbsoluteFill style={{ background: "#0b2022" }}>
       <CanvasImage src={media("desk.webp")} style={{ ...full, opacity: 0.18 }} />
@@ -371,7 +370,7 @@ const PlaybackInner = () => {
         style={{ position: "absolute", top: 795, left: 71, display: "flex", alignItems: "center", gap: 24 }}
       >
         <div style={{ font: "700 36px " + sans, letterSpacing: 2, color: "#bcdff5", width: 307 }}>
-          蓝帽 {success ? "松开回车" : row.blue === null ? "准备吹风" : "按住回车"}
+          蓝帽 {success ? "松开回车" : t < fan.startFrame ? "准备吹风" : "按住回车"}
         </div>
         <div
           style={{ font: "700 50px " + mono, color: success ? gold : paper, width: 133, textAlign: "right" }}
